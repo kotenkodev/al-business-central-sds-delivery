@@ -59,7 +59,6 @@ page 50560 "SDS Demo Data"
                 ToolTip = 'Creates sample languages, chemical and non-chemical items, edge-case customers, and draft sales invoices.';
                 Image = CreateDocument;
                 Promoted = true;
-                PromotedCategory = Process;
 
                 trigger OnAction()
                 var
@@ -76,7 +75,6 @@ page 50560 "SDS Demo Data"
                 ToolTip = 'Generates and downloads a minimal valid PDF file for testing SDS document uploads.';
                 Image = ExportFile;
                 Promoted = true;
-                PromotedCategory = Process;
 
                 trigger OnAction()
                 var
@@ -92,7 +90,6 @@ page 50560 "SDS Demo Data"
                 ToolTip = 'Removes the demo items, customers, and unposted demo invoices.';
                 Image = Delete;
                 Promoted = true;
-                PromotedCategory = Process;
 
                 trigger OnAction()
                 var

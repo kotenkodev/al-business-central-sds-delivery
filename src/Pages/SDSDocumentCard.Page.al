@@ -58,4 +58,25 @@ page 50531 "SDS Document Card"
             }
         }
     }
+    actions
+    {
+        area(Processing)
+        {
+            action(Activate)
+            {
+                ApplicationArea = All;
+                Caption = 'Activate';
+                Image = Approve;
+                ToolTip = 'Activates this SDS document and supersedes any previous active version.';
+                Enabled = Rec.Status <> Rec.Status::Active;
+                trigger OnAction()
+                var
+                    SDSDocumentMgt: Codeunit "SDS Document Mgt";
+                begin
+                    SDSDocumentMgt.Activate(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
 }

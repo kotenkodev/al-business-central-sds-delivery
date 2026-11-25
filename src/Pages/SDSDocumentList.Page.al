@@ -6,7 +6,6 @@ page 50530 "SDS Document List"
     UsageCategory = Lists;
     ApplicationArea = All;
     SourceTable = "SDS Document";
-    Editable = false;
 
     layout
     {
@@ -50,6 +49,27 @@ page 50530 "SDS Document List"
                 {
                     ToolTip = 'Specifies the version number.';
                 }
+            }
+        }
+    }
+    actions
+    {
+        area(Processing)
+        {
+            action(Activate)
+            {
+                ApplicationArea = All;
+                Caption = 'Activate';
+                Image = Approve;
+                ToolTip = 'Activates this SDS document and supersedes any previous active version.';
+                Enabled = Rec.Status <> Rec.Status::Active;
+                trigger OnAction()
+                var
+                    SDSDocumentMgt: Codeunit "SDS Document Mgt";
+                begin
+                    SDSDocumentMgt.Activate(Rec);
+                    CurrPage.Update(false);
+                end;
             }
         }
     }
