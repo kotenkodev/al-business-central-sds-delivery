@@ -1,0 +1,61 @@
+page 50531 "SDS Document Card"
+{
+    Caption = 'SDS Document';
+    PageType = Card;
+    ApplicationArea = All;
+    SourceTable = "SDS Document";
+
+    layout
+    {
+        area(Content)
+        {
+            group(General)
+            {
+                Caption = 'General';
+
+                field("Entry No."; Rec."Entry No.")
+                {
+                    ToolTip = 'Specifies the entry number.';
+                    Editable = false;
+                }
+                field("Item No."; Rec."Item No.")
+                {
+                    ToolTip = 'Specifies the item the SDS belongs to.';
+                }
+                field("Item Description"; Rec."Item Description")
+                {
+                    ToolTip = 'Specifies the item description.';
+                }
+                field("Language Code"; Rec."Language Code")
+                {
+                    ToolTip = 'Specifies the language of the SDS.';
+                }
+                field("Version No."; Rec."Version No.")
+                {
+                    ToolTip = 'Specifies the version of the SDS.';
+                }
+                field(Status; Rec.Status)
+                {
+                    ToolTip = 'Specifies the document status.';
+                }
+                field("File Name"; Rec."File Name")
+                {
+                    ToolTip = 'Specifies the name of the uploaded file.';
+                }
+            }
+            group(Validity)
+            {
+                Caption = 'Validity';
+
+                field("Revision Date"; Rec."Revision Date")
+                {
+                    ToolTip = 'Specifies the date of the SDS revision.';
+                }
+                field("Valid Until"; Rec."Valid Until")
+                {
+                    ToolTip = 'Specifies the internal review date of the SDS.';
+                }
+            }
+        }
+    }
+}
