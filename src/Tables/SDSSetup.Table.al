@@ -1,6 +1,7 @@
 table 50500 "SDS Setup"
 {
     Caption = 'SDS Setup';
+    DataClassification = CustomerContent;
 
     fields
     {
@@ -37,7 +38,6 @@ table 50500 "SDS Setup"
             InitValue = 3;
 
         }
-
         field(7; "Sender Type"; Enum "SDS Sender Type")
         {
             Caption = 'Sender Type';
@@ -47,15 +47,11 @@ table 50500 "SDS Setup"
         field(8; "Block Posting Without SDS"; Boolean)
         {
             Caption = 'Block Posting Without SDS';
-            InitValue = false;
         }
-
         // field(9; "Storage Type"; enum "SDS Storage Type")
         // {
         //     Caption = 'Storage Type';
         // }
-
-
     }
 
     keys
