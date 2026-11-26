@@ -70,11 +70,11 @@ table 50501 "SDS Document"
         {
             Caption = 'File Content';
         }
-        // field(11; "Storage Type"; Enum "SDS Storage Type")
-        // {
-        //     Caption = 'Storage Type';
-        //     Editable = false;
-        // }
+        field(11; "Storage Type"; Enum "SDS Storage Type")
+        {
+            Caption = 'Storage Type';
+            Editable = false;
+        }
         field(12; "Storage Reference"; Text[250])
         {
             Caption = 'Storage Reference';

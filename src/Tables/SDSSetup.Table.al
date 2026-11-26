@@ -48,10 +48,10 @@ table 50500 "SDS Setup"
         {
             Caption = 'Block Posting Without SDS';
         }
-        // field(9; "Storage Type"; enum "SDS Storage Type")
-        // {
-        //     Caption = 'Storage Type';
-        // }
+        field(9; "Storage Type"; enum "SDS Storage Type")
+        {
+            Caption = 'Storage Type';
+        }
     }
 
     keys
