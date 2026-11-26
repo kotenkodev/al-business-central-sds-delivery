@@ -1,0 +1,101 @@
+table 50502 "SDS Delivery"
+{
+    Caption = 'SDS Delivery';
+
+    fields
+    {
+
+        field(1; "Entry No."; Integer)
+        {
+            Caption = 'Entry No.';
+            DataClassification = SystemMetadata;
+            AutoIncrement = true;
+        }
+
+        field(2; "Created At"; DateTime)
+        {
+            Caption = 'Created At';
+            DataClassification = SystemMetadata;
+        }
+        field(3; "Reason"; Enum "SDS Delivery Reason")
+        {
+            Caption = 'Reason';
+            DataClassification = SystemMetadata;
+        }
+        field(4; "Sales Invoice No."; Code[20])
+        {
+            Caption = 'Sales Invoice No.';
+            TableRelation = "Sales Invoice Header"."No.";
+            DataClassification = SystemMetadata;
+        }
+        field(5; "Customer No."; Code[20])
+        {
+            Caption = 'Customer No.';
+            TableRelation = Customer."No.";
+            DataClassification = SystemMetadata;
+        }
+        field(6; "Recipient Email"; Text[80])
+        {
+            Caption = 'Recipient Email';
+            DataClassification = EndUserIdentifiableInformation;
+        }
+        field(7; "Language Code"; Code[10])
+        {
+            Caption = 'Language Code';
+            DataClassification = SystemMetadata;
+        }
+        field(8; "Status"; Enum "SDS Delivery Status")
+        {
+            Caption = 'Status';
+            InitValue = Pending;
+            DataClassification = SystemMetadata;
+        }
+        field(9; "Error Text"; Text[250])
+        {
+            Caption = 'Error Text';
+            DataClassification = SystemMetadata;
+        }
+        field(10; "Retry Count"; Integer)
+        {
+            Caption = 'Retry Count';
+            DataClassification = SystemMetadata;
+        }
+        field(11; "Sent At"; DateTime)
+        {
+            Caption = 'Sent At';
+            DataClassification = SystemMetadata;
+        }
+        field(12; "Trigger Document Entry No."; Integer)
+        {
+            Caption = 'Trigger Document Entry No.';
+            DataClassification = SystemMetadata;
+        }
+        field(13; "Line Count"; Integer)
+        {
+            Caption = 'Line Count';
+            FieldClass = FlowField;
+            Editable = false;
+            CalcFormula = count("SDS Delivery Line" where("Delivery Entry No." = field("Entry No.")));
+        }
+    }
+
+    keys
+    {
+        key(PK; "Entry No.")
+        {
+            Clustered = true;
+        }
+        key(StatusCreatedAt; Status, "Created At")
+        {
+        }
+        key(InvoiceCustReason; "Sales Invoice No.", "Customer No.", Reason)
+        {
+        }
+    }
+
+    trigger OnInsert()
+    begin
+        "Created At" := CurrentDateTime();
+    end;
+
+}
