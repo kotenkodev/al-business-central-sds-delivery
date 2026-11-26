@@ -20,6 +20,41 @@ codeunit 50521 "SDS Delivery Mgt"
             until SalesInvoiceLine.Next() = 0;
     end;
 
+    procedure RetryDelivery(var Delivery: Record "SDS Delivery")
+    var
+        Customer: Record Customer;
+        DeliveryLine: Record "SDS Delivery Line";
+        SDSDocument: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        HasMissing: Boolean;
+    begin
+        if Delivery.Status <> Delivery.Status::Failed then
+            exit;
+
+        if Customer.Get(Delivery."Customer No.") then
+            Delivery."Recipient Email" := Customer."SDS Recipient Email";
+
+        DeliveryLine.SetRange("Delivery Entry No.", Delivery."Entry No.");
+        if DeliveryLine.FindSet() then
+            repeat
+                if DeliveryLine."Line Status" <> DeliveryLine."Line Status"::Ready then
+                    if SDSDocumentMgt.FindActiveDocument(DeliveryLine."Item No.", Delivery."Language Code", SDSDocument) then begin
+                        DeliveryLine."SDS Document Entry No." := SDSDocument."Entry No.";
+                        DeliveryLine."Version No." := SDSDocument."Version No.";
+                        DeliveryLine."File Name" := SDSDocument."File Name";
+                        DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
+                        DeliveryLine.Modify();
+                    end else
+                        HasMissing := true;
+            until DeliveryLine.Next() = 0;
+
+        if (not HasMissing) and (Delivery."Recipient Email" <> '') then begin
+            Delivery.Status := Delivery.Status::Pending;
+            Delivery."Error Text" := '';
+        end;
+        Delivery.Modify();
+    end;
+
     procedure CreateInvoiceDelivery(SalesInvHdrNo: Code[20])
     var
         SalesInvoiceHeader: Record "Sales Invoice Header";
