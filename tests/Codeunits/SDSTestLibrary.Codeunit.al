@@ -85,6 +85,11 @@ codeunit 50550 "SDS Test Library"
     end;
 
     procedure CreatePostedInvoice(CustomerNo: Code[20]; ItemNo: Code[20]; LineCount: Integer): Code[20]
+    begin
+        exit(CreatePostedInvoiceWithDate(CustomerNo, ItemNo, Today(), LineCount));
+    end;
+
+    procedure CreatePostedInvoiceWithDate(CustomerNo: Code[20]; ItemNo: Code[20]; PostingDate: Date; LineCount: Integer): Code[20]
     var
         SalesInvoiceHeader: Record "Sales Invoice Header";
         SalesInvoiceLine: Record "Sales Invoice Line";
@@ -93,12 +98,15 @@ codeunit 50550 "SDS Test Library"
         SalesInvoiceHeader.Init();
         SalesInvoiceHeader."No." := CopyStr(DelChr(Format(CreateGuid()), '=', '{}-'), 1, 20);
         SalesInvoiceHeader."Sell-to Customer No." := CustomerNo;
+        SalesInvoiceHeader."Posting Date" := PostingDate;
         SalesInvoiceHeader.Insert();
 
         for i := 1 to LineCount do begin
             SalesInvoiceLine.Init();
             SalesInvoiceLine."Document No." := SalesInvoiceHeader."No.";
             SalesInvoiceLine."Line No." := i * 10000;
+            SalesInvoiceLine."Sell-to Customer No." := CustomerNo;
+            SalesInvoiceLine."Posting Date" := PostingDate;
             SalesInvoiceLine.Type := SalesInvoiceLine.Type::Item;
             SalesInvoiceLine."No." := ItemNo;
             SalesInvoiceLine.Insert();
