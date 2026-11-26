@@ -3,6 +3,7 @@
   "configurations": [
     {
       "name": "Your own server",
+      "schemaUpdateMode": "ForceSync",
       "request": "launch",
       "type": "al",
       "environmentType": "OnPrem",
