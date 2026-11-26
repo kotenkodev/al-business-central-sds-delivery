@@ -8,31 +8,158 @@ codeunit 50553 "SDS Test Processing"
 
     [Test]
     procedure StubSenderMarksDeliverySent()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
     begin
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+
+        Commit();
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        Assert.RecordCount(SDSDelivery, 1);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Sent, SDSDelivery.Status, 'Stub sender should mark delivery Sent.');
+        Assert.AreNotEqual(0DT, SDSDelivery."Sent At", 'Sent At should be populated.');
     end;
 
     [Test]
     procedure FailingSenderMarksFailedAfterMaxRetries()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
     begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 2);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        Commit();
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Failed, SDSDelivery.Status, 'Delivery should be Failed after Max Retries.');
+        Assert.AreEqual(2, SDSDelivery."Retry Count", 'Retry Count should equal Max Retries.');
+        Assert.AreNotEqual('', SDSDelivery."Error Text", 'Error Text should be recorded.');
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
     end;
 
     [Test]
     procedure FailingSenderKeepsPendingBeforeMaxRetries()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
     begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        Commit();
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'Delivery should remain Pending before Max Retries.');
+        Assert.AreEqual(1, SDSDelivery."Retry Count", 'Retry Count should be 1 after first failure.');
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
     end;
 
     [Test]
     procedure InvoiceStaysPostedWhenSenderFails()
+    var
+        Item: Record Item;
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
     begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 1);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        Commit();
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        Assert.IsTrue(SalesInvoiceHeader.Get(InvNo), 'Posted sales invoice must remain intact when sender fails.');
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Failed, SDSDelivery.Status, 'Delivery should be marked Failed.');
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
     end;
 
     [Test]
     procedure RetryDeliveryReturnsFailedToPendingWhenFixed()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDeliveryLine: Record "SDS Delivery Line";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        InvNo: Code[20];
     begin
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, false, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Failed, SDSDelivery.Status, 'Initial delivery without SDS should be Failed.');
+
+        SDSTestLibrary.CreateDocument(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
+        SDSDocumentMgt.Activate(SDSDocument);
+
+        SDSDeliveryMgt.RetryDelivery(SDSDelivery);
+
+        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'RetryDelivery should return delivery to Pending.');
+        Assert.AreEqual('', SDSDelivery."Error Text", 'Error Text should be cleared.');
+        SDSDeliveryLine.SetRange("Delivery Entry No.", SDSDelivery."Entry No.");
+        SDSDeliveryLine.FindFirst();
+        Assert.AreEqual(SDSDeliveryLine."Line Status"::Ready, SDSDeliveryLine."Line Status", 'Line should become Ready.');
     end;
 
     [Test]
     procedure InstallTwiceCreatesOneJobQueueEntryPerCodeunit()
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+        SDSInstall: Codeunit "SDS Install";
     begin
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetFilter("Object ID to Run", '%1|%2', Codeunit::"SDS Delivery Processor", Codeunit::"SDS Expiry Check");
+        JobQueueEntry.DeleteAll();
+
+        SDSInstall.RunInstall();
+        SDSInstall.RunInstall();
+
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"SDS Delivery Processor");
+        Assert.RecordCount(JobQueueEntry, 1);
+
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"SDS Expiry Check");
+        Assert.RecordCount(JobQueueEntry, 1);
+    end;
+
+    local procedure ConfigureSender(SenderType: Enum "SDS Sender Type"; MaxRetries: Integer)
+    var
+        SDSSetup: Record "SDS Setup";
+    begin
+        SDSSetup.GetSetup();
+        SDSSetup.Enabled := true;
+        SDSSetup."Sender Type" := SenderType;
+        SDSSetup."Max Retries" := MaxRetries;
+        SDSSetup.Modify();
     end;
 }
