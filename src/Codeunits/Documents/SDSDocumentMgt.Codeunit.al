@@ -1,5 +1,8 @@
 codeunit 50520 "SDS Document Mgt"
 {
+    Permissions =
+        tabledata "SDS Setup" = R,
+        tabledata "SDS Document" = R;
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired SDS document.', Comment = 'Error when trying to activate an SDS document whose Valid Until date is in the past.';
         NoFileAttachedErr: Label 'Cannot activate an SDS document without an attached PDF file.', Comment = 'Error when trying to activate an SDS document that has no stored file.';
@@ -11,7 +14,9 @@ codeunit 50520 "SDS Document Mgt"
     procedure Activate(var SDSDocument: Record "SDS Document")
     var
         OtherDoc: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
         Storage: Interface "SDS File Storage";
+        HadPreviousActive: Boolean;
     begin
         if IsExpired(SDSDocument) then
             Error(CannotActivateExpiredErr);
@@ -24,11 +29,15 @@ codeunit 50520 "SDS Document Mgt"
         OtherDoc.SetRange("Language Code", SDSDocument."Language Code");
         OtherDoc.SetRange("Status", OtherDoc.Status::Active);
         OtherDoc.SetFilter("Entry No.", '<>%1', SDSDocument."Entry No.");
+        HadPreviousActive := not OtherDoc.IsEmpty();
 
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
 
         SDSDocument.Status := SDSDocument.Status::Active;
         SDSDocument.Modify();
+
+        if HadPreviousActive then
+            SDSDeliveryMgt.CreateUpdateDeliveries(SDSDocument);
     end;
 
     procedure IsExpired(SDSDocument: Record "SDS Document"): Boolean

@@ -1,5 +1,10 @@
 codeunit 50521 "SDS Delivery Mgt"
 {
+    Permissions =
+        tabledata "SDS Setup" = RM,
+        tabledata "SDS Document" = R,
+        tabledata "SDS Delivery" = RIM,
+        tabledata "SDS Delivery Line" = RIM;
 
     var
         NoRecipientEmailErr: Label 'No recipient email', Comment = 'Error text in the delivery when the customer has no SDS email';
@@ -150,5 +155,52 @@ codeunit 50521 "SDS Delivery Mgt"
             DeliveryLine."Line Status" := DeliveryLine."Line Status"::Missing;
         DeliveryLine.Insert(true);
         exit(Found);
+    end;
+
+    procedure CreateUpdateDeliveries(NewDocument: Record "SDS Document")
+    var
+        Customer: Record Customer;
+        Delivery: Record "SDS Delivery";
+        DeliveryLine: Record "SDS Delivery Line";
+        SDSSetup: Record "SDS Setup";
+        SDSCustomerHistory: Codeunit "SDS Customer History";
+        CustomerNos: List of [Code[20]];
+        CustNo: Code[20];
+        FromDate: Date;
+    begin
+        SDSSetup.GetSetup();
+        if not SDSSetup.Enabled then
+            exit;
+
+        FromDate := CalcDate('<-12M>', Today());
+        SDSCustomerHistory.FindCustomerNos(NewDocument."Item No.", FromDate, CustomerNos);
+
+        foreach CustNo in CustomerNos do
+            if Customer.Get(CustNo) and Customer."SDS Delivery Enabled" and (Customer."SDS Recipient Email" <> '') then begin
+                Delivery.Reset();
+                Delivery.SetRange("Customer No.", CustNo);
+                Delivery.SetRange(Reason, Delivery.Reason::Update);
+                Delivery.SetRange("Trigger Document Entry No.", NewDocument."Entry No.");
+                if Delivery.IsEmpty() then begin
+                    Delivery.Init();
+                    Delivery.Reason := Delivery.Reason::Update;
+                    Delivery."Trigger Document Entry No." := NewDocument."Entry No.";
+                    Delivery."Customer No." := CustNo;
+                    Delivery."Recipient Email" := Customer."SDS Recipient Email";
+                    Delivery."Language Code" := Customer."Language Code";
+                    Delivery.Status := Delivery.Status::Pending;
+                    Delivery.Insert(true);
+
+                    DeliveryLine.Init();
+                    DeliveryLine."Delivery Entry No." := Delivery."Entry No.";
+                    DeliveryLine."Line No." := 10000;
+                    DeliveryLine."Item No." := NewDocument."Item No.";
+                    DeliveryLine."SDS Document Entry No." := NewDocument."Entry No.";
+                    DeliveryLine."Version No." := NewDocument."Version No.";
+                    DeliveryLine."File Name" := NewDocument."File Name";
+                    DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
+                    DeliveryLine.Insert(true);
+                end;
+            end;
     end;
 }
