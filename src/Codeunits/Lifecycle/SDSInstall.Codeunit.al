@@ -4,6 +4,11 @@ codeunit 50528 "SDS Install"
 
     trigger OnInstallAppPerCompany()
     begin
+        RunInstall();
+    end;
+
+    procedure RunInstall()
+    begin
         CreateSetup();
         EnsureJobQueueEntries();
     end;
