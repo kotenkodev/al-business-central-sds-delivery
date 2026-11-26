@@ -5,6 +5,7 @@ codeunit 50551 "SDS Test Document"
     var
         Assert: Codeunit "Library Assert";
         SDSTestLibrary: Codeunit "SDS Test Library";
+        SDSLibrary: Codeunit "SDS Test Library";
 
     [Test]
     procedure GetSetupTwiceCreatesOneRecord()
@@ -84,4 +85,174 @@ codeunit 50551 "SDS Test Document"
 
         Assert.ExpectedError('Only documents in Draft status can be deleted.');
     end;
+
+    [Test]
+    procedure ActivateSupersedesPreviousActive()
+    var
+        Item: Record Item;
+        FirstDoc: Record "SDS Document";
+        SecondDoc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+    begin
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", SDSLibrary.GetTestLanguageCode(), FirstDoc);
+        SDSLibrary.CreateDocument(Item."No.", SDSLibrary.GetTestLanguageCode(), SecondDoc);
+
+        SDSDocumentMgt.Activate(FirstDoc);
+        SDSDocumentMgt.Activate(SecondDoc);
+
+        FirstDoc.Get(FirstDoc."Entry No.");
+
+        Assert.AreEqual(FirstDoc.Status::Superseded, FirstDoc.Status, '...');
+    end;
+
+    [Test]
+    procedure OnlyOneActivePerItemAndLanguage()
+    var
+        Item: Record Item;
+        LangA: Code[10];
+        LangB: Code[10];
+        DocA1: Record "SDS Document";
+        DocA2: Record "SDS Document";
+        DocA3: Record "SDS Document";
+        DocB: Record "SDS Document";
+        CheckDoc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSLibrary.GetTestLanguageCode('SDST2');
+
+
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA1);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA2);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA3);
+        SDSLibrary.CreateDocument(Item."No.", LangB, DocB);
+
+        SDSDocumentMgt.Activate(DocA1);
+        SDSDocumentMgt.Activate(DocA2);
+        SDSDocumentMgt.Activate(DocA3);
+        SDSDocumentMgt.Activate(DocB);
+
+        CheckDoc.SetRange("Item No.", Item."No.");
+        CheckDoc.SetRange("Language Code", LangA);
+        CheckDoc.SetRange("Status", CheckDoc.Status::Active);
+        Assert.RecordCount(CheckDoc, 1);
+
+        CheckDoc.Reset();
+
+        CheckDoc.SetRange("Item No.", Item."No.");
+        CheckDoc.SetRange("Language Code", LangB);
+        CheckDoc.SetRange("Status", CheckDoc.Status::Active);
+        Assert.RecordCount(CheckDoc, 1);
+    end;
+
+    [Test]
+    procedure ActivateRejectsExpiredDocument()
+    var
+        Item: Record Item;
+        LangA: Code[10];
+        DocA: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA);
+
+        DocA."Valid Until" := Today() - 1;
+        DocA.Modify();
+        Commit();
+
+        asserterror SDSDocumentMgt.Activate(DocA);
+
+        Assert.ExpectedError('Cannot activate an expired SDS document.');
+
+        DocA.Get(DocA."Entry No.");
+
+        Assert.AreEqual(DocA.Status::Draft, DocA.Status, 'Expired document should remain in Draft status.');
+    end;
+
+    [Test]
+    procedure FindActiveFallsBackToDefaultLanguage()
+    var
+        Item: Record Item;
+        LangA: Code[10];
+        LangB: Code[10];
+        DocA: Record "SDS Document";
+        SDSSetup: Record "SDS Setup";
+        FoundDoc: Record "SDS Document";
+        IsFound: Boolean;
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        OldDefaultLanguage: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSLibrary.GetTestLanguageCode('SDST2');
+
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA);
+
+        SDSDocumentMgt.Activate(DocA);
+
+        SDSSetup.GetSetup();
+
+        OldDefaultLanguage := SDSSetup."Default Language Code";
+        SDSSetup."Default Language Code" := LangA;
+        SDSSetup.Modify();
+
+        IsFound := SDSDocumentMgt.FindActiveDocument(Item."No.", LangB, FoundDoc);
+
+        Assert.IsTrue(IsFound, 'Document should be found.');
+        Assert.AreEqual(DocA."Entry No.", FoundDoc."Entry No.", 'Found document should be the same as the active one.');
+
+        SDSSetup."Default Language Code" := OldDefaultLanguage;
+        SDSSetup.Modify();
+    end;
+
+    [Test]
+    procedure ExpiredDocumentIsNotFound()
+    var
+        Item: Record Item;
+        LangA: Code[10];
+        DocA: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        FoundDoc: Record "SDS Document";
+        IsFound: Boolean;
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA);
+
+        DocA."Valid Until" := Today() - 1;
+        DocA.Status := DocA.Status::Active;
+        DocA.Modify();
+
+        IsFound := SDSDocumentMgt.FindActiveDocument(Item."No.", LangA, FoundDoc);
+
+        Assert.IsFalse(IsFound, 'Document should not be found.');
+    end;
+
+    [Test]
+    procedure DocumentWithoutValidUntilNeverExpires()
+    var
+        Item: Record Item;
+        DocA: Record "SDS Document";
+        LangA: Code[10];
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        Expired: Boolean;
+        ExpiredSoon: Boolean;
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+
+        SDSLibrary.CreateItem(Item);
+        SDSLibrary.CreateDocument(Item."No.", LangA, DocA);
+
+        Expired := SDSDocumentMgt.IsExpired(DocA);
+        ExpiredSoon := SDSDocumentMgt.IsExpiringSoon(DocA);
+
+        Assert.IsFalse(Expired, 'Document without Valid Until should not be expired.');
+        Assert.IsFalse(ExpiredSoon, 'Document without Valid Until should not be expiring soon.');
+    end;
+
+
 }
