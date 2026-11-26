@@ -3,7 +3,7 @@ codeunit 50561 "SDS Demo Data"
     Access = Public;
 
     var
-        DemoSeededMsg: Label 'Demo data seeded: %1 languages, %2 items, %3 customers, %4 draft invoices.', Comment = '%1=Languages, %2=Items, %3=Customers, %4=Invoices';
+        DemoSeededMsg: Label 'Demo data seeded: %1 languages, %2 items, %3 customers, %4 SDS docs, %5 draft invoices.', Comment = '%1=Languages, %2=Items, %3=Customers, %4=SDS Documents, %5=Invoices';
         DemoClearedMsg: Label 'Demo data cleared.';
 
     procedure SeedAll(): Text
@@ -11,25 +11,34 @@ codeunit 50561 "SDS Demo Data"
         LangCount: Integer;
         ItemCount: Integer;
         CustCount: Integer;
+        DocCount: Integer;
         InvCount: Integer;
     begin
         EnsureUnitOfMeasure('PCS', 'Pieces');
+        EnsurePostingSetup();
+        EnsureSDSSetup();
         LangCount := SeedLanguages();
         ItemCount := SeedItems();
         CustCount := SeedCustomers();
+        DocCount := SeedSDSDocuments();
         InvCount := SeedDraftInvoices();
-        exit(StrSubstNo(DemoSeededMsg, LangCount, ItemCount, CustCount, InvCount));
+        exit(StrSubstNo(DemoSeededMsg, LangCount, ItemCount, CustCount, DocCount, InvCount));
     end;
 
     procedure ClearDemoData(): Text
     var
-        SalesHeader: Record "Sales Header";
-        Item: Record Item;
         Customer: Record Customer;
+        Item: Record Item;
+        SalesHeader: Record "Sales Header";
+        SDSDocument: Record "SDS Document";
     begin
         SalesHeader.SetRange("Document Type", SalesHeader."Document Type"::Invoice);
         SalesHeader.SetFilter("No.", 'SDS-DEMO-*');
         SalesHeader.DeleteAll(true);
+
+        SDSDocument.SetFilter("Item No.", 'CHEM-*|NONCHEM-*');
+        SDSDocument.SetRange(Status, SDSDocument.Status::Draft);
+        SDSDocument.DeleteAll(true);
 
         Item.SetFilter("No.", 'CHEM-*|NONCHEM-*');
         Item.DeleteAll(true);
@@ -43,8 +52,8 @@ codeunit 50561 "SDS Demo Data"
     procedure DownloadSamplePdf(Title: Text; VersionNo: Code[20])
     var
         TempBlob: Codeunit "Temp Blob";
-        InStr: InStream;
         FileName: Text;
+        InStr: InStream;
     begin
         BuildMinimalPdf(Title, VersionNo, TempBlob);
         TempBlob.CreateInStream(InStr);
@@ -54,11 +63,10 @@ codeunit 50561 "SDS Demo Data"
 
     procedure BuildMinimalPdf(Title: Text; VersionNo: Code[20]; var TempBlob: Codeunit "Temp Blob")
     var
+        LF: Char;
         OutStr: OutStream;
         PdfText: Text;
-        LF: Char;
     begin
-        // Minimal valid single-page PDF 1.4 payload for testing uploads and email attachments
         LF := 10;
         PdfText :=
             '%PDF-1.4' + LF +
@@ -84,6 +92,140 @@ codeunit 50561 "SDS Demo Data"
     local procedure SanitizePdfText(Input: Text): Text
     begin
         exit(Input.Replace('(', '[').Replace(')', ']').Replace('\', '/'));
+    end;
+
+    local procedure EnsureSDSSetup()
+    var
+        SDSSetup: Record "SDS Setup";
+    begin
+        SDSSetup.GetSetup();
+        if SDSSetup."Default Language Code" = '' then begin
+            SDSSetup."Default Language Code" := 'ENU';
+            SDSSetup.Modify();
+        end;
+    end;
+
+    local procedure EnsurePostingSetup()
+    var
+        CustPostingGroup: Record "Customer Posting Group";
+        GenBusPostingGroup: Record "Gen. Business Posting Group";
+        GenProdPostingGroup: Record "Gen. Product Posting Group";
+        GeneralPostingSetup: Record "General Posting Setup";
+        InvPostingGroup: Record "Inventory Posting Group";
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+        SalesReceivablesSetup: Record "Sales & Receivables Setup";
+        VATBusPostingGroup: Record "VAT Business Posting Group";
+        VATPostingSetup: Record "VAT Posting Setup";
+        VATProdPostingGroup: Record "VAT Product Posting Group";
+        DemoCodeTok: Code[20];
+        GLAccNo: Code[20];
+    begin
+        DemoCodeTok := 'SDS-DEMO';
+        GLAccNo := EnsureGLAccount('99100', 'SDS Demo Revenue/AR');
+
+        if not GenBusPostingGroup.Get(DemoCodeTok) then begin
+            GenBusPostingGroup.Init();
+            GenBusPostingGroup.Code := DemoCodeTok;
+            GenBusPostingGroup.Description := 'SDS Demo Gen. Bus.';
+            GenBusPostingGroup.Insert(true);
+        end;
+
+        if not GenProdPostingGroup.Get(DemoCodeTok) then begin
+            GenProdPostingGroup.Init();
+            GenProdPostingGroup.Code := DemoCodeTok;
+            GenProdPostingGroup.Description := 'SDS Demo Gen. Prod.';
+            GenProdPostingGroup.Insert(true);
+        end;
+
+        if not GeneralPostingSetup.Get(DemoCodeTok, DemoCodeTok) then begin
+            GeneralPostingSetup.Init();
+            GeneralPostingSetup."Gen. Bus. Posting Group" := DemoCodeTok;
+            GeneralPostingSetup."Gen. Prod. Posting Group" := DemoCodeTok;
+            GeneralPostingSetup."Sales Account" := GLAccNo;
+            GeneralPostingSetup."COGS Account" := GLAccNo;
+            GeneralPostingSetup."Inventory Adjmt. Account" := GLAccNo;
+            GeneralPostingSetup.Insert(true);
+        end;
+
+        if not CustPostingGroup.Get(DemoCodeTok) then begin
+            CustPostingGroup.Init();
+            CustPostingGroup.Code := DemoCodeTok;
+            CustPostingGroup.Description := 'SDS Demo Customer Posting';
+            CustPostingGroup."Receivables Account" := GLAccNo;
+            CustPostingGroup.Insert(true);
+        end;
+
+        if not InvPostingGroup.Get(DemoCodeTok) then begin
+            InvPostingGroup.Init();
+            InvPostingGroup.Code := DemoCodeTok;
+            InvPostingGroup.Description := 'SDS Demo Inventory';
+            InvPostingGroup.Insert(true);
+        end;
+
+        if not VATBusPostingGroup.Get(DemoCodeTok) then begin
+            VATBusPostingGroup.Init();
+            VATBusPostingGroup.Code := DemoCodeTok;
+            VATBusPostingGroup.Description := 'SDS Demo VAT Bus.';
+            VATBusPostingGroup.Insert(true);
+        end;
+
+        if not VATProdPostingGroup.Get(DemoCodeTok) then begin
+            VATProdPostingGroup.Init();
+            VATProdPostingGroup.Code := DemoCodeTok;
+            VATProdPostingGroup.Description := 'SDS Demo VAT Prod.';
+            VATProdPostingGroup.Insert(true);
+        end;
+
+        if not VATPostingSetup.Get(DemoCodeTok, DemoCodeTok) then begin
+            VATPostingSetup.Init();
+            VATPostingSetup."VAT Bus. Posting Group" := DemoCodeTok;
+            VATPostingSetup."VAT Prod. Posting Group" := DemoCodeTok;
+            VATPostingSetup."VAT %" := 0;
+            VATPostingSetup."VAT Calculation Type" := VATPostingSetup."VAT Calculation Type"::"Normal VAT";
+            VATPostingSetup.Insert(true);
+        end;
+
+        if not NoSeries.Get(DemoCodeTok) then begin
+            NoSeries.Init();
+            NoSeries.Code := DemoCodeTok;
+            NoSeries.Description := 'SDS Demo Posted Invoices';
+            NoSeries."Default Nos." := true;
+            NoSeries."Manual Nos." := true;
+            NoSeries.Insert(true);
+
+            NoSeriesLine.Init();
+            NoSeriesLine."Series Code" := DemoCodeTok;
+            NoSeriesLine."Line No." := 10000;
+            NoSeriesLine."Starting No." := 'SDS-PINV-0001';
+            NoSeriesLine."Ending No." := 'SDS-PINV-9999';
+            NoSeriesLine.Insert(true);
+        end;
+
+        if not SalesReceivablesSetup.Get() then begin
+            SalesReceivablesSetup.Init();
+            SalesReceivablesSetup.Insert(true);
+        end;
+        if SalesReceivablesSetup."Posted Invoice Nos." = '' then begin
+            SalesReceivablesSetup."Posted Invoice Nos." := DemoCodeTok;
+            SalesReceivablesSetup."Invoice Nos." := DemoCodeTok;
+            SalesReceivablesSetup.Modify(true);
+        end;
+    end;
+
+    local procedure EnsureGLAccount(AccNo: Code[20]; AccName: Text[100]): Code[20]
+    var
+        GLAccount: Record "G/L Account";
+    begin
+        if GLAccount.Get(AccNo) then
+            exit(AccNo);
+        GLAccount.Init();
+        GLAccount."No." := AccNo;
+        GLAccount.Name := AccName;
+        GLAccount."Account Type" := GLAccount."Account Type"::Posting;
+        GLAccount."Direct Posting" := true;
+        GLAccount.Insert(true);
+        exit(AccNo);
     end;
 
     local procedure EnsureUnitOfMeasure(CodeValue: Code[10]; DescriptionValue: Text[50])
@@ -130,71 +272,148 @@ codeunit 50561 "SDS Demo Data"
     var
         Created: Integer;
     begin
-        // Standard chemical item (for Active multi-language SDS)
-        if EnsureItem('CHEM-001', 'Sulfuric Acid 98%') then
+        if EnsureItem('CHEM-001', 'Sulfuric Acid 98%', true) then
             Created += 1;
-        // Chemical item for Expiring Soon / Expired edge cases
-        if EnsureItem('CHEM-002', 'Sodium Hydroxide Pellets') then
+        if EnsureItem('CHEM-002', 'Sodium Hydroxide Pellets', true) then
             Created += 1;
-        // Chemical item with no Active SDS (Draft-only / Missing edge case)
-        if EnsureItem('CHEM-003', 'Acetone Technical Grade') then
+        if EnsureItem('CHEM-003', 'Acetone Technical Grade', true) then
             Created += 1;
-        // Chemical item for Superseded -> New Version Update edge case
-        if EnsureItem('CHEM-004', 'Hydrochloric Acid 37%') then
+        if EnsureItem('CHEM-004', 'Hydrochloric Acid 37%', true) then
             Created += 1;
-        // Non-chemical item for mixed-invoice and non-SDS filtering edge cases
-        if EnsureItem('NONCHEM-001', 'Safety Goggles') then
+        if EnsureItem('NONCHEM-001', 'Safety Goggles', false) then
             Created += 1;
         exit(Created);
     end;
 
-    local procedure EnsureItem(ItemNo: Code[20]; DescriptionText: Text[100]): Boolean
+    local procedure EnsureItem(ItemNo: Code[20]; DescriptionText: Text[100]; SDSRequired: Boolean): Boolean
     var
         Item: Record Item;
+        DemoCodeTok: Code[20];
+        IsNew: Boolean;
     begin
-        if Item.Get(ItemNo) then
-            exit(false);
-        Item.Init();
-        Item."No." := ItemNo;
-        Item.Description := DescriptionText;
-        Item.Type := Item.Type::Inventory;
-        Item."Base Unit of Measure" := 'PCS';
-        Item.Insert(true);
-        exit(true);
+        DemoCodeTok := 'SDS-DEMO';
+        IsNew := not Item.Get(ItemNo);
+        if IsNew then begin
+            Item.Init();
+            Item."No." := ItemNo;
+            Item.Description := DescriptionText;
+            Item.Type := Item.Type::"Non-Inventory";
+            Item."Base Unit of Measure" := 'PCS';
+            Item."SDS Required" := SDSRequired;
+            Item."Gen. Prod. Posting Group" := DemoCodeTok;
+            Item."VAT Prod. Posting Group" := DemoCodeTok;
+            Item."Inventory Posting Group" := DemoCodeTok;
+            Item."Unit Price" := 100;
+            Item.Insert(true);
+        end else begin
+            if Item."Gen. Prod. Posting Group" = '' then
+                Item."Gen. Prod. Posting Group" := DemoCodeTok;
+            if Item."VAT Prod. Posting Group" = '' then
+                Item."VAT Prod. Posting Group" := DemoCodeTok;
+            Item."SDS Required" := SDSRequired;
+            Item.Modify(true);
+        end;
+        exit(IsNew);
     end;
 
     local procedure SeedCustomers(): Integer
     var
         Created: Integer;
     begin
-        if EnsureCustomer('CUST-EN-OK', 'Acme Chemicals Ltd (EN)', 'ENU', 'acme-en@example.com') then
+        if EnsureCustomer('CUST-EN-OK', 'Acme Chemicals Ltd (EN)', 'ENU', 'acme-en@example.com', true) then
             Created += 1;
-        if EnsureCustomer('CUST-DE-OK', 'Rhein Chemie GmbH (DE)', 'DEU', 'rhein-de@example.com') then
+        if EnsureCustomer('CUST-DE-OK', 'Rhein Chemie GmbH (DE)', 'DEU', 'rhein-de@example.com', true) then
             Created += 1;
-        // Language with no dedicated SDS to test Default Language fallback
-        if EnsureCustomer('CUST-FALLBACK', 'Kyiv Lab Supply (UKR Fallback)', 'UKR', 'kyiv-lab@example.com') then
+        if EnsureCustomer('CUST-FALLBACK', 'Kyiv Lab Supply (UKR Fallback)', 'UKR', 'kyiv-lab@example.com', true) then
             Created += 1;
-        // Blank email to test Failed delivery handling
-        if EnsureCustomer('CUST-NO-EMAIL', 'No Email Industrial', 'ENU', '') then
+        if EnsureCustomer('CUST-NO-EMAIL', 'No Email Industrial', 'ENU', '', true) then
             Created += 1;
-        // Customer intended for SDS Delivery Enabled = false
-        if EnsureCustomer('CUST-DISABLED', 'Opt-Out Chemicals', 'ENU', 'optout@example.com') then
+        if EnsureCustomer('CUST-DISABLED', 'Opt-Out Chemicals', 'ENU', 'optout@example.com', false) then
             Created += 1;
         exit(Created);
     end;
 
-    local procedure EnsureCustomer(CustNo: Code[20]; CustName: Text[100]; LangCode: Code[10]; EmailText: Text[80]): Boolean
+    local procedure EnsureCustomer(CustNo: Code[20]; CustName: Text[100]; LangCode: Code[10]; EmailText: Text[80]; DeliveryEnabled: Boolean): Boolean
     var
         Customer: Record Customer;
+        DemoCodeTok: Code[20];
+        IsNew: Boolean;
     begin
-        if Customer.Get(CustNo) then
+        DemoCodeTok := 'SDS-DEMO';
+        IsNew := not Customer.Get(CustNo);
+        if IsNew then begin
+            Customer.Init();
+            Customer."No." := CustNo;
+            Customer.Name := CustName;
+            Customer."Language Code" := LangCode;
+            Customer."E-Mail" := EmailText;
+            Customer."SDS Delivery Enabled" := DeliveryEnabled;
+            Customer."SDS Recipient Email" := EmailText;
+            Customer."Customer Posting Group" := DemoCodeTok;
+            Customer."Gen. Bus. Posting Group" := DemoCodeTok;
+            Customer."VAT Bus. Posting Group" := DemoCodeTok;
+            Customer.Insert(true);
+        end else begin
+            if Customer."Customer Posting Group" = '' then
+                Customer."Customer Posting Group" := DemoCodeTok;
+            if Customer."Gen. Bus. Posting Group" = '' then
+                Customer."Gen. Bus. Posting Group" := DemoCodeTok;
+            if Customer."VAT Bus. Posting Group" = '' then
+                Customer."VAT Bus. Posting Group" := DemoCodeTok;
+            Customer."SDS Delivery Enabled" := DeliveryEnabled;
+            if (Customer."SDS Recipient Email" = '') and (EmailText <> '') then
+                Customer."SDS Recipient Email" := EmailText;
+            Customer.Modify(true);
+        end;
+        exit(IsNew);
+    end;
+
+    local procedure SeedSDSDocuments(): Integer
+    var
+        Created: Integer;
+    begin
+        if EnsureSDSDocument('CHEM-001', 'ENU', '1.0', Today() - 30, CalcDate('<+1Y>', Today()), true) then
+            Created += 1;
+        if EnsureSDSDocument('CHEM-001', 'DEU', '1.0', Today() - 30, CalcDate('<+1Y>', Today()), true) then
+            Created += 1;
+        if EnsureSDSDocument('CHEM-002', 'ENU', '1.0', Today() - 60, Today() + 10, true) then
+            Created += 1;
+        if EnsureSDSDocument('CHEM-003', 'ENU', '1.0', Today() - 5, CalcDate('<+1Y>', Today()), false) then
+            Created += 1;
+        if EnsureSDSDocument('CHEM-004', 'ENU', '1.0', Today() - 90, CalcDate('<+1Y>', Today()), true) then
+            Created += 1;
+        if EnsureSDSDocument('CHEM-004', 'ENU', '2.0', Today() - 1, CalcDate('<+1Y>', Today()), true) then
+            Created += 1;
+        exit(Created);
+    end;
+
+    local procedure EnsureSDSDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevDate: Date; ValidUntilDate: Date; ActivateDoc: Boolean): Boolean
+    var
+        SDSDocument: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        SDSDocument.SetRange("Item No.", ItemNo);
+        SDSDocument.SetRange("Language Code", LangCode);
+        SDSDocument.SetRange("Version No.", VersionNo);
+        if not SDSDocument.IsEmpty() then
             exit(false);
-        Customer.Init();
-        Customer."No." := CustNo;
-        Customer.Name := CustName;
-        Customer."Language Code" := LangCode;
-        Customer."E-Mail" := EmailText;
-        Customer.Insert(true);
+
+        SDSDocument.Init();
+        SDSDocument.Validate("Item No.", ItemNo);
+        SDSDocument.Validate("Language Code", LangCode);
+        SDSDocument.Validate("Version No.", VersionNo);
+        SDSDocument.Validate("Revision Date", RevDate);
+        SDSDocument.Validate("Valid Until", ValidUntilDate);
+        SDSDocument.Insert(true);
+
+        BuildMinimalPdf(ItemNo + '_' + LangCode, VersionNo, TempBlob);
+        TempBlob.CreateInStream(InStr);
+        SDSDocumentMgt.SaveFile(SDSDocument, ItemNo + '_' + LangCode + '_v' + VersionNo + '.pdf', InStr);
+
+        if ActivateDoc then
+            SDSDocumentMgt.Activate(SDSDocument);
         exit(true);
     end;
 
@@ -202,7 +421,6 @@ codeunit 50561 "SDS Demo Data"
     var
         Created: Integer;
     begin
-        // Mixed chemical + non-chemical + duplicate chemical item to test deduplication
         if EnsureDraftInvoice('SDS-DEMO-INV-1', 'CUST-EN-OK') then begin
             AddInvoiceLine('SDS-DEMO-INV-1', 10000, 'CHEM-001', 2);
             AddInvoiceLine('SDS-DEMO-INV-1', 20000, 'NONCHEM-001', 5);
@@ -210,20 +428,17 @@ codeunit 50561 "SDS Demo Data"
             Created += 1;
         end;
 
-        // German customer with chemical missing SDS (CHEM-003) + valid chemical (CHEM-001)
         if EnsureDraftInvoice('SDS-DEMO-INV-2', 'CUST-DE-OK') then begin
             AddInvoiceLine('SDS-DEMO-INV-2', 10000, 'CHEM-001', 1);
             AddInvoiceLine('SDS-DEMO-INV-2', 20000, 'CHEM-003', 1);
             Created += 1;
         end;
 
-        // Customer with missing email
         if EnsureDraftInvoice('SDS-DEMO-INV-3', 'CUST-NO-EMAIL') then begin
             AddInvoiceLine('SDS-DEMO-INV-3', 10000, 'CHEM-001', 1);
             Created += 1;
         end;
 
-        // Fallback language customer
         if EnsureDraftInvoice('SDS-DEMO-INV-4', 'CUST-FALLBACK') then begin
             AddInvoiceLine('SDS-DEMO-INV-4', 10000, 'CHEM-004', 3);
             Created += 1;
@@ -261,7 +476,8 @@ codeunit 50561 "SDS Demo Data"
         SalesLine."Line No." := LineNo;
         SalesLine.Type := SalesLine.Type::Item;
         SalesLine."No." := ItemNo;
-        SalesLine.Quantity := Qty;
+        SalesLine.Validate("No.", ItemNo);
+        SalesLine.Validate(Quantity, Qty);
         SalesLine.Insert(true);
     end;
 }
