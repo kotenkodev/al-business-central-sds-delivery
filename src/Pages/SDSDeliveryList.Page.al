@@ -66,5 +66,44 @@ page 50532 "SDS Delivery List"
                 }
             }
         }
+
+    }
+    actions
+    {
+        area(Processing)
+        {
+            action(ProcessNow)
+            {
+                Caption = 'Process Now';
+                ApplicationArea = All;
+                Image = Process;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Processes all pending deliveries.';
+
+                trigger OnAction()
+                begin
+                    Codeunit.Run(Codeunit::"SDS Delivery Processor");
+                    CurrPage.Update(false);
+                end;
+            }
+            action(Retry)
+            {
+                Caption = 'Retry';
+                ApplicationArea = All;
+                Image = Refresh;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Re-checks missing SDS documents and recipient email, returning the failed delivery to Pending if resolved.';
+
+                trigger OnAction()
+                var
+                    SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+                begin
+                    SDSDeliveryMgt.RetryDelivery(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+        }
     }
 }
