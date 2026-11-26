@@ -305,6 +305,7 @@ codeunit 50561 "SDS Demo Data"
             Item."Inventory Posting Group" := DemoCodeTok;
             Item."Unit Price" := 100;
             Item.Insert(true);
+            EnsureItemUnitOfMeasure(ItemNo, 'PCS');
         end else begin
             if Item."Gen. Prod. Posting Group" = '' then
                 Item."Gen. Prod. Posting Group" := DemoCodeTok;
@@ -312,8 +313,22 @@ codeunit 50561 "SDS Demo Data"
                 Item."VAT Prod. Posting Group" := DemoCodeTok;
             Item."SDS Required" := SDSRequired;
             Item.Modify(true);
+            EnsureItemUnitOfMeasure(ItemNo, 'PCS');
         end;
         exit(IsNew);
+    end;
+
+    local procedure EnsureItemUnitOfMeasure(ItemNo: Code[20]; UOMCode: Code[10])
+    var
+        ItemUnitOfMeasure: Record "Item Unit of Measure";
+    begin
+        if ItemUnitOfMeasure.Get(ItemNo, UOMCode) then
+            exit;
+        ItemUnitOfMeasure.Init();
+        ItemUnitOfMeasure."Item No." := ItemNo;
+        ItemUnitOfMeasure.Code := UOMCode;
+        ItemUnitOfMeasure."Qty. per Unit of Measure" := 1;
+        ItemUnitOfMeasure.Insert(true);
     end;
 
     local procedure SeedCustomers(): Integer

@@ -11,8 +11,9 @@ codeunit 50526 "SDS Sender Email" implements "SDS Sender"
     var
         Line: Record "SDS Delivery Line";
         SDSDocument: Record "SDS Document";
-        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        Email: Codeunit Email;
         EmailMessage: Codeunit "Email Message";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
         SubjectText: Text;
@@ -40,7 +41,7 @@ codeunit 50526 "SDS Sender Email" implements "SDS Sender"
                 EmailMessage.AddAttachment(Line."File Name", 'application/pdf', InStr);
             until Line.Next() = 0;
 
-        if not TrySendEmail(EmailMessage) then begin
+        if not Email.Send(EmailMessage, Enum::"Email Scenario"::Default) then begin
             ErrorText := GetLastErrorText();
             if ErrorText = '' then
                 ErrorText := SendFailedErr;
@@ -48,15 +49,6 @@ codeunit 50526 "SDS Sender Email" implements "SDS Sender"
         end;
 
         exit(true);
-    end;
-
-    [TryFunction]
-    local procedure TrySendEmail(var EmailMessage: Codeunit "Email Message")
-    var
-        Email: Codeunit Email;
-    begin
-        if not Email.Send(EmailMessage, Enum::"Email Scenario"::Default) then
-            Error(SendFailedErr);
     end;
 
     local procedure BuildBody(Delivery: Record "SDS Delivery"): Text
