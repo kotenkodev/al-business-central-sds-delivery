@@ -32,12 +32,38 @@ codeunit 50550 "SDS Test Library"
     end;
 
     procedure CreateDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSDocument: Record "SDS Document")
+    var
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
     begin
         SDSDocument.Init();
         SDSDocument.Validate("Item No.", ItemNo);
         SDSDocument.Validate("Language Code", LanguageCode);
         SDSDocument.Validate("Version No.", 'V1');
         SDSDocument.Insert(true);
+
+        BuildTextStream('%PDF-1.4 dummy', TempBlob, InStr);
+        SDSDocumentMgt.SaveFile(SDSDocument, 'dummy.pdf', InStr);
+    end;
+
+    procedure CreateDocumentWithoutFile(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSDocument: Record "SDS Document")
+    begin
+        SDSDocument.Init();
+        SDSDocument.Validate("Item No.", ItemNo);
+        SDSDocument.Validate("Language Code", LanguageCode);
+        SDSDocument.Validate("Version No.", 'V1');
+        SDSDocument.Insert(true);
+    end;
+
+    procedure BuildTextStream(ContentText: Text; var TempBlob: Codeunit "Temp Blob"; var InStr: InStream)
+    var
+        OutStr: OutStream;
+    begin
+        Clear(TempBlob);
+        TempBlob.CreateOutStream(OutStr, TextEncoding::UTF8);
+        OutStr.WriteText(ContentText);
+        TempBlob.CreateInStream(InStr, TextEncoding::UTF8);
     end;
 
     procedure CreateCustomer(var Customer: Record Customer; DeliveryEnabled: Boolean; Email: Text[80]; LanguageCode: Code[10])
