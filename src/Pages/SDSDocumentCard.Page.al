@@ -41,6 +41,12 @@ page 50531 "SDS Document Card"
                 field("File Name"; Rec."File Name")
                 {
                     ToolTip = 'Specifies the name of the uploaded file.';
+                    Editable = false;
+                }
+                field("Storage Type"; Rec."Storage Type")
+                {
+                    ToolTip = 'Specifies where the SDS file is stored.';
+                    Editable = false;
                 }
             }
             group(Validity)
@@ -75,6 +81,39 @@ page 50531 "SDS Document Card"
                 begin
                     SDSDocumentMgt.Activate(Rec);
                     CurrPage.Update(false);
+                end;
+            }
+            action(UploadPDF)
+            {
+                ApplicationArea = All;
+                Caption = 'Upload PDF';
+                Image = Import;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Uploads a PDF file for this SDS document.';
+
+                trigger OnAction()
+                var
+                    SDSDocumentMgt: Codeunit "SDS Document Mgt";
+                begin
+                    SDSDocumentMgt.UploadFile(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(DownloadPDF)
+            {
+                ApplicationArea = All;
+                Caption = 'Download PDF';
+                Image = ExportFile;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Downloads the stored PDF file for this SDS document.';
+
+                trigger OnAction()
+                var
+                    SDSDocumentMgt: Codeunit "SDS Document Mgt";
+                begin
+                    SDSDocumentMgt.DownloadFile(Rec);
                 end;
             }
         }

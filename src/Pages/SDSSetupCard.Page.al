@@ -33,10 +33,10 @@ page 50535 "SDS Setup Card"
                     ToolTip = 'Specifies the maximum number of times to retry an SDS delivery.';
 
                 }
-                // field("Storage Type"; Rec."Storage Type")
-                // {
-                //     ToolTip = 'Specifies the storage type for SDS documents.';
-                // }
+                field("Storage Type"; Rec."Storage Type")
+                {
+                    ToolTip = 'Specifies the storage type for SDS documents.';
+                }
             }
             group(Delivery)
             {

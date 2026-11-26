@@ -1,15 +1,24 @@
 codeunit 50520 "SDS Document Mgt"
 {
-
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired SDS document.', Comment = 'Error when trying to activate an SDS document whose Valid Until date is in the past.';
+        NoFileAttachedErr: Label 'Cannot activate an SDS document without an attached PDF file.', Comment = 'Error when trying to activate an SDS document that has no stored file.';
+        InvalidFileTypeErr: Label 'Only PDF files (.pdf) are allowed.', Comment = 'Error when uploading a file that does not have a .pdf extension.';
+        FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
+        UploadTitleLbl: Label 'Select SDS PDF File', Comment = 'Dialog title when uploading an SDS PDF file.';
+        PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
 
     procedure Activate(var SDSDocument: Record "SDS Document")
     var
         OtherDoc: Record "SDS Document";
+        Storage: Interface "SDS File Storage";
     begin
         if IsExpired(SDSDocument) then
             Error(CannotActivateExpiredErr);
+
+        Storage := SDSDocument."Storage Type";
+        if not Storage.Exists(SDSDocument) then
+            Error(NoFileAttachedErr);
 
         OtherDoc.SetRange("Item No.", SDSDocument."Item No.");
         OtherDoc.SetRange("Language Code", SDSDocument."Language Code");
@@ -46,6 +55,7 @@ codeunit 50520 "SDS Document Mgt"
             if (SDSSetup."Default Language Code" <> '') and (SDSSetup."Default Language Code" <> LanguageCode) then
                 exit(FindByLanguage(ItemNo, SDSSetup."Default Language Code", SDSDocument));
         end;
+        exit(false);
     end;
 
     local procedure FindByLanguage(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSDocument: Record "SDS Document"): Boolean
@@ -59,4 +69,56 @@ codeunit 50520 "SDS Document Mgt"
         exit(false);
     end;
 
+    procedure SaveFile(var SDSDocument: Record "SDS Document"; FileName: Text; var InStr: InStream)
+    var
+        SDSSetup: Record "SDS Setup";
+        TempBlob: Codeunit "Temp Blob";
+        Storage: Interface "SDS File Storage";
+        OutStr: OutStream;
+        BlobInStr: InStream;
+    begin
+        if not LowerCase(FileName).EndsWith('.pdf') then
+            Error(InvalidFileTypeErr);
+
+        SDSSetup.GetSetup();
+        TempBlob.CreateOutStream(OutStr);
+        CopyStream(OutStr, InStr);
+        if TempBlob.Length() > SDSSetup."Max File Size (MB)" * 1024 * 1024 then
+            Error(FileTooLargeErr, SDSSetup."Max File Size (MB)");
+
+        SDSDocument."Storage Type" := SDSSetup."Storage Type";
+        Storage := SDSDocument."Storage Type";
+        TempBlob.CreateInStream(BlobInStr);
+        Storage.Store(SDSDocument, FileName, BlobInStr);
+    end;
+
+    procedure LoadFileToTempBlob(SDSDocument: Record "SDS Document"; var TempBlob: Codeunit "Temp Blob")
+    var
+        Storage: Interface "SDS File Storage";
+    begin
+        Storage := SDSDocument."Storage Type";
+        Storage.Retrieve(SDSDocument, TempBlob);
+    end;
+
+    procedure UploadFile(var SDSDocument: Record "SDS Document")
+    var
+        InStr: InStream;
+        FileName: Text;
+    begin
+        if not UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr) then
+            exit;
+        SaveFile(SDSDocument, FileName, InStr);
+    end;
+
+    procedure DownloadFile(SDSDocument: Record "SDS Document")
+    var
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        FileName: Text;
+    begin
+        LoadFileToTempBlob(SDSDocument, TempBlob);
+        TempBlob.CreateInStream(InStr);
+        FileName := SDSDocument."File Name";
+        DownloadFromStream(InStr, '', '', PdfFilterTok, FileName);
+    end;
 }
