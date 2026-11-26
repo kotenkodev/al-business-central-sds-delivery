@@ -1,0 +1,119 @@
+codeunit 50521 "SDS Delivery Mgt"
+{
+
+    var
+        NoRecipientEmailErr: Label 'No recipient email', Comment = 'Error text in the delivery when the customer has no SDS email';
+        MissingSDSErr: Label 'Missing SDS: %1', Comment = '%1 = list of item numbers without an active SDS';
+
+    procedure CollectSDSItems(SalesInvHdrNo: Code[20]; var ItemNos: List of [Code[20]])
+    var
+        SalesInvoiceLine: Record "Sales Invoice Line";
+        Item: Record Item;
+    begin
+        SalesInvoiceLine.SetRange("Document No.", SalesInvHdrNo);
+        SAlesInvoiceLine.SetRange(Type, SalesInvoiceLine.Type::Item);
+        if SalesInvoiceLine.FindSet() then
+            repeat
+                Item.Get(SalesInvoiceLine."No.");
+                if not ItemNos.Contains(Item."No.") and Item."SDS Required" then
+                    ItemNos.Add(Item."No.");
+            until SalesInvoiceLine.Next() = 0;
+    end;
+
+    procedure CreateInvoiceDelivery(SalesInvHdrNo: Code[20])
+    var
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+        SDSSetup: Record "SDS Setup";
+        Customer: Record Customer;
+        Delivery: Record "SDS Delivery";
+        ItemNos: List of [Code[20]];
+        ItemNo: Code[20];
+        LineNo: Integer;
+        MissingItems: Text;
+        ErrorText: Text;
+    begin
+        SDSSetup.GetSetup();
+        if not SDSSetup.Enabled then
+            exit;
+
+        if not SalesInvoiceHeader.Get(SalesInvHdrNo) then
+            exit;
+
+        if not Customer.Get(SalesInvoiceHeader."Sell-to Customer No.") then
+            exit;
+
+        if not Customer."SDS Delivery Enabled" then
+            exit;
+
+        Delivery.SetRange("Sales Invoice No.", SalesInvHdrNo);
+        if not Delivery.IsEmpty() then
+            exit;
+
+        CollectSDSItems(SalesInvHdrNo, ItemNos);
+        if ItemNos.Count() = 0 then
+            exit;
+
+        CreateDeliveryHeader(SalesInvHdrNo, Customer, Delivery);
+
+        foreach ItemNo in ItemNos do begin
+            LineNo += 10000;
+            if not CreateDeliveryLine(Delivery, ItemNo, LineNo) then begin
+                if MissingItems <> '' then
+                    MissingItems += ', ';
+                MissingItems += ItemNo;
+            end;
+        end;
+
+        if Delivery."Recipient Email" = '' then
+            ErrorText := NoRecipientEmailErr;
+
+        if MissingItems <> '' then begin
+            if ErrorText <> '' then
+                ErrorText += '; ';
+            ErrorText += StrSubstNo(MissingSDSErr, MissingItems);
+        end;
+
+        if ErrorText <> '' then begin
+            Delivery.Status := Delivery.Status::Failed;
+            Delivery."Error Text" := CopyStr(ErrorText, 1, MaxStrLen(Delivery."Error Text"));
+            Delivery.Modify();
+        end;
+    end;
+
+    local procedure CreateDeliveryHeader(SalesInvHdrNo: Code[20]; Customer: Record Customer; var Delivery: Record "SDS Delivery")
+    begin
+        Delivery.Reset();
+        Delivery.Init();
+        Delivery.Reason := Delivery.Reason::Invoice;
+        Delivery."Sales Invoice No." := SalesInvHdrNo;
+        Delivery."Customer No." := Customer."No.";
+        Delivery."Recipient Email" := Customer."SDS Recipient Email";
+        Delivery."Language Code" := Customer."Language Code";
+
+        Delivery.Insert(true);
+    end;
+
+    local procedure CreateDeliveryLine(Delivery: Record "SDS Delivery"; ItemNo: Code[20]; LineNo: Integer): Boolean
+    var
+        DeliveryLine: Record "SDS Delivery Line";
+        SDSDocument: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        Found: Boolean;
+    begin
+        DeliveryLine.Init();
+        DeliveryLine."Delivery Entry No." := Delivery."Entry No.";
+        DeliveryLine."Line No." := LineNo;
+        DeliveryLine."Item No." := ItemNo;
+
+        Found := SDSDocumentMgt.FindActiveDocument(ItemNo, Delivery."Language Code", SDSDocument);
+
+        if Found then begin
+            DeliveryLine."SDS Document Entry No." := SDSDocument."Entry No.";
+            DeliveryLine."Version No." := SDSDocument."Version No.";
+            DeliveryLine."File Name" := SDSDocument."File Name";
+        end else
+            DeliveryLine."Line Status" := DeliveryLine."Line Status"::Missing;
+        DeliveryLine.Insert(true);
+        exit(Found);
+    end;
+}
