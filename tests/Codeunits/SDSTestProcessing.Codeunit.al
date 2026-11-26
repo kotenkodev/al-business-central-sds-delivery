@@ -152,6 +152,23 @@ codeunit 50553 "SDS Test Processing"
         Assert.RecordCount(JobQueueEntry, 1);
     end;
 
+    [Test]
+    procedure EmailSenderFailsWithoutRecipient()
+    var
+        SDSDelivery: Record "SDS Delivery";
+        SDSSenderEmail: Codeunit "SDS Sender Email";
+        ErrorText: Text;
+        Sent: Boolean;
+    begin
+        SDSDelivery.Init();
+        SDSDelivery."Recipient Email" := '';
+
+        Sent := SDSSenderEmail.Send(SDSDelivery, ErrorText);
+
+        Assert.IsFalse(Sent, 'Email sender must return false when Recipient Email is blank.');
+        Assert.AreEqual('Recipient email is missing.', ErrorText, 'ErrorText should explain missing recipient.');
+    end;
+
     local procedure ConfigureSender(SenderType: Enum "SDS Sender Type"; MaxRetries: Integer)
     var
         SDSSetup: Record "SDS Setup";
