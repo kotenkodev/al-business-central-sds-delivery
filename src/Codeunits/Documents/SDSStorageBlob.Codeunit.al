@@ -10,7 +10,7 @@ codeunit 50538 "SDS Storage Blob" implements "SDS File Storage"
     begin
         SDSDocument."File Content".CreateOutStream(OutStr);
         CopyStream(OutStr, InStr);
-        SDSDocument."File Name" := FileName;
+        SDSDocument."File Name" := CopyStr(FileName, 1, MaxStrLen(SDSDocument."File Name"));
         SDSDocument.Modify();
     end;
 
