@@ -17,7 +17,7 @@ codeunit 50520 "SDS Document Mgt"
         OtherDoc: Record "SDS Document";
         SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
         Storage: Interface "SDS File Storage";
-        HadPreviousActive: Boolean;
+        HasExistingItemDocs: Boolean;
     begin
         SDSDocument.TestField("Item No.");
         SDSDocument.TestField("Language Code");
@@ -33,14 +33,16 @@ codeunit 50520 "SDS Document Mgt"
         OtherDoc.SetRange("Language Code", SDSDocument."Language Code");
         OtherDoc.SetRange("Status", OtherDoc.Status::Active);
         OtherDoc.SetFilter("Entry No.", '<>%1', SDSDocument."Entry No.");
-        HadPreviousActive := not OtherDoc.IsEmpty();
-
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
+
+        OtherDoc.SetRange("Language Code");
+        OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Superseded);
+        HasExistingItemDocs := not OtherDoc.IsEmpty();
 
         SDSDocument.Status := SDSDocument.Status::Active;
         SDSDocument.Modify();
 
-        if HadPreviousActive then
+        if HasExistingItemDocs then
             SDSDeliveryMgt.CreateUpdateDeliveries(SDSDocument);
     end;
 

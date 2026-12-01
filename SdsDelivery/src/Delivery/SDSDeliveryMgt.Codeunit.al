@@ -162,8 +162,10 @@ codeunit 50521 "SDS Delivery Mgt"
         Customer: Record Customer;
         Delivery: Record "SDS Delivery";
         DeliveryLine: Record "SDS Delivery Line";
+        ResolvedDoc: Record "SDS Document";
         SDSSetup: Record "SDS Setup";
         SDSCustomerHistory: Codeunit "SDS Customer History";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
         CustomerNos: List of [Code[20]];
         CustNo: Code[20];
         FromDate: Date;
@@ -176,32 +178,36 @@ codeunit 50521 "SDS Delivery Mgt"
         SDSCustomerHistory.FindCustomerNos(NewDocument."Item No.", FromDate, CustomerNos);
 
         foreach CustNo in CustomerNos do
-            if Customer.Get(CustNo) and Customer."SDS Delivery Enabled" and (Customer."SDS Recipient Email" <> '') then begin
-                Delivery.Reset();
-                Delivery.SetRange("Customer No.", CustNo);
-                Delivery.SetRange(Reason, Delivery.Reason::Update);
-                Delivery.SetRange("Trigger Document Entry No.", NewDocument."Entry No.");
-                if Delivery.IsEmpty() then begin
-                    Clear(Delivery);
-                    Delivery.Init();
-                    Delivery.Reason := Delivery.Reason::Update;
-                    Delivery."Trigger Document Entry No." := NewDocument."Entry No.";
-                    Delivery."Customer No." := CustNo;
-                    Delivery."Recipient Email" := Customer."SDS Recipient Email";
-                    Delivery."Language Code" := Customer."Language Code";
-                    Delivery.Status := Delivery.Status::Queued;
-                    Delivery.Insert(true);
+            if Customer.Get(CustNo) and Customer."SDS Delivery Enabled" and (Customer."SDS Recipient Email" <> '') then
+                if SDSDocumentMgt.FindActiveDocument(NewDocument."Item No.", Customer."Language Code", ResolvedDoc) and
+                   (ResolvedDoc."Entry No." = NewDocument."Entry No.")
+                then begin
+                    Delivery.Reset();
+                    Delivery.SetRange("Customer No.", CustNo);
+                    Delivery.SetRange(Reason, Delivery.Reason::Update);
+                    Delivery.SetRange("Trigger Document Entry No.", NewDocument."Entry No.");
+                    if Delivery.IsEmpty() then begin
+                        Clear(Delivery);
+                        Delivery.Init();
+                        Delivery.Reason := Delivery.Reason::Update;
+                        Delivery."Trigger Document Entry No." := NewDocument."Entry No.";
+                        Delivery."Customer No." := CustNo;
+                        Delivery."Recipient Email" := Customer."SDS Recipient Email";
+                        Delivery."Language Code" := Customer."Language Code";
+                        Delivery.Status := Delivery.Status::Queued;
+                        Delivery.Insert(true);
 
-                    DeliveryLine.Init();
-                    DeliveryLine."Delivery Entry No." := Delivery."Entry No.";
-                    DeliveryLine."Line No." := 10000;
-                    DeliveryLine."Item No." := NewDocument."Item No.";
-                    DeliveryLine."SDS Document Entry No." := NewDocument."Entry No.";
-                    DeliveryLine."Version No." := NewDocument."Version No.";
-                    DeliveryLine."File Name" := NewDocument."File Name";
-                    DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
-                    DeliveryLine.Insert(true);
+                        Clear(DeliveryLine);
+                        DeliveryLine.Init();
+                        DeliveryLine."Delivery Entry No." := Delivery."Entry No.";
+                        DeliveryLine."Line No." := 10000;
+                        DeliveryLine."Item No." := NewDocument."Item No.";
+                        DeliveryLine."SDS Document Entry No." := NewDocument."Entry No.";
+                        DeliveryLine."Version No." := NewDocument."Version No.";
+                        DeliveryLine."File Name" := NewDocument."File Name";
+                        DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
+                        DeliveryLine.Insert(true);
+                    end;
                 end;
-            end;
     end;
 }

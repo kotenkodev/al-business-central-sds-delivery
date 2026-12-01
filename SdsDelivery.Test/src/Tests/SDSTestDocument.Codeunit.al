@@ -313,10 +313,9 @@ codeunit 50551 "SDS Test Document"
     end;
 
     [Test]
-    procedure CannotChangeKeyFieldsOnActiveDocument()
+    procedure CannotChangeLanguageOnActiveDocument()
     var
-        Item1: Record Item;
-        Item2: Record Item;
+        Item: Record Item;
         Doc: Record "SDS Document";
         SDSDocumentMgt: Codeunit "SDS Document Mgt";
         LangA: Code[10];
@@ -324,17 +323,48 @@ codeunit 50551 "SDS Test Document"
     begin
         LangA := SDSLibrary.GetTestLanguageCode('SDST');
         LangB := SDSLibrary.GetTestLanguageCode('SDS2');
+        SDSLibrary.CreateItem(Item);
+
+        SDSLibrary.CreateDocument(Item."No.", LangA, Doc);
+        SDSDocumentMgt.Activate(Doc);
+
+        asserterror Doc.Validate("Language Code", LangB);
+        Assert.ExpectedError('Draft');
+    end;
+
+    [Test]
+    procedure CannotChangeItemOnActiveDocument()
+    var
+        Item1: Record Item;
+        Item2: Record Item;
+        Doc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
         SDSLibrary.CreateItem(Item1);
         SDSLibrary.CreateItem(Item2);
 
         SDSLibrary.CreateDocument(Item1."No.", LangA, Doc);
         SDSDocumentMgt.Activate(Doc);
 
-        asserterror Doc.Validate("Language Code", LangB);
-        Assert.ExpectedError('Draft');
-
         asserterror Doc.Validate("Item No.", Item2."No.");
         Assert.ExpectedError('Draft');
+    end;
+
+    [Test]
+    procedure CannotChangeVersionOnActiveDocument()
+    var
+        Item: Record Item;
+        Doc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        SDSLibrary.CreateItem(Item);
+
+        SDSLibrary.CreateDocument(Item."No.", LangA, Doc);
+        SDSDocumentMgt.Activate(Doc);
 
         asserterror Doc.Validate("Version No.", 'V99');
         Assert.ExpectedError('Draft');

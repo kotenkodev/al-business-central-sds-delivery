@@ -135,4 +135,117 @@ codeunit 50555 "SDS Test Update"
         SDSDelivery.SetRange(Reason, SDSDelivery.Reason::Update);
         Assert.RecordIsEmpty(SDSDelivery);
     end;
+
+    [Test]
+    procedure MultipleCustomersGetUpdateWithoutEntryNoCollision()
+    var
+        Customer1: Record Customer;
+        Customer2: Record Customer;
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument1: Record "SDS Document";
+        SDSDocument2: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangCode: Code[10];
+    begin
+        SDSTestLibrary.EnsureSDSEnabled();
+        LangCode := SDSTestLibrary.GetTestLanguageCode();
+        SDSTestLibrary.CreateCustomer(Customer1, true, 'c1@example.com', LangCode);
+        SDSTestLibrary.CreateCustomer(Customer2, true, 'c2@example.com', LangCode);
+        SDSTestLibrary.CreateSDSItem(Item, true);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(Customer1."No.", Item."No.", Today() - 5, 1);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(Customer2."No.", Item."No.", Today() - 3, 1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument1);
+        SDSDocumentMgt.Activate(SDSDocument1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument2);
+        SDSDocument2.Validate("Version No.", 'V2');
+        SDSDocument2.Modify();
+        SDSDocumentMgt.Activate(SDSDocument2);
+
+        SDSDelivery.SetRange(Reason, SDSDelivery.Reason::Update);
+        SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocument2."Entry No.");
+        Assert.RecordCount(SDSDelivery, 2);
+    end;
+
+    [Test]
+    procedure UpdateOnlySentToCustomersWithMatchingLanguage()
+    var
+        CustomerLangA: Record Customer;
+        CustomerLangB: Record Customer;
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument1: Record "SDS Document";
+        SDSDocument2: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+        LangB: Code[10];
+    begin
+        SDSTestLibrary.EnsureSDSEnabled();
+        LangA := SDSTestLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSTestLibrary.GetTestLanguageCode('SDS2');
+        SDSTestLibrary.CreateCustomer(CustomerLangA, true, 'a@example.com', LangA);
+        SDSTestLibrary.CreateCustomer(CustomerLangB, true, 'b@example.com', LangB);
+        SDSTestLibrary.CreateSDSItem(Item, true);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(CustomerLangA."No.", Item."No.", Today() - 5, 1);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(CustomerLangB."No.", Item."No.", Today() - 5, 1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangA, SDSDocument1);
+        SDSDocumentMgt.Activate(SDSDocument1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangA, SDSDocument2);
+        SDSDocument2.Validate("Version No.", 'V2');
+        SDSDocument2.Modify();
+        SDSDocumentMgt.Activate(SDSDocument2);
+
+        SDSDelivery.SetRange(Reason, SDSDelivery.Reason::Update);
+        SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocument2."Entry No.");
+        SDSDelivery.SetRange("Customer No.", CustomerLangA."No.");
+        Assert.RecordCount(SDSDelivery, 1);
+
+        SDSDelivery.SetRange("Customer No.", CustomerLangB."No.");
+        Assert.RecordIsEmpty(SDSDelivery);
+    end;
+
+    [Test]
+    procedure ActivatingNewLanguageSendsUpdateToCustomersWithThatLanguage()
+    var
+        CustomerChangedToLangB: Record Customer;
+        CustomerStayedOnLangA: Record Customer;
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocumentLangA: Record "SDS Document";
+        SDSDocumentLangB: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+        LangB: Code[10];
+    begin
+        SDSTestLibrary.EnsureSDSEnabled();
+        LangA := SDSTestLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSTestLibrary.GetTestLanguageCode('SDS2');
+        SDSTestLibrary.CreateCustomer(CustomerChangedToLangB, true, 'changed@example.com', LangA);
+        SDSTestLibrary.CreateCustomer(CustomerStayedOnLangA, true, 'stayed@example.com', LangA);
+        SDSTestLibrary.CreateSDSItem(Item, true);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangA, SDSDocumentLangA);
+        SDSDocumentMgt.Activate(SDSDocumentLangA);
+
+        SDSTestLibrary.CreatePostedInvoiceWithDate(CustomerChangedToLangB."No.", Item."No.", Today() - 5, 1);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(CustomerStayedOnLangA."No.", Item."No.", Today() - 5, 1);
+
+        CustomerChangedToLangB.Validate("Language Code", LangB);
+        CustomerChangedToLangB.Modify();
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangB, SDSDocumentLangB);
+        SDSDocumentMgt.Activate(SDSDocumentLangB);
+
+        SDSDelivery.SetRange(Reason, SDSDelivery.Reason::Update);
+        SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocumentLangB."Entry No.");
+        SDSDelivery.SetRange("Customer No.", CustomerChangedToLangB."No.");
+        Assert.RecordCount(SDSDelivery, 1);
+
+        SDSDelivery.SetRange("Customer No.", CustomerStayedOnLangA."No.");
+        Assert.RecordIsEmpty(SDSDelivery);
+    end;
 }

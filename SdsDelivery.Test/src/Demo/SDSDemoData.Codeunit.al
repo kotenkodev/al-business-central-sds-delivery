@@ -27,8 +27,10 @@ codeunit 50561 "SDS Demo Data"
 
     procedure ClearDemoData(): Text
     var
+        CustLedgerEntry: Record "Cust. Ledger Entry";
         Customer: Record Customer;
         Item: Record Item;
+        ItemLedgerEntry: Record "Item Ledger Entry";
         SalesHeader: Record "Sales Header";
         SDSDocument: Record "SDS Document";
     begin
@@ -41,10 +43,20 @@ codeunit 50561 "SDS Demo Data"
         SDSDocument.DeleteAll(true);
 
         Item.SetFilter("No.", 'CHEM-*|NONCHEM-*');
-        Item.DeleteAll(true);
+        if Item.FindSet(true) then
+            repeat
+                ItemLedgerEntry.SetRange("Item No.", Item."No.");
+                if ItemLedgerEntry.IsEmpty() then
+                    Item.Delete(true);
+            until Item.Next() = 0;
 
         Customer.SetFilter("No.", 'CUST-*');
-        Customer.DeleteAll(true);
+        if Customer.FindSet(true) then
+            repeat
+                CustLedgerEntry.SetRange("Customer No.", Customer."No.");
+                if CustLedgerEntry.IsEmpty() then
+                    Customer.Delete(true);
+            until Customer.Next() = 0;
 
         exit(DemoClearedMsg);
     end;
