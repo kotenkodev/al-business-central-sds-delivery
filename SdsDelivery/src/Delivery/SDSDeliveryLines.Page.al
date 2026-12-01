@@ -1,6 +1,6 @@
 page 50534 "SDS Delivery Lines"
 {
-    Caption = 'SDS Delivery Lines';
+    Caption = 'SDS Dispatch Lines';
     PageType = ListPart;
     SourceTable = "SDS Delivery Line";
     ApplicationArea = All;

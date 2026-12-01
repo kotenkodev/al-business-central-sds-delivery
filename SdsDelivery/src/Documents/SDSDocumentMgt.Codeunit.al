@@ -3,6 +3,7 @@ codeunit 50520 "SDS Document Mgt"
     Permissions =
         tabledata "SDS Setup" = R,
         tabledata "SDS Document" = R;
+
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired SDS document.', Comment = 'Error when trying to activate an SDS document whose Valid Until date is in the past.';
         NoFileAttachedErr: Label 'Cannot activate an SDS document without an attached PDF file.', Comment = 'Error when trying to activate an SDS document that has no stored file.';
@@ -18,6 +19,9 @@ codeunit 50520 "SDS Document Mgt"
         Storage: Interface "SDS File Storage";
         HadPreviousActive: Boolean;
     begin
+        SDSDocument.TestField("Item No.");
+        SDSDocument.TestField("Language Code");
+        SDSDocument.TestField("Version No.");
         if IsExpired(SDSDocument) then
             Error(CannotActivateExpiredErr);
 
@@ -86,6 +90,8 @@ codeunit 50520 "SDS Document Mgt"
         OutStr: OutStream;
         BlobInStr: InStream;
     begin
+        if SDSDocument.Status <> SDSDocument.Status::Draft then
+            SDSDocument.TestField(Status, SDSDocument.Status::Draft);
         if not LowerCase(FileName).EndsWith('.pdf') then
             Error(InvalidFileTypeErr);
 

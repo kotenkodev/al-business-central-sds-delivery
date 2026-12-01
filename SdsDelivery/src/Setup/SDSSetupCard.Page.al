@@ -40,6 +40,7 @@ page 50535 "SDS Setup Card"
             }
             group(Delivery)
             {
+                Caption = 'Dispatch';
                 field("Block Posting Without SDS"; Rec."Block Posting Without SDS")
                 {
                     ToolTip = 'Specifies whether posting is blocked if there is no SDS document for the customer.';

@@ -311,4 +311,101 @@ codeunit 50551 "SDS Test Document"
 
         Assert.AreEqual('2.5', DocCustom."Version No.", 'Manually specified Version No. must not be overwritten.');
     end;
+
+    [Test]
+    procedure CannotChangeKeyFieldsOnActiveDocument()
+    var
+        Item1: Record Item;
+        Item2: Record Item;
+        Doc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+        LangB: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSLibrary.GetTestLanguageCode('SDS2');
+        SDSLibrary.CreateItem(Item1);
+        SDSLibrary.CreateItem(Item2);
+
+        SDSLibrary.CreateDocument(Item1."No.", LangA, Doc);
+        SDSDocumentMgt.Activate(Doc);
+
+        asserterror Doc.Validate("Language Code", LangB);
+        Assert.ExpectedError('Draft');
+
+        asserterror Doc.Validate("Item No.", Item2."No.");
+        Assert.ExpectedError('Draft');
+
+        asserterror Doc.Validate("Version No.", 'V99');
+        Assert.ExpectedError('Draft');
+    end;
+
+    [Test]
+    procedure ModifyCannotCreateDuplicateActiveDocument()
+    var
+        Item: Record Item;
+        Doc1: Record "SDS Document";
+        Doc2: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangA: Code[10];
+        LangB: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSLibrary.GetTestLanguageCode('SDS2');
+        SDSLibrary.CreateItem(Item);
+
+        SDSLibrary.CreateDocument(Item."No.", LangA, Doc1);
+        SDSDocumentMgt.Activate(Doc1);
+
+        SDSLibrary.CreateDocument(Item."No.", LangB, Doc2);
+        SDSDocumentMgt.Activate(Doc2);
+
+        Doc2."Language Code" := LangA;
+        asserterror Doc2.Modify(true);
+        Assert.ExpectedError('Active');
+    end;
+
+    [Test]
+    procedure CannotActivateDocumentWithoutLanguage()
+    var
+        Item: Record Item;
+        Doc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        SDSLibrary.CreateItem(Item);
+
+        Doc.Init();
+        Doc.Validate("Item No.", Item."No.");
+        Doc.Validate("Version No.", 'V1');
+        Doc.Insert(true);
+
+        SDSLibrary.BuildTextStream('%PDF-1.4 dummy', TempBlob, InStr);
+        SDSDocumentMgt.SaveFile(Doc, 'dummy.pdf', InStr);
+
+        asserterror SDSDocumentMgt.Activate(Doc);
+        Assert.ExpectedError('Language Code');
+    end;
+
+    [Test]
+    procedure CannotUploadFileToActiveDocument()
+    var
+        Item: Record Item;
+        Doc: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        LangA: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        SDSLibrary.CreateItem(Item);
+
+        SDSLibrary.CreateDocument(Item."No.", LangA, Doc);
+        SDSDocumentMgt.Activate(Doc);
+
+        SDSLibrary.BuildTextStream('%PDF-1.4 updated', TempBlob, InStr);
+        asserterror SDSDocumentMgt.SaveFile(Doc, 'updated.pdf', InStr);
+        Assert.ExpectedError('Draft');
+    end;
 }

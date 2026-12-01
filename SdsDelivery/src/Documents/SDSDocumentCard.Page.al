@@ -21,6 +21,8 @@ page 50531 "SDS Document Card"
                 field("Item No."; Rec."Item No.")
                 {
                     ToolTip = 'Specifies the item the SDS belongs to.';
+                    Editable = Rec.Status = Rec.Status::Draft;
+                    ShowMandatory = true;
                 }
                 field("Item Description"; Rec."Item Description")
                 {
@@ -29,10 +31,14 @@ page 50531 "SDS Document Card"
                 field("Language Code"; Rec."Language Code")
                 {
                     ToolTip = 'Specifies the language of the SDS.';
+                    Editable = Rec.Status = Rec.Status::Draft;
+                    ShowMandatory = true;
                 }
                 field("Version No."; Rec."Version No.")
                 {
                     ToolTip = 'Specifies the version of the SDS.';
+                    Editable = Rec.Status = Rec.Status::Draft;
+                    ShowMandatory = true;
                 }
                 field(Status; Rec.Status)
                 {
@@ -91,6 +97,7 @@ page 50531 "SDS Document Card"
                 Promoted = true;
                 PromotedCategory = Process;
                 ToolTip = 'Uploads a PDF file for this SDS document.';
+                Enabled = Rec.Status = Rec.Status::Draft;
 
                 trigger OnAction()
                 var
@@ -118,4 +125,8 @@ page 50531 "SDS Document Card"
             }
         }
     }
+    trigger OnAfterGetCurrRecord()
+    begin
+        CurrPage.Editable := Rec.Status <> Rec.Status::Superseded;
+    end;
 }

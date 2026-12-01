@@ -4,7 +4,7 @@ codeunit 50523 "SDS Delivery Processor"
     var
         Delivery: Record "SDS Delivery";
     begin
-        Delivery.SetRange(Status, Delivery.Status::Pending);
+        Delivery.SetRange(Status, Delivery.Status::Queued);
 
         if Delivery.FindSet() then
             repeat
@@ -26,7 +26,7 @@ codeunit 50523 "SDS Delivery Processor"
             Delivery."Retry Count" += 1;
 
             if Delivery."Retry Count" < SDSSetup."Max Retries" then
-                Delivery.Status := Delivery.Status::Pending
+                Delivery.Status := Delivery.Status::Queued
             else
                 Delivery.Status := Delivery.Status::Failed;
 

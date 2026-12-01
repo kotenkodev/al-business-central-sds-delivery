@@ -55,7 +55,7 @@ codeunit 50553 "SDS Test Processing"
     end;
 
     [Test]
-    procedure FailingSenderKeepsPendingBeforeMaxRetries()
+    procedure FailingSenderKeepsQueuedBeforeMaxRetries()
     var
         Item: Record Item;
         SDSDelivery: Record "SDS Delivery";
@@ -72,7 +72,7 @@ codeunit 50553 "SDS Test Processing"
 
         SDSDelivery.SetRange("Sales Invoice No.", InvNo);
         SDSDelivery.FindFirst();
-        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'Delivery should remain Pending before Max Retries.');
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'Delivery should remain Queued before Max Retries.');
         Assert.AreEqual(1, SDSDelivery."Retry Count", 'Retry Count should be 1 after first failure.');
         ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
     end;
@@ -102,7 +102,7 @@ codeunit 50553 "SDS Test Processing"
     end;
 
     [Test]
-    procedure RetryDeliveryReturnsFailedToPendingWhenFixed()
+    procedure RetryDeliveryReturnsFailedToQueuedWhenFixed()
     var
         Item: Record Item;
         SDSDelivery: Record "SDS Delivery";
@@ -125,7 +125,7 @@ codeunit 50553 "SDS Test Processing"
 
         SDSDeliveryMgt.RetryDelivery(SDSDelivery);
 
-        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'RetryDelivery should return delivery to Pending.');
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'RetryDelivery should return delivery to Queued.');
         Assert.AreEqual('', SDSDelivery."Error Text", 'Error Text should be cleared.');
         SDSDeliveryLine.SetRange("Delivery Entry No.", SDSDelivery."Entry No.");
         SDSDeliveryLine.FindFirst();

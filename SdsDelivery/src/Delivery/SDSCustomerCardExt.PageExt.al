@@ -7,7 +7,8 @@ pageextension 50536 "SDS Customer Card Ext" extends "Customer Card"
             field("SDS Delivery Enabled"; Rec."SDS Delivery Enabled")
             {
                 ApplicationArea = All;
-                ToolTip = 'Specifies whether SDS delivery is enabled for the customer.';
+                Caption = 'SDS Dispatch Enabled';
+                ToolTip = 'Specifies whether SDS dispatch is enabled for the customer.';
             }
             field("SDS Recipient Email"; Rec."SDS Recipient Email")
             {

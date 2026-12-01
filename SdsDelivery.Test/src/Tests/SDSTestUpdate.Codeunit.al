@@ -37,7 +37,7 @@ codeunit 50555 "SDS Test Update"
         SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocument2."Entry No.");
         Assert.RecordCount(SDSDelivery, 1);
         SDSDelivery.FindFirst();
-        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'Update delivery should start as Pending.');
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'Update delivery should start as Queued.');
 
         SDSDeliveryLine.SetRange("Delivery Entry No.", SDSDelivery."Entry No.");
         Assert.RecordCount(SDSDeliveryLine, 1);

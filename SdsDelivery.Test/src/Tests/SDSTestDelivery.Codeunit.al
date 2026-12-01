@@ -23,7 +23,7 @@ codeunit 50552 "SDS Test Delivery"
         SDSDelivery.SetRange("Sales Invoice No.", InvNo);
         Assert.RecordCount(SDSDelivery, 1);
         SDSDelivery.FindFirst();
-        Assert.AreEqual(SDSDelivery.Status::Pending, SDSDelivery.Status, 'Delivery should be Pending.');
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'Delivery should be Queued.');
         Assert.AreEqual(SDSDelivery.Reason::Invoice, SDSDelivery.Reason, 'Delivery reason should be Invoice.');
 
         SDSDeliveryLine.SetRange("Delivery Entry No.", SDSDelivery."Entry No.");

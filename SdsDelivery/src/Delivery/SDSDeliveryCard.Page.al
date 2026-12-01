@@ -1,6 +1,6 @@
 page 50533 "SDS Delivery Card"
 {
-    Caption = 'SDS Delivery';
+    Caption = 'SDS Dispatch';
     PageType = Card;
     SourceTable = "SDS Delivery";
     ApplicationArea = All;

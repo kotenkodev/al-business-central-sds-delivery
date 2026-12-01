@@ -19,6 +19,8 @@ table 50501 "SDS Document"
             NotBlank = true;
             trigger OnValidate()
             begin
+                if Status <> Status::Draft then
+                    Error(OnlyDraftCanModifyKeyFieldsErr);
                 AssignNextVersionNo();
             end;
         }
@@ -36,6 +38,8 @@ table 50501 "SDS Document"
             NotBlank = true;
             trigger OnValidate()
             begin
+                if Status <> Status::Draft then
+                    Error(OnlyDraftCanModifyKeyFieldsErr);
                 AssignNextVersionNo();
             end;
         }
@@ -43,6 +47,11 @@ table 50501 "SDS Document"
         {
             Caption = 'Version No.';
             NotBlank = true;
+            trigger OnValidate()
+            begin
+                if Status <> Status::Draft then
+                    Error(OnlyDraftCanModifyKeyFieldsErr);
+            end;
         }
         field(6; "Revision Date"; Date)
         {
@@ -107,6 +116,11 @@ table 50501 "SDS Document"
         AssignNextVersionNo();
     end;
 
+    trigger OnModify()
+    begin
+        EnsureSingleActiveDocument();
+    end;
+
     trigger OnDelete()
     begin
         if Status <> Status::Draft then
@@ -165,7 +179,25 @@ table 50501 "SDS Document"
         exit(0);
     end;
 
+    local procedure EnsureSingleActiveDocument()
+    var
+        OtherDoc: Record "SDS Document";
+    begin
+        if Status <> Status::Active then
+            exit;
+
+        OtherDoc.SetRange("Item No.", "Item No.");
+        OtherDoc.SetRange("Language Code", "Language Code");
+        OtherDoc.SetRange(Status, Status::Active);
+        OtherDoc.SetFilter("Entry No.", '<>%1', "Entry No.");
+
+        if not OtherDoc.IsEmpty() then
+            Error(DuplicateActiveDocumentErr, "Item No.", "Language Code");
+    end;
+
     var
         OnlyDraftCanBeDeletedErr: Label 'Only documents in Draft status can be deleted.', Comment = 'Error when trying to delete a document that is not in Draft status.';
+        OnlyDraftCanModifyKeyFieldsErr: Label 'Item No. and Language Code can only be changed when Status is Draft.', Comment = 'Error when trying to change Item No. or Language Code on a non-Draft SDS document.';
+        DuplicateActiveDocumentErr: Label 'An Active SDS document already exists for item %1 and language %2.', Comment = '%1 = Item No., %2 = Language Code';
 
 }

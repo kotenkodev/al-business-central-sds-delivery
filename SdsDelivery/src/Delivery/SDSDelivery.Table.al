@@ -47,7 +47,7 @@ table 50502 "SDS Delivery"
         field(8; "Status"; Enum "SDS Delivery Status")
         {
             Caption = 'Status';
-            InitValue = Pending;
+            InitValue = Queued;
             DataClassification = SystemMetadata;
         }
         field(9; "Error Text"; Text[250])

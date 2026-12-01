@@ -54,7 +54,7 @@ codeunit 50521 "SDS Delivery Mgt"
             until DeliveryLine.Next() = 0;
 
         if (not HasMissing) and (Delivery."Recipient Email" <> '') then begin
-            Delivery.Status := Delivery.Status::Pending;
+            Delivery.Status := Delivery.Status::Queued;
             Delivery."Error Text" := '';
         end;
         Delivery.Modify();
@@ -182,13 +182,14 @@ codeunit 50521 "SDS Delivery Mgt"
                 Delivery.SetRange(Reason, Delivery.Reason::Update);
                 Delivery.SetRange("Trigger Document Entry No.", NewDocument."Entry No.");
                 if Delivery.IsEmpty() then begin
+                    Clear(Delivery);
                     Delivery.Init();
                     Delivery.Reason := Delivery.Reason::Update;
                     Delivery."Trigger Document Entry No." := NewDocument."Entry No.";
                     Delivery."Customer No." := CustNo;
                     Delivery."Recipient Email" := Customer."SDS Recipient Email";
                     Delivery."Language Code" := Customer."Language Code";
-                    Delivery.Status := Delivery.Status::Pending;
+                    Delivery.Status := Delivery.Status::Queued;
                     Delivery.Insert(true);
 
                     DeliveryLine.Init();

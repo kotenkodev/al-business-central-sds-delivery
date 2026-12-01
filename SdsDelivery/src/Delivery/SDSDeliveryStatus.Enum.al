@@ -1,9 +1,9 @@
 enum 50507 "SDS Delivery Status"
 {
 
-    value(0; Pending)
+    value(0; Queued)
     {
-        Caption = 'Pending';
+        Caption = 'Queued';
     }
     value(1; Sent)
     {

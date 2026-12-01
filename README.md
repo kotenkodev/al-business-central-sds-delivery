@@ -19,10 +19,10 @@ A Microsoft Dynamics 365 Business Central AL extension (Runtime `18.0` / BC `29.
 ## End-to-End Business Flow
 
 1. **Manage SDS Documents**: Staff create SDS records per `Item No.` and `Language Code`, set `Revision Date` and `Valid Until`, attach a PDF file, and run **Activate** (which marks any previous `Active` version for the same item + language as `Superseded`).
-2. **Post Sales Invoice**: When a Sales Invoice is posted (`OnAfterPostSalesDoc`), the subscriber collects unique items with `SDS Required = true` and creates a single `SDS Delivery` header (`Pending`) with one `SDS Delivery Line` per unique item (snapshotting `Version No.` and `File Name`).
+2. **Post Sales Invoice**: When a Sales Invoice is posted (`OnAfterPostSalesDoc`), the subscriber collects unique items with `SDS Required = true` and creates a single `SDS Delivery` header (`Queued`) with one `SDS Delivery Line` per unique item (snapshotting `Version No.` and `File Name`).
    - If the customer has `SDS Delivery Enabled = false`, no delivery is created.
    - If the customer has no email or any required item lacks a valid `Active` SDS, the delivery is marked `Failed` with an error summary — **without rolling back or blocking the posted invoice**.
-3. **Background Queue Processing**: A `Job Queue Entry` runs `SDS Delivery Processor` (`50523`), executing each `Pending` delivery in an isolated `Codeunit.Run` transaction via the `SDS Sender` interface (`Stub` or `Email`). Failures increment `Retry Count` up to `Max Retries` before marking `Failed`.
+3. **Background Queue Processing**: A `Job Queue Entry` runs `SDS Delivery Processor` (`50523`), executing each `Queued` delivery in an isolated `Codeunit.Run` transaction via the `SDS Sender` interface (`Stub` or `Email`). Failures increment `Retry Count` up to `Max Retries` before marking `Failed`.
 4. **Daily Expiry Check**: A daily `Job Queue Entry` runs `SDS Expiry Check` (`50527`), transitioning `Active` documents whose `Valid Until < Today()` (excluding blank `0D`) to `Expired`.
 5. **Version Update Distribution**: Activating a new SDS version that supersedes a previously `Active` document finds customers who purchased the item in the last 12 months and queues `Update` deliveries.
 

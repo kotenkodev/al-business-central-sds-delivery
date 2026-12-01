@@ -1,6 +1,6 @@
 page 50532 "SDS Delivery List"
 {
-    Caption = 'SDS Delivery List';
+    Caption = 'SDS Dispatches';
     PageType = List;
     SourceTable = "SDS Delivery";
     CardPageId = "SDS Delivery Card";
@@ -79,7 +79,7 @@ page 50532 "SDS Delivery List"
                 Image = Process;
                 Promoted = true;
                 PromotedCategory = Process;
-                ToolTip = 'Processes all pending deliveries.';
+                ToolTip = 'Processes all queued dispatches.';
 
                 trigger OnAction()
                 begin
@@ -94,7 +94,7 @@ page 50532 "SDS Delivery List"
                 Image = Refresh;
                 Promoted = true;
                 PromotedCategory = Process;
-                ToolTip = 'Re-checks missing SDS documents and recipient email, returning the failed delivery to Pending if resolved.';
+                ToolTip = 'Re-checks missing SDS documents and recipient email, returning the failed dispatch to Queued if resolved.';
 
                 trigger OnAction()
                 var
