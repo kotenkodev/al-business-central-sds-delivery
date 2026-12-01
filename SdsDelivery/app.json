@@ -10,27 +10,14 @@
   "help": "",
   "url": "",
   "logo": "",
-  "dependencies": [
-    {
-      "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14",
-      "name": "Library Assert",
-      "publisher": "Microsoft",
-      "version": "29.1.0.0"
-    },
-    {
-      "id": "d852d5d2-a39d-4179-baeb-f99a19e32510",
-      "name": "Application Test Library",
-      "publisher": "Microsoft",
-      "version": "29.1.0.0"
-    }
-  ],
+  "dependencies": [],
   "screenshots": [],
   "platform": "1.0.0.0",
   "application": "29.1.57326.58076",
   "idRanges": [
     {
       "from": 50500,
-      "to": 50599
+      "to": 50549
     }
   ],
   "resourceExposurePolicy": {

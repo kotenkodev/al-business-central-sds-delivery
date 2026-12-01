@@ -6,12 +6,12 @@ A Microsoft Dynamics 365 Business Central AL extension (Runtime `18.0` / BC `29.
 
 ## Configuration & Environment
 
-- **App ID**: `b9d0ac96-b939-485d-b7f8-cff87471cb2a`
+- **Main App (`SdsDelivery`)**: ID `b9d0ac96-b939-485d-b7f8-cff87471cb2a`, ID Range `50500`–`50549`, no test-library dependencies.
+- **Test & Demo App (`SdsDelivery.Test`)**: ID `0106d1ce-115e-4a27-93ea-035ed1ac4b84`, ID Range `50550`–`50599`, depends on `SDS Delivery`, `Library Assert`, and `Application Test Library`.
 - **Publisher**: `Default Publisher`
 - **Application Target**: `29.1.57326.58076`
 - **Runtime**: `18.0`
 - **Target**: `Cloud` (`NoImplicitWith`)
-- **Assigned Object ID Range**: `50500`–`50599` (`50500`–`50549` main app, `50550`–`50599` tests & debug tooling)
 - **Target Server**: `http://test:7049/BC` (Docker Container, tenant: `default`, authentication: `UserPassword`)
 
 ---
@@ -43,28 +43,35 @@ A Microsoft Dynamics 365 Business Central AL extension (Runtime `18.0` / BC `29.
 
 ```text
 al-extension-app-3/
-├─ app.json
 ├─ README.md
-├─ .vscode/
-│  ├─ launch.json
-│  └─ settings.json
-├─ src/
-│  ├─ Tables/
-│  ├─ TableExt/
-│  ├─ Enums/
-│  ├─ Interfaces/
-│  ├─ Codeunits/
-│  │  ├─ Documents/
-│  │  ├─ Delivery/
-│  │  ├─ Senders/
-│  │  └─ Lifecycle/
-│  ├─ Pages/
-│  ├─ PageExt/
-│  └─ Permissions/
-└─ tests/
-   ├─ Codeunits/
-   ├─ EnumExt/
-   └─ Pages/
+├─ sds-delivery.code-workspace
+├─ SdsDelivery/
+│  ├─ app.json
+│  ├─ .vscode/
+│  │  ├─ launch.json
+│  │  └─ settings.json
+│  └─ src/
+│     ├─ Tables/
+│     ├─ TableExt/
+│     ├─ Enums/
+│     ├─ Interfaces/
+│     ├─ Codeunits/
+│     │  ├─ Documents/
+│     │  ├─ Delivery/
+│     │  ├─ Senders/
+│     │  └─ Lifecycle/
+│     ├─ Pages/
+│     ├─ PageExt/
+│     └─ Permissions/
+└─ SdsDelivery.Test/
+   ├─ app.json
+   ├─ .vscode/
+   │  ├─ launch.json
+   │  └─ settings.json
+   └─ src/
+      ├─ Codeunits/
+      ├─ EnumExt/
+      └─ Pages/
 ```
 
 ---
@@ -139,12 +146,12 @@ al-extension-app-3/
 - Access to a Business Central container/server (configured in `.vscode/launch.json`).
 
 ### 2. Download Symbols & Build
-1. Run `AL: Download Symbols` from the Command Palette (`Ctrl+Shift+P`).
-2. Press `Ctrl+Shift+B` to compile, or run via CLI:
-   ```powershell
-   $ext = Get-ChildItem "$env:USERPROFILE\.vscode\extensions\ms-dynamics-smb.al-*" | Select-Object -First 1 -ExpandProperty FullName
-   & "$ext\bin\alc.exe" /project:. /packagecachepath:.alpackages /analyzer:"$ext\bin\Microsoft.Dynamics.Nav.CodeCop.dll" /out:"SDS_Delivery.app"
-   ```
+Open `sds-delivery.code-workspace` in VS Code and run `AL: Download Symbols` + `Ctrl+Shift+B` for `SdsDelivery` first, then `SdsDelivery.Test`. Or compile via CLI:
+```powershell
+$ext = Get-ChildItem "$env:USERPROFILE\.vscode\extensions\ms-dynamics-smb.al-*" | Select-Object -First 1 -ExpandProperty FullName
+& "$ext\bin\alc.exe" /project:SdsDelivery /packagecachepath:SdsDelivery/.alpackages /out:"SdsDelivery.Test/.alpackages/Default Publisher_SDS Delivery_1.0.0.0.app"
+& "$ext\bin\alc.exe" /project:SdsDelivery.Test /packagecachepath:SdsDelivery.Test/.alpackages /out:"SDS_Delivery_Test.app"
+```
 
 ### 3. Publish to Business Central
 - **Fast Run (no debugger)**: `Ctrl+F5`

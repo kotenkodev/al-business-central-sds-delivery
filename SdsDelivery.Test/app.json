@@ -1,0 +1,52 @@
+{
+  "id": "0106d1ce-115e-4a27-93ea-035ed1ac4b84",
+  "name": "SDS Delivery Test",
+  "publisher": "Default Publisher",
+  "version": "1.0.0.0",
+  "brief": "Automated tests and demo data for SDS Delivery",
+  "description": "Test and demo data extension for SDS Delivery.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [
+    {
+      "id": "b9d0ac96-b939-485d-b7f8-cff87471cb2a",
+      "name": "SDS Delivery",
+      "publisher": "Default Publisher",
+      "version": "1.0.0.0"
+    },
+    {
+      "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14",
+      "name": "Library Assert",
+      "publisher": "Microsoft",
+      "version": "29.1.0.0"
+    },
+    {
+      "id": "d852d5d2-a39d-4179-baeb-f99a19e32510",
+      "name": "Application Test Library",
+      "publisher": "Microsoft",
+      "version": "29.1.0.0"
+    }
+  ],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "29.1.57326.58076",
+  "idRanges": [
+    {
+      "from": 50550,
+      "to": 50599
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "target": "Cloud",
+  "runtime": "18.0",
+  "features": [
+    "NoImplicitWith"
+  ]
+}

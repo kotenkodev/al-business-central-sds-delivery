@@ -110,8 +110,10 @@ codeunit 50561 "SDS Demo Data"
         CustPostingGroup: Record "Customer Posting Group";
         GenBusPostingGroup: Record "Gen. Business Posting Group";
         GenProdPostingGroup: Record "Gen. Product Posting Group";
+        GeneralLedgerSetup: Record "General Ledger Setup";
         GeneralPostingSetup: Record "General Posting Setup";
         InvPostingGroup: Record "Inventory Posting Group";
+        InventorySetup: Record "Inventory Setup";
         NoSeries: Record "No. Series";
         NoSeriesLine: Record "No. Series Line";
         SalesReceivablesSetup: Record "Sales & Receivables Setup";
@@ -123,6 +125,16 @@ codeunit 50561 "SDS Demo Data"
     begin
         DemoCodeTok := 'SDS-DEMO';
         GLAccNo := EnsureGLAccount('99100', 'SDS Demo Revenue/AR');
+
+        if not GeneralLedgerSetup.Get() then begin
+            GeneralLedgerSetup.Init();
+            GeneralLedgerSetup.Insert(true);
+        end;
+
+        if not InventorySetup.Get() then begin
+            InventorySetup.Init();
+            InventorySetup.Insert(true);
+        end;
 
         if not GenBusPostingGroup.Get(DemoCodeTok) then begin
             GenBusPostingGroup.Init();
@@ -471,11 +483,11 @@ codeunit 50561 "SDS Demo Data"
         SalesHeader.Init();
         SalesHeader."Document Type" := SalesHeader."Document Type"::Invoice;
         SalesHeader."No." := InvNo;
-        SalesHeader."Sell-to Customer No." := CustNo;
-        SalesHeader."Bill-to Customer No." := CustNo;
-        SalesHeader."Posting Date" := Today();
-        SalesHeader."Document Date" := Today();
         SalesHeader.Insert(true);
+        SalesHeader.Validate("Sell-to Customer No.", CustNo);
+        SalesHeader.Validate("Posting Date", Today());
+        SalesHeader.Validate("Document Date", Today());
+        SalesHeader.Modify(true);
         exit(true);
     end;
 
