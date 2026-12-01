@@ -167,3 +167,9 @@ Search (`Alt+Q`) for **SDS Demo Data (Debug)** (`50560`) to:
 - **Seed All Demo Data**: creates sample languages (`ENU`, `DEU`, `FRA`, `UKR`), items (`CHEM-001`..`CHEM-004`, `NONCHEM-001`), edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-FALLBACK`, `CUST-NO-EMAIL`, `CUST-DISABLED`), and draft sales invoices (`SDS-DEMO-INV-1`..`4`).
 - **Download Sample Dummy PDF**: generates a minimal valid PDF for upload testing.
 - **Clear Demo Data**: removes demo items, customers, and unposted demo invoices.
+
+### 6. CI / Build Artifacts (GitHub Actions)
+[`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every push/PR to `main` (and manual dispatch):
+- Downloads official BC `29.1` symbols and AL compiler (`alc.exe` + `CodeCop`).
+- Hardens `SdsDelivery/app.json` (`resourceExposurePolicy` set to `false`) during the CI build so source code is not exposed in the packaged `.app`.
+- Compiles both `SdsDelivery` and `SdsDelivery.Test` and uploads the resulting `.app` files as the `sds-delivery-apps` workflow artifact.
