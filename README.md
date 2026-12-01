@@ -51,17 +51,11 @@ al-extension-app-3/
 │  │  ├─ launch.json
 │  │  └─ settings.json
 │  └─ src/
-│     ├─ Tables/
-│     ├─ TableExt/
-│     ├─ Enums/
-│     ├─ Interfaces/
-│     ├─ Codeunits/
-│     │  ├─ Documents/
-│     │  ├─ Delivery/
-│     │  ├─ Senders/
-│     │  └─ Lifecycle/
-│     ├─ Pages/
-│     ├─ PageExt/
+│     ├─ Setup/
+│     ├─ Documents/
+│     ├─ Storage/
+│     ├─ Delivery/
+│     ├─ Senders/
 │     └─ Permissions/
 └─ SdsDelivery.Test/
    ├─ app.json
@@ -69,73 +63,73 @@ al-extension-app-3/
    │  ├─ launch.json
    │  └─ settings.json
    └─ src/
-      ├─ Codeunits/
-      ├─ EnumExt/
-      └─ Pages/
+      ├─ Demo/
+      ├─ Doubles/
+      └─ Tests/
 ```
 
 ---
 
 ## Object Inventory (`50500`–`50599`)
 
-### Main Objects (`src/`, `50500`–`50549`)
+### Main Objects (`SdsDelivery/src/`, `50500`–`50549`)
 
 | ID | Type | Name | File |
 | --- | --- | --- | ---
-| `50500` | Table | `SDS Setup` | `Tables/SDSSetup.Table.al` |
-| `50501` | Table | `SDS Document` | `Tables/SDSDocument.Table.al` |
-| `50502` | Table | `SDS Delivery` | `Tables/SDSDelivery.Table.al` |
-| `50503` | Table | `SDS Delivery Line` | `Tables/SDSDeliveryLine.Table.al` |
-| `50504` | TableExtension | `SDS Customer Ext` | `TableExt/SDSCustomerExt.TableExt.al` |
-| `50505` | TableExtension | `SDS Item Ext` | `TableExt/SDSItemExt.TableExt.al` |
-| `50506` | Enum | `SDS Document Status` | `Enums/SDSDocumentStatus.Enum.al` |
-| `50507` | Enum | `SDS Delivery Status` | `Enums/SDSDeliveryStatus.Enum.al` |
-| `50508` | Enum | `SDS Delivery Reason` | `Enums/SDSDeliveryReason.Enum.al` |
-| `50509` | Enum | `SDS Line Status` | `Enums/SDSLineStatus.Enum.al` |
-| `50510` | Enum | `SDS Sender Type` | `Enums/SDSSenderType.Enum.al` |
-| `50511` | Enum | `SDS Storage Type` | `Enums/SDSStorageType.Enum.al` |
-| — | Interface | `SDS Sender` | `Interfaces/SDSSender.Interface.al` |
-| — | Interface | `SDS File Storage` | `Interfaces/SDSFileStorage.Interface.al` |
-| `50520` | Codeunit | `SDS Document Mgt` | `Codeunits/Documents/SDSDocumentMgt.Codeunit.al` |
-| `50521` | Codeunit | `SDS Delivery Mgt` | `Codeunits/Delivery/SDSDeliveryMgt.Codeunit.al` |
-| `50522` | Codeunit | `SDS Sales Subscribers` | `Codeunits/Delivery/SDSSalesSubscribers.Codeunit.al` |
-| `50523` | Codeunit | `SDS Delivery Processor` | `Codeunits/Delivery/SDSDeliveryProcessor.Codeunit.al` |
-| `50524` | Codeunit | `SDS Process Delivery` | `Codeunits/Delivery/SDSProcessDelivery.Codeunit.al` |
-| `50525` | Codeunit | `SDS Sender Stub` | `Codeunits/Senders/SDSSenderStub.Codeunit.al` |
-| `50526` | Codeunit | `SDS Sender Email` | `Codeunits/Senders/SDSSenderEmail.Codeunit.al` |
-| `50527` | Codeunit | `SDS Expiry Check` | `Codeunits/Documents/SDSExpiryCheck.Codeunit.al` |
-| `50528` | Codeunit | `SDS Install` | `Codeunits/Lifecycle/SDSInstall.Codeunit.al` |
-| `50529` | Codeunit | `SDS Customer History` | `Codeunits/Documents/SDSCustomerHistory.Codeunit.al` |
-| `50530` | Page | `SDS Document List` | `Pages/SDSDocumentList.Page.al` |
-| `50531` | Page | `SDS Document Card` | `Pages/SDSDocumentCard.Page.al` |
-| `50532` | Page | `SDS Delivery List` | `Pages/SDSDeliveryList.Page.al` |
-| `50533` | Page | `SDS Delivery Card` | `Pages/SDSDeliveryCard.Page.al` |
-| `50534` | Page | `SDS Delivery Lines` | `Pages/SDSDeliveryLines.Page.al` |
-| `50535` | Page | `SDS Setup Card` | `Pages/SDSSetupCard.Page.al` |
-| `50536` | PageExtension | `SDS Customer Card Ext` | `PageExt/SDSCustomerCardExt.PageExt.al` |
-| `50537` | PageExtension | `SDS Item Card Ext` | `PageExt/SDSItemCardExt.PageExt.al` |
-| `50538` | Codeunit | `SDS Storage Blob` | `Codeunits/Documents/SDSStorageBlob.Codeunit.al` |
-| `50539` | Codeunit | `SDS Storage External` | `Codeunits/Documents/SDSStorageExternal.Codeunit.al` |
+| `50500` | Table | `SDS Setup` | `Setup/SDSSetup.Table.al` |
+| `50501` | Table | `SDS Document` | `Documents/SDSDocument.Table.al` |
+| `50502` | Table | `SDS Delivery` | `Delivery/SDSDelivery.Table.al` |
+| `50503` | Table | `SDS Delivery Line` | `Delivery/SDSDeliveryLine.Table.al` |
+| `50504` | TableExtension | `SDS Customer Ext` | `Delivery/SDSCustomerExt.TableExt.al` |
+| `50505` | TableExtension | `SDS Item Ext` | `Documents/SDSItemExt.TableExt.al` |
+| `50506` | Enum | `SDS Document Status` | `Documents/SDSDocumentStatus.Enum.al` |
+| `50507` | Enum | `SDS Delivery Status` | `Delivery/SDSDeliveryStatus.Enum.al` |
+| `50508` | Enum | `SDS Delivery Reason` | `Delivery/SDSDeliveryReason.Enum.al` |
+| `50509` | Enum | `SDS Line Status` | `Delivery/SDSLineStatus.Enum.al` |
+| `50510` | Enum | `SDS Sender Type` | `Senders/SDSSenderType.Enum.al` |
+| `50511` | Enum | `SDS Storage Type` | `Storage/SDSStorageType.Enum.al` |
+| — | Interface | `SDS Sender` | `Senders/SDSSender.Interface.al` |
+| — | Interface | `SDS File Storage` | `Storage/SDSFileStorage.Interface.al` |
+| `50520` | Codeunit | `SDS Document Mgt` | `Documents/SDSDocumentMgt.Codeunit.al` |
+| `50521` | Codeunit | `SDS Delivery Mgt` | `Delivery/SDSDeliveryMgt.Codeunit.al` |
+| `50522` | Codeunit | `SDS Sales Subscribers` | `Delivery/SDSSalesSubscribers.Codeunit.al` |
+| `50523` | Codeunit | `SDS Delivery Processor` | `Delivery/SDSDeliveryProcessor.Codeunit.al` |
+| `50524` | Codeunit | `SDS Process Delivery` | `Delivery/SDSProcessDelivery.Codeunit.al` |
+| `50525` | Codeunit | `SDS Sender Stub` | `Senders/SDSSenderStub.Codeunit.al` |
+| `50526` | Codeunit | `SDS Sender Email` | `Senders/SDSSenderEmail.Codeunit.al` |
+| `50527` | Codeunit | `SDS Expiry Check` | `Documents/SDSExpiryCheck.Codeunit.al` |
+| `50528` | Codeunit | `SDS Install` | `Setup/SDSInstall.Codeunit.al` |
+| `50529` | Codeunit | `SDS Customer History` | `Documents/SDSCustomerHistory.Codeunit.al` |
+| `50530` | Page | `SDS Document List` | `Documents/SDSDocumentList.Page.al` |
+| `50531` | Page | `SDS Document Card` | `Documents/SDSDocumentCard.Page.al` |
+| `50532` | Page | `SDS Delivery List` | `Delivery/SDSDeliveryList.Page.al` |
+| `50533` | Page | `SDS Delivery Card` | `Delivery/SDSDeliveryCard.Page.al` |
+| `50534` | Page | `SDS Delivery Lines` | `Delivery/SDSDeliveryLines.Page.al` |
+| `50535` | Page | `SDS Setup Card` | `Setup/SDSSetupCard.Page.al` |
+| `50536` | PageExtension | `SDS Customer Card Ext` | `Delivery/SDSCustomerCardExt.PageExt.al` |
+| `50537` | PageExtension | `SDS Item Card Ext` | `Documents/SDSItemCardExt.PageExt.al` |
+| `50538` | Codeunit | `SDS Storage Blob` | `Storage/SDSStorageBlob.Codeunit.al` |
+| `50539` | Codeunit | `SDS Storage External` | `Storage/SDSStorageExternal.Codeunit.al` |
 | `50540` | PermissionSet | `SDS ADMIN` | `Permissions/SDSAdmin.PermissionSet.al` |
 | `50541` | PermissionSet | `SDS VIEW` | `Permissions/SDSView.PermissionSet.al` |
 | `50542` | PermissionSet | `SDS USER` | `Permissions/SDSUser.PermissionSet.al` |
 
-### Test & Debug Objects (`tests/`, `50550`–`50599`)
+### Test & Debug Objects (`SdsDelivery.Test/src/`, `50550`–`50599`)
 
 | ID | Type | Name | File |
 | --- | --- | --- | ---
-| `50550` | Codeunit | `SDS Test Library` | `Codeunits/SDSTestLibrary.Codeunit.al` |
-| `50551` | Codeunit (Test) | `SDS Test Document` | `Codeunits/SDSTestDocument.Codeunit.al` |
-| `50552` | Codeunit (Test) | `SDS Test Delivery` | `Codeunits/SDSTestDelivery.Codeunit.al` |
-| `50553` | Codeunit (Test) | `SDS Test Processing` | `Codeunits/SDSTestProcessing.Codeunit.al` |
-| `50554` | Codeunit (Test) | `SDS Test Expiry` | `Codeunits/SDSTestExpiry.Codeunit.al` |
-| `50555` | Codeunit (Test) | `SDS Test Update` | `Codeunits/SDSTestUpdate.Codeunit.al` |
-| `50556` | Codeunit (Test) | `SDS Test Permissions` | `Codeunits/SDSTestPermissions.Codeunit.al` |
-| `50557` | Codeunit | `SDS Sender Failing` | `Codeunits/SDSSenderFailing.Codeunit.al` |
-| `50558` | EnumExtension | `SDS Sender Type Test Ext` | `EnumExt/SDSSenderTypeTestExt.EnumExt.al` |
-| `50559` | Codeunit (Test) | `SDS Test Storage` | `Codeunits/SDSTestStorage.Codeunit.al` |
-| `50560` | Page | `SDS Demo Data` | `Pages/SDSDemoData.Page.al` |
-| `50561` | Codeunit | `SDS Demo Data` | `Codeunits/SDSDemoData.Codeunit.al` |
+| `50550` | Codeunit | `SDS Test Library` | `Tests/SDSTestLibrary.Codeunit.al` |
+| `50551` | Codeunit (Test) | `SDS Test Document` | `Tests/SDSTestDocument.Codeunit.al` |
+| `50552` | Codeunit (Test) | `SDS Test Delivery` | `Tests/SDSTestDelivery.Codeunit.al` |
+| `50553` | Codeunit (Test) | `SDS Test Processing` | `Tests/SDSTestProcessing.Codeunit.al` |
+| `50554` | Codeunit (Test) | `SDS Test Expiry` | `Tests/SDSTestExpiry.Codeunit.al` |
+| `50555` | Codeunit (Test) | `SDS Test Update` | `Tests/SDSTestUpdate.Codeunit.al` |
+| `50556` | Codeunit (Test) | `SDS Test Permissions` | `Tests/SDSTestPermissions.Codeunit.al` |
+| `50557` | Codeunit | `SDS Sender Failing` | `Doubles/SDSSenderFailing.Codeunit.al` |
+| `50558` | EnumExtension | `SDS Sender Type Test Ext` | `Doubles/SDSSenderTypeTestExt.EnumExt.al` |
+| `50559` | Codeunit (Test) | `SDS Test Storage` | `Tests/SDSTestStorage.Codeunit.al` |
+| `50560` | Page | `SDS Demo Data` | `Demo/SDSDemoData.Page.al` |
+| `50561` | Codeunit | `SDS Demo Data` | `Demo/SDSDemoData.Codeunit.al` |
 
 ---
 
