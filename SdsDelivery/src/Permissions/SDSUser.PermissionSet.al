@@ -8,6 +8,8 @@ permissionset 50542 "SDS USER"
         tabledata "SDS Document" = R,
         tabledata "SDS Delivery" = RIM,
         tabledata "SDS Delivery Line" = RIM,
+        tabledata "SDS Activities Cue" = RI,
+        table "SDS Activities Cue" = X,
         table "SDS Setup" = X,
         table "SDS Document" = X,
         table "SDS Delivery" = X,
