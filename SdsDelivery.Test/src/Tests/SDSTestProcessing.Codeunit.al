@@ -1,3 +1,14 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using Microsoft.Sales.History;
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using SdsDelivery.Senders;
+using SdsDelivery.Setup;
+using System.TestLibraries.Utilities;
+using System.Threading;
+
 codeunit 50553 "SDS Test Processing"
 {
     Subtype = Test;

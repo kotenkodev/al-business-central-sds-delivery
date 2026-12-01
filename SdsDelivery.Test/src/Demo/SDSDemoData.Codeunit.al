@@ -1,3 +1,22 @@
+namespace SdsDelivery.Test.Demo;
+
+using Microsoft.Finance.GeneralLedger.Account;
+using Microsoft.Finance.GeneralLedger.Setup;
+using Microsoft.Finance.VAT.Setup;
+using Microsoft.Foundation.NoSeries;
+using Microsoft.Foundation.UOM;
+using Microsoft.Inventory.Item;
+using Microsoft.Inventory.Ledger;
+using Microsoft.Inventory.Setup;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.Document;
+using Microsoft.Sales.Receivables;
+using Microsoft.Sales.Setup;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+using System.Globalization;
+using System.Utilities;
+
 codeunit 50561 "SDS Demo Data"
 {
     Access = Public;

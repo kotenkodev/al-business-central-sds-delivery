@@ -1,3 +1,5 @@
+namespace SdsDelivery.Setup;
+
 page 50535 "SDS Setup Card"
 {
     Caption = 'SDS Setup Card';

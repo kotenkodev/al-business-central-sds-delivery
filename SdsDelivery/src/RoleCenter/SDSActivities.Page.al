@@ -1,3 +1,9 @@
+namespace SdsDelivery.RoleCenter;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+
 page 50543 "SDS Activities"
 {
     Caption = 'SDS Overview';

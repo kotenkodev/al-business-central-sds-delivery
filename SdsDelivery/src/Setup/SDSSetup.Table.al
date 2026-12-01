@@ -1,3 +1,9 @@
+namespace SdsDelivery.Setup;
+
+using SdsDelivery.Senders;
+using SdsDelivery.Storage;
+using System.Globalization;
+
 table 50500 "SDS Setup"
 {
     Caption = 'SDS Setup';

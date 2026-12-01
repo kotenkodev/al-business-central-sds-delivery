@@ -1,3 +1,11 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Inventory.Item;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.History;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+
 codeunit 50521 "SDS Delivery Mgt"
 {
     Permissions =

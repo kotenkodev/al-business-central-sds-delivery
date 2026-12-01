@@ -1,3 +1,5 @@
+namespace SdsDelivery.Delivery;
+
 enum 50507 "SDS Delivery Status"
 {
 

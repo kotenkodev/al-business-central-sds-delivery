@@ -1,3 +1,5 @@
+namespace SdsDelivery.Documents;
+
 page 50531 "SDS Document Card"
 {
     Caption = 'SDS Document';

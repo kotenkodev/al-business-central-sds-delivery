@@ -1,3 +1,7 @@
+namespace SdsDelivery.Documents;
+
+using Microsoft.Inventory.Item;
+
 pageextension 50537 "SDS Item Card Ext" extends "Item Card"
 {
     layout

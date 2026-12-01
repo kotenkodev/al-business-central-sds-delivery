@@ -1,3 +1,10 @@
+namespace SdsDelivery.Permissions;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using SdsDelivery.RoleCenter;
+using SdsDelivery.Setup;
+
 permissionset 50540 "SDS ADMIN"
 {
     Assignable = true;

@@ -1,3 +1,7 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Sales.Customer;
+
 pageextension 50536 "SDS Customer Card Ext" extends "Customer Card"
 {
     layout

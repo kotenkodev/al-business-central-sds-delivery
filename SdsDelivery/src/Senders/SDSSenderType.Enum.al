@@ -1,3 +1,5 @@
+namespace SdsDelivery.Senders;
+
 enum 50510 "SDS Sender Type" implements "SDS Sender"
 {
     Extensible = true;

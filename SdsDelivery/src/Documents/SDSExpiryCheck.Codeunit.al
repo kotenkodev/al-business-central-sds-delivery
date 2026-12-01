@@ -1,3 +1,5 @@
+namespace SdsDelivery.Documents;
+
 codeunit 50527 "SDS Expiry Check"
 {
     trigger OnRun()

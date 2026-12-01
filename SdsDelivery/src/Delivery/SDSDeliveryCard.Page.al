@@ -1,3 +1,5 @@
+namespace SdsDelivery.Delivery;
+
 page 50533 "SDS Delivery Card"
 {
     Caption = 'SDS Dispatch';

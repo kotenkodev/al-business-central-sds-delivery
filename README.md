@@ -56,7 +56,8 @@ al-extension-app-3/
 │     ├─ Storage/
 │     ├─ Delivery/
 │     ├─ Senders/
-│     └─ Permissions/
+│     ├─ Permissions/
+│     └─ RoleCenter/
 └─ SdsDelivery.Test/
    ├─ app.json
    ├─ .vscode/
@@ -113,6 +114,9 @@ al-extension-app-3/
 | `50540` | PermissionSet | `SDS ADMIN` | `Permissions/SDSAdmin.PermissionSet.al` |
 | `50541` | PermissionSet | `SDS VIEW` | `Permissions/SDSView.PermissionSet.al` |
 | `50542` | PermissionSet | `SDS USER` | `Permissions/SDSUser.PermissionSet.al` |
+| `50512` | Table | `SDS Activities Cue` | `RoleCenter/SDSActivitiesCue.Table.al` |
+| `50543` | Page | `SDS Activities` | `RoleCenter/SDSActivities.Page.al` |
+| `50544` | PageExtension | `SDS Business Mgr RC Ext` | `RoleCenter/SDSBusinessMgrRCExt.PageExt.al` |
 
 ### Test & Debug Objects (`SdsDelivery.Test/src/`, `50550`–`50599`)
 

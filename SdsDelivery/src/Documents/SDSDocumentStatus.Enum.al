@@ -1,3 +1,5 @@
+namespace SdsDelivery.Documents;
+
 enum 50506 "SDS Document Status"
 {
 

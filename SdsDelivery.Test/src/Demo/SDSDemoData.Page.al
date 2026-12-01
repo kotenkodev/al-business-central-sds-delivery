@@ -1,3 +1,5 @@
+namespace SdsDelivery.Test.Demo;
+
 page 50560 "SDS Demo Data"
 {
     PageType = Card;

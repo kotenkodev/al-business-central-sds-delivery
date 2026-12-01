@@ -1,3 +1,8 @@
+namespace SdsDelivery.Storage;
+
+using SdsDelivery.Documents;
+using System.Utilities;
+
 interface "SDS File Storage"
 {
     procedure Store(var SDSDocument: Record "SDS Document"; FileName: Text; var InStr: InStream);

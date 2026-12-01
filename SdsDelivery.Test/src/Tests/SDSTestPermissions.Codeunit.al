@@ -1,3 +1,11 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using System.Security.AccessControl;
+using System.TestLibraries.Utilities;
+
 codeunit 50556 "SDS Test Permissions"
 {
     Subtype = Test;

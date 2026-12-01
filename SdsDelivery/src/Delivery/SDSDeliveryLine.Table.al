@@ -1,3 +1,8 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Documents;
+
 table 50503 "SDS Delivery Line"
 {
     Caption = 'SDS Delivery Line';

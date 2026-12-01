@@ -1,3 +1,9 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Documents;
+using System.TestLibraries.Utilities;
+
 codeunit 50554 "SDS Test Expiry"
 {
     Subtype = Test;

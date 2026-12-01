@@ -1,3 +1,11 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
 codeunit 50551 "SDS Test Document"
 {
     Subtype = Test;

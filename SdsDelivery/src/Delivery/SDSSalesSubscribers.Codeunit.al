@@ -1,3 +1,7 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Sales.Posting;
+
 codeunit 50522 "SDS Sales Subscribers"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Post", 'OnAfterPostSalesDoc', '', false, false)]

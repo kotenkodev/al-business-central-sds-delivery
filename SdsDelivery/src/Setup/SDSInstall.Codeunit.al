@@ -1,3 +1,9 @@
+namespace SdsDelivery.Setup;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using System.Threading;
+
 codeunit 50528 "SDS Install"
 {
     Subtype = Install;

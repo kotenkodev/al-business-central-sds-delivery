@@ -1,3 +1,7 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Sales.Customer;
+
 tableextension 50504 "SDS Customer Ext" extends Customer
 {
 

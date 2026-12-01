@@ -1,3 +1,12 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+using SdsDelivery.Storage;
+using System.TestLibraries.Utilities;
+using System.Utilities;
+
 codeunit 50559 "SDS Test Storage"
 {
     Subtype = Test;

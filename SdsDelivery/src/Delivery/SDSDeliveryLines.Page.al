@@ -1,3 +1,6 @@
+namespace SdsDelivery.Delivery;
+
+
 page 50534 "SDS Delivery Lines"
 {
     Caption = 'SDS Dispatch Lines';

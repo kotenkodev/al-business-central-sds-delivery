@@ -1,3 +1,7 @@
+namespace SdsDelivery.Documents;
+
+using Microsoft.Inventory.Item;
+
 tableextension 50505 "SDS Item Ext" extends Item
 {
 

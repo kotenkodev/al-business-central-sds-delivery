@@ -1,3 +1,5 @@
+namespace SdsDelivery.Delivery;
+
 enum 50508 "SDS Delivery Reason"
 {
 

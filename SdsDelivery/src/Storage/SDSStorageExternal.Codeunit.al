@@ -1,3 +1,8 @@
+namespace SdsDelivery.Storage;
+
+using SdsDelivery.Documents;
+using System.Utilities;
+
 codeunit 50539 "SDS Storage External" implements "SDS File Storage"
 {
     var

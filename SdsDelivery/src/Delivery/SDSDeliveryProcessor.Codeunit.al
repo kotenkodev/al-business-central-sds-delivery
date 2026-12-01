@@ -1,3 +1,7 @@
+namespace SdsDelivery.Delivery;
+
+using SdsDelivery.Setup;
+
 codeunit 50523 "SDS Delivery Processor"
 {
     trigger OnRun()

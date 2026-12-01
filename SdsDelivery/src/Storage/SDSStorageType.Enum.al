@@ -1,3 +1,5 @@
+namespace SdsDelivery.Storage;
+
 enum 50511 "SDS Storage Type" implements "SDS File Storage"
 {
     Extensible = true;

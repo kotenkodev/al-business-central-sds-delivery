@@ -1,3 +1,10 @@
+namespace SdsDelivery.Senders;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+using System.Email;
+using System.Utilities;
+
 codeunit 50526 "SDS Sender Email" implements "SDS Sender"
 {
     var

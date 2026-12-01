@@ -1,3 +1,10 @@
+namespace SdsDelivery.Documents;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Setup;
+using SdsDelivery.Storage;
+using System.Utilities;
+
 codeunit 50520 "SDS Document Mgt"
 {
     Permissions =

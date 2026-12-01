@@ -1,3 +1,8 @@
+namespace SdsDelivery.RoleCenter;
+
+using SdsDelivery.Delivery;
+using SdsDelivery.Documents;
+
 table 50504 "SDS Activities Cue"
 {
     Caption = 'SDS Activities Cue';

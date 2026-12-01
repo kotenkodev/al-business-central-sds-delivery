@@ -1,3 +1,9 @@
+namespace SdsDelivery.Documents;
+
+using Microsoft.Inventory.Item;
+using SdsDelivery.Storage;
+using System.Globalization;
+
 table 50501 "SDS Document"
 {
     Caption = 'SDS Document';

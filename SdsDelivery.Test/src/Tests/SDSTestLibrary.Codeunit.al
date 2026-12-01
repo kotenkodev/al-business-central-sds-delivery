@@ -1,3 +1,13 @@
+namespace SdsDelivery.Test.Tests;
+
+using Microsoft.Inventory.Item;
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.History;
+using SdsDelivery.Documents;
+using SdsDelivery.Setup;
+using System.Globalization;
+using System.Utilities;
+
 codeunit 50550 "SDS Test Library"
 {
     procedure CreateItem(var Item: Record Item)

@@ -1,3 +1,8 @@
+namespace SdsDelivery.Delivery;
+
+using Microsoft.Sales.Customer;
+using Microsoft.Sales.History;
+
 table 50502 "SDS Delivery"
 {
     Caption = 'SDS Delivery';

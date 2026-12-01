@@ -1,3 +1,8 @@
+namespace SdsDelivery.Delivery;
+
+using SdsDelivery.Senders;
+using SdsDelivery.Setup;
+
 codeunit 50524 "SDS Process Delivery"
 {
     TableNo = "SDS Delivery";

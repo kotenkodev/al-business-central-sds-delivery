@@ -1,3 +1,8 @@
+namespace SdsDelivery.Storage;
+
+using SdsDelivery.Documents;
+using System.Utilities;
+
 codeunit 50538 "SDS Storage Blob" implements "SDS File Storage"
 {
     var
