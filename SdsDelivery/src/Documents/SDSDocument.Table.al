@@ -17,6 +17,10 @@ table 50501 "SDS Document"
             DataClassification = CustomerContent;
             TableRelation = Item."No.";
             NotBlank = true;
+            trigger OnValidate()
+            begin
+                AssignNextVersionNo();
+            end;
         }
         field(3; "Item Description"; Text[100])
         {
@@ -30,6 +34,10 @@ table 50501 "SDS Document"
             Caption = 'Language Code';
             TableRelation = "Language";
             NotBlank = true;
+            trigger OnValidate()
+            begin
+                AssignNextVersionNo();
+            end;
         }
         field(5; "Version No."; Code[20])
         {
@@ -96,12 +104,65 @@ table 50501 "SDS Document"
     trigger OnInsert()
     begin
         Status := Status::Draft;
+        AssignNextVersionNo();
     end;
 
     trigger OnDelete()
     begin
         if Status <> Status::Draft then
             Error(OnlyDraftCanBeDeletedErr);
+    end;
+
+    local procedure AssignNextVersionNo()
+    begin
+        if (Status <> Status::Draft) or ("Item No." = '') or ("Language Code" = '') or ("Version No." <> '') then
+            exit;
+
+        "Version No." := SuggestNextVersionNo();
+    end;
+
+    local procedure SuggestNextVersionNo(): Code[20]
+    var
+        OtherDoc: Record "SDS Document";
+        MaxVersion: Integer;
+        ParsedVersion: Integer;
+    begin
+        OtherDoc.SetRange("Item No.", "Item No.");
+        OtherDoc.SetRange("Language Code", "Language Code");
+        MaxVersion := 0;
+
+        if "Entry No." <> 0 then
+            OtherDoc.SetFilter("Entry No.", '<>%1', "Entry No.");
+
+        if OtherDoc.FindSet() then
+            repeat
+                ParsedVersion := ExtractVersionNumber(OtherDoc."Version No.");
+                if ParsedVersion > MaxVersion then
+                    MaxVersion := ParsedVersion;
+            until OtherDoc.Next() = 0;
+
+
+        exit(CopyStr('V' + Format(MaxVersion + 1), 1, MaxStrLen("Version No.")));
+    end;
+
+    local procedure ExtractVersionNumber(VersionNo: Code[20]): Integer
+    var
+        DotPos: Integer;
+        ParsedNo: Integer;
+        WorkText: Text;
+    begin
+        WorkText := UpperCase(DelChr(VersionNo, '<>', ' '));
+        if WorkText.StartsWith('V') then
+            WorkText := CopyStr(WorkText, 2);
+
+        DotPos := StrPos(WorkText, '.');
+        if DotPos > 0 then
+            WorkText := CopyStr(WorkText, 1, DotPos - 1);
+
+        if Evaluate(ParsedNo, WorkText) and (ParsedNo > 0) then
+            exit(ParsedNo);
+
+        exit(0);
     end;
 
     var

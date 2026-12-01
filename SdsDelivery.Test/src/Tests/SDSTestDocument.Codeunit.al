@@ -254,5 +254,61 @@ codeunit 50551 "SDS Test Document"
         Assert.IsFalse(ExpiredSoon, 'Document without Valid Until should not be expiring soon.');
     end;
 
+    [Test]
+    procedure AutoVersionNumberingIncrementsPerItemAndLanguage()
+    var
+        Item: Record Item;
+        Doc1: Record "SDS Document";
+        Doc2: Record "SDS Document";
+        DocOtherLang: Record "SDS Document";
+        LangA: Code[10];
+        LangB: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        LangB := SDSLibrary.GetTestLanguageCode('SDS2');
+        SDSLibrary.CreateItem(Item);
 
+        Doc1.Init();
+        Doc1.Validate("Item No.", Item."No.");
+        Doc1.Validate("Language Code", LangA);
+        Doc1.Insert(true);
+        Assert.AreEqual('V1', Doc1."Version No.", 'First document for item/language should be V1.');
+
+        Doc2.Init();
+        Doc2.Validate("Item No.", Item."No.");
+        Doc2.Validate("Language Code", LangA);
+        Doc2.Insert(true);
+        Assert.AreEqual('V2', Doc2."Version No.", 'Second document for same item/language should be V2.');
+
+        DocOtherLang.Init();
+        DocOtherLang.Validate("Item No.", Item."No.");
+        DocOtherLang.Validate("Language Code", LangB);
+        DocOtherLang.Insert(true);
+        Assert.AreEqual('V1', DocOtherLang."Version No.", 'First document for another language should start at V1.');
+    end;
+
+    [Test]
+    procedure ManualVersionNoIsPreserved()
+    var
+        Item: Record Item;
+        Doc1: Record "SDS Document";
+        DocCustom: Record "SDS Document";
+        LangA: Code[10];
+    begin
+        LangA := SDSLibrary.GetTestLanguageCode('SDST');
+        SDSLibrary.CreateItem(Item);
+
+        Doc1.Init();
+        Doc1.Validate("Item No.", Item."No.");
+        Doc1.Validate("Language Code", LangA);
+        Doc1.Insert(true);
+
+        DocCustom.Init();
+        DocCustom.Validate("Item No.", Item."No.");
+        DocCustom.Validate("Version No.", '2.5');
+        DocCustom.Validate("Language Code", LangA);
+        DocCustom.Insert(true);
+
+        Assert.AreEqual('2.5', DocCustom."Version No.", 'Manually specified Version No. must not be overwritten.');
+    end;
 }
