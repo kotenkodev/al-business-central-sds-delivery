@@ -3,14 +3,23 @@ namespace SdsDelivery.Setup;
 using SdsDelivery.Delivery;
 using SdsDelivery.Documents;
 using System.Threading;
+using System.Upgrade;
 
 codeunit 50528 "SDS Install"
 {
     Subtype = Install;
 
+    var
+        DeliveryProcessorLbl: Label 'SDS Delivery Processor';
+        ExpiryCheckLbl: Label 'SDS Expiry Check';
+
     trigger OnInstallAppPerCompany()
+    var
+        SDSUpgrade: Codeunit "SDS Upgrade";
+        UpgradeTag: Codeunit "Upgrade Tag";
     begin
         RunInstall();
+        UpgradeTag.SetUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag());
     end;
 
     procedure RunInstall()
@@ -26,13 +35,74 @@ codeunit 50528 "SDS Install"
         SDSSetup.GetSetup();
     end;
 
-    local procedure EnsureJobQueueEntries()
+    procedure EnsureJobQueueEntries()
     begin
-        EnsureJobQueueEntry(Codeunit::"SDS Delivery Processor", 'SDS Delivery Processor', 5);
-        EnsureJobQueueEntry(Codeunit::"SDS Expiry Check", 'SDS Expiry Check', 1440);
+        EnsureJobQueueEntry(Codeunit::"SDS Delivery Processor", DeliveryProcessorLbl, 5, 0T);
+        EnsureJobQueueEntry(Codeunit::"SDS Expiry Check", ExpiryCheckLbl, 1440, 030000T);
     end;
 
-    local procedure EnsureJobQueueEntry(CodeunitId: Integer; DescriptionText: Text[250]; MinutesBetweenRuns: Integer)
+    procedure FilterSDSJobQueueEntries(var JobQueueEntry: Record "Job Queue Entry")
+    begin
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetFilter("Object ID to Run", '%1|%2', Codeunit::"SDS Delivery Processor", Codeunit::"SDS Expiry Check");
+    end;
+
+    procedure SetBackgroundJobsEnabled(Enable: Boolean)
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        EnsureJobQueueEntries();
+        FilterSDSJobQueueEntries(JobQueueEntry);
+        if JobQueueEntry.FindSet() then
+            repeat
+                if Enable then begin
+                    if JobQueueEntry.Status <> JobQueueEntry.Status::Ready then
+                        JobQueueEntry.SetStatus(JobQueueEntry.Status::Ready);
+                end else
+                    if JobQueueEntry.Status <> JobQueueEntry.Status::"On Hold" then
+                        JobQueueEntry.SetStatus(JobQueueEntry.Status::"On Hold");
+            until JobQueueEntry.Next() = 0;
+    end;
+
+    procedure GetBackgroundJobsStatus(var StatusStyle: Text): Text
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+        HasError: Boolean;
+        AllReady: Boolean;
+        EntryCount: Integer;
+    begin
+        FilterSDSJobQueueEntries(JobQueueEntry);
+        if not JobQueueEntry.FindSet() then begin
+            StatusStyle := 'Attention';
+            exit('Not Created');
+        end else begin
+            HasError := false;
+            AllReady := true;
+            EntryCount := 0;
+            repeat
+                EntryCount += 1;
+                if JobQueueEntry.Status = JobQueueEntry.Status::Error then
+                    HasError := true;
+                if (JobQueueEntry.Status <> JobQueueEntry.Status::Ready) and (JobQueueEntry.Status <> JobQueueEntry.Status::"In Process") then
+                    AllReady := false;
+            until JobQueueEntry.Next() = 0;
+            if HasError then begin
+                StatusStyle := 'Unfavorable';
+                exit('Error');
+            end else if AllReady then begin
+                StatusStyle := 'Favorable';
+                exit('Enabled');
+            end else begin
+                StatusStyle := 'Ambiguous';
+                exit('Disabled');
+            end;
+
+        end;
+
+    end;
+
+
+    local procedure EnsureJobQueueEntry(CodeunitId: Integer; DescriptionText: Text[250]; MinutesBetweenRuns: Integer; StartTime: Time)
     var
         JobQueueEntry: Record "Job Queue Entry";
     begin
@@ -54,6 +124,10 @@ codeunit 50528 "SDS Install"
         JobQueueEntry."Run on Saturdays" := true;
         JobQueueEntry."Run on Sundays" := true;
         JobQueueEntry."No. of Minutes between Runs" := MinutesBetweenRuns;
+        JobQueueEntry."Maximum No. of Attempts to Run" := 3;
+        JobQueueEntry."Rerun Delay (sec.)" := 60;
+        if StartTime <> 0T then
+            JobQueueEntry."Starting Time" := StartTime;
         JobQueueEntry.Status := JobQueueEntry.Status::"On Hold";
         JobQueueEntry.Insert(true);
     end;

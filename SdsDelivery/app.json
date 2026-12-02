@@ -2,7 +2,7 @@
   "id": "b9d0ac96-b939-485d-b7f8-cff87471cb2a",
   "name": "SDS Delivery",
   "publisher": "Default Publisher",
-  "version": "1.0.0.0",
+  "version": "1.0.0.1",
   "brief": "Automated Safety Data Sheet (SDS) delivery for Business Central",
   "description": "Manages Safety Data Sheet (SDS) documents and automatically delivers them to customers on posted sales invoices.",
   "privacyStatement": "",
@@ -27,7 +27,5 @@
   },
   "target": "Cloud",
   "runtime": "18.0",
-  "features": [
-    "NoImplicitWith"
-  ]
+  "features": ["NoImplicitWith"]
 }
