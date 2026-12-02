@@ -65,6 +65,7 @@ codeunit 50521 "SDS Delivery Mgt"
 
         if (not HasMissing) and (Delivery."Recipient Email" <> '') then begin
             Delivery.Status := Delivery.Status::Queued;
+            Delivery."Next Retry At" := 0DT;
             Delivery."Error Text" := '';
         end;
         Delivery.Modify();

@@ -180,6 +180,63 @@ codeunit 50553 "SDS Test Processing"
         Assert.AreEqual('Recipient email is missing.', ErrorText, 'ErrorText should explain missing recipient.');
     end;
 
+    [Test]
+    procedure FailingSenderSetsNextRetryDelayAndSkipsUntilDue()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
+        FirstNextRetryAt: DateTime;
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        Commit();
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(1, SDSDelivery."Retry Count", 'Retry Count should be 1 after first failure.');
+        Assert.AreNotEqual(0DT, SDSDelivery."Next Retry At", 'Next Retry At must be scheduled.');
+        FirstNextRetryAt := SDSDelivery."Next Retry At";
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(1, SDSDelivery."Retry Count", 'Immediate processor run must skip delivery before Next Retry At.');
+        Assert.AreEqual(FirstNextRetryAt, SDSDelivery."Next Retry At", 'Next Retry At should remain unchanged.');
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
+    end;
+
+    [Test]
+    procedure ProcessAllNowIgnoresRetryDelay()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        SDSDeliveryProcessor: Codeunit "SDS Delivery Processor";
+        InvNo: Code[20];
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        Commit();
+
+        Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
+        SDSDeliveryProcessor.ProcessAllNow();
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Sent, SDSDelivery.Status, 'ProcessAllNow must send immediately regardless of Next Retry At.');
+        Assert.AreEqual(0DT, SDSDelivery."Next Retry At", 'Next Retry At must be cleared after successful send.');
+    end;
+
     local procedure ConfigureSender(SenderType: Enum "SDS Sender Type"; MaxRetries: Integer)
     var
         SDSSetup: Record "SDS Setup";

@@ -82,6 +82,12 @@ table 50502 "SDS Delivery"
             Editable = false;
             CalcFormula = count("SDS Delivery Line" where("Delivery Entry No." = field("Entry No.")));
         }
+        field(14; "Next Retry At"; DateTime)
+        {
+            Caption = 'Next Retry At';
+            DataClassification = SystemMetadata;
+            Editable = false;
+        }
     }
 
     keys

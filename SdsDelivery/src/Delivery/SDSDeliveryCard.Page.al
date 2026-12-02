@@ -50,6 +50,10 @@ page 50533 "SDS Delivery Card"
                 {
                     ToolTip = 'Specifies the number of lines in this delivery.';
                 }
+                field("Next Retry At"; Rec."Next Retry At")
+                {
+                    ToolTip = 'Specifies when the next retry attempt is scheduled.';
+                }
             }
             group(Processing)
             {

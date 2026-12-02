@@ -84,8 +84,10 @@ page 50532 "SDS Delivery List"
                 ToolTip = 'Processes all queued dispatches.';
 
                 trigger OnAction()
+                var
+                    DeliveryProcessor: Codeunit "SDS Delivery Processor";
                 begin
-                    Codeunit.Run(Codeunit::"SDS Delivery Processor");
+                    DeliveryProcessor.ProcessAllNow();
                     CurrPage.Update(false);
                 end;
             }

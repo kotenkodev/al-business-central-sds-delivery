@@ -24,6 +24,7 @@ codeunit 50524 "SDS Process Delivery"
             Rec.Status := Rec.Status::Sent;
             Rec."Sent At" := CurrentDateTime();
             Rec."Error Text" := '';
+            Rec."Next Retry At" := 0DT;
             Rec.Modify();
         end;
 
