@@ -19,4 +19,8 @@ enum 50507 "SDS Delivery Status"
     {
         Caption = 'Skipped';
     }
+    value(4; Processing)
+    {
+        Caption = 'Processing';
+    }
 }

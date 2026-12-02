@@ -41,7 +41,12 @@ codeunit 50523 "SDS Delivery Processor"
         if (not IgnoreRetryDelay) and (Delivery."Next Retry At" <> 0DT) and (Delivery."Next Retry At" > CurrentDateTime()) then
             exit;
 
+        Delivery.Status := Delivery.Status::Processing;
+        Delivery.Modify();
+        Commit();
+
         if not Codeunit.Run(Codeunit::"SDS Process Delivery", Delivery) then begin
+            Delivery.LockTable();
             Delivery.Get(EntryNo);
             SDSSetup.GetSetup();
             Delivery."Error Text" := CopyStr(GetLastErrorText(), 1, MaxStrLen(Delivery."Error Text"));

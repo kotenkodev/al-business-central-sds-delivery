@@ -55,6 +55,13 @@ codeunit 50553 "SDS Test Processing"
         Commit();
 
         Codeunit.Run(Codeunit::"SDS Delivery Processor");
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        SDSDelivery."Next Retry At" := 0DT;
+        SDSDelivery.Modify();
+        Commit();
+
         Codeunit.Run(Codeunit::"SDS Delivery Processor");
 
         SDSDelivery.SetRange("Sales Invoice No.", InvNo);

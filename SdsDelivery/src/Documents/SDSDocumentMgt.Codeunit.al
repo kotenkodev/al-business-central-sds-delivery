@@ -38,8 +38,13 @@ codeunit 50520 "SDS Document Mgt"
 
         OtherDoc.SetRange("Item No.", SDSDocument."Item No.");
         OtherDoc.SetRange("Language Code", SDSDocument."Language Code");
-        OtherDoc.SetRange("Status", OtherDoc.Status::Active);
+        OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
         OtherDoc.SetFilter("Entry No.", '<>%1', SDSDocument."Entry No.");
+
+        if OtherDoc.FindSet() then
+            repeat
+                SDSDeliveryMgt.SkipQueuedUpdatesForDocument(OtherDoc."Entry No.");
+            until OtherDoc.Next() = 0;
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
 
         OtherDoc.SetRange("Language Code");

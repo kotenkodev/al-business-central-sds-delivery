@@ -168,6 +168,21 @@ codeunit 50521 "SDS Delivery Mgt"
         exit(Found);
     end;
 
+    procedure SkipQueuedUpdatesForDocument(OldDocumentEntryNo: Integer)
+    var
+        Delivery: Record "SDS Delivery";
+    begin
+        Delivery.SetRange(Reason, Delivery.Reason::Update);
+        Delivery.SetRange(Status, Delivery.Status::Queued);
+        Delivery.SetRange("Trigger Document Entry No.", OldDocumentEntryNo);
+        if Delivery.FindSet(true) then
+            repeat
+                Delivery.Status := Delivery.Status::Skipped;
+                Delivery."Next Retry At" := 0DT;
+                Delivery.Modify();
+            until Delivery.Next() = 0;
+    end;
+
     procedure CreateUpdateDeliveries(NewDocument: Record "SDS Document")
     var
         Customer: Record Customer;

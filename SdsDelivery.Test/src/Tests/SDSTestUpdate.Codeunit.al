@@ -256,4 +256,74 @@ codeunit 50555 "SDS Test Update"
         SDSDelivery.SetRange("Customer No.", CustomerStayedOnLangA."No.");
         Assert.RecordIsEmpty(SDSDelivery);
     end;
+
+    [Test]
+    procedure ActivatingNewVersionSkipsQueuedUpdatesFromPreviousVersion()
+    var
+        Customer: Record Customer;
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument1: Record "SDS Document";
+        SDSDocument2: Record "SDS Document";
+        SDSDocument3: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangCode: Code[10];
+    begin
+        SDSTestLibrary.EnsureSDSEnabled();
+        LangCode := SDSTestLibrary.GetTestLanguageCode();
+        SDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', LangCode);
+        SDSTestLibrary.CreateSDSItem(Item, true);
+        SDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument1);
+        SDSDocumentMgt.Activate(SDSDocument1);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument2);
+        SDSDocument2.Validate("Version No.", 'V2');
+        SDSDocument2.Modify();
+        SDSDocumentMgt.Activate(SDSDocument2);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument3);
+        SDSDocument3.Validate("Version No.", 'V3');
+        SDSDocument3.Modify();
+        SDSDocumentMgt.Activate(SDSDocument3);
+
+        SDSDelivery.SetRange("Customer No.", Customer."No.");
+        SDSDelivery.SetRange(Reason, SDSDelivery.Reason::Update);
+        SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocument2."Entry No.");
+        Assert.RecordCount(SDSDelivery, 1);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Skipped, SDSDelivery.Status, 'Queued update for superseded V2 must become Skipped.');
+
+        SDSDelivery.SetRange("Trigger Document Entry No.", SDSDocument3."Entry No.");
+        Assert.RecordCount(SDSDelivery, 1);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'New update for V3 must be Queued.');
+    end;
+
+    [Test]
+    procedure ActivatingNewVersionSupersedesExpiredDocument()
+    var
+        Item: Record Item;
+        SDSDocument1: Record "SDS Document";
+        SDSDocument2: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        LangCode: Code[10];
+    begin
+        LangCode := SDSTestLibrary.GetTestLanguageCode();
+        SDSTestLibrary.CreateSDSItem(Item, true);
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument1);
+        SDSDocumentMgt.Activate(SDSDocument1);
+        SDSDocument1.Status := SDSDocument1.Status::Expired;
+        SDSDocument1.Modify();
+
+        SDSTestLibrary.CreateDocument(Item."No.", LangCode, SDSDocument2);
+        SDSDocument2.Validate("Version No.", 'V2');
+        SDSDocument2.Modify();
+        SDSDocumentMgt.Activate(SDSDocument2);
+
+        SDSDocument1.Get(SDSDocument1."Entry No.");
+        Assert.AreEqual(SDSDocument1.Status::Superseded, SDSDocument1.Status, 'Expired document must be marked Superseded when replaced.');
+    end;
 }
