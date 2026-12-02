@@ -153,6 +153,7 @@ table 50501 "SDS Document"
 
         if "Entry No." <> 0 then
             OtherDoc.SetFilter("Entry No.", '<>%1', "Entry No.");
+        OtherDoc.SetLoadFields("Version No.");
 
         if OtherDoc.FindSet() then
             repeat

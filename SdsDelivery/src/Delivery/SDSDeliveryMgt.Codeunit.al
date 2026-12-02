@@ -24,7 +24,9 @@ codeunit 50521 "SDS Delivery Mgt"
         Item: Record Item;
     begin
         SalesInvoiceLine.SetRange("Document No.", SalesInvHdrNo);
-        SAlesInvoiceLine.SetRange(Type, SalesInvoiceLine.Type::Item);
+        SalesInvoiceLine.SetRange(Type, SalesInvoiceLine.Type::Item);
+        SalesInvoiceLine.SetLoadFields("No.");
+        Item.SetLoadFields("SDS Required");
         if SalesInvoiceLine.FindSet() then
             repeat
                 Item.Get(SalesInvoiceLine."No.");
@@ -184,6 +186,7 @@ codeunit 50521 "SDS Delivery Mgt"
 
         FromDate := CalcDate('<-12M>', Today());
         SDSCustomerHistory.FindCustomerNos(NewDocument."Item No.", FromDate, CustomerNos);
+        Customer.SetLoadFields("SDS Delivery Enabled", "SDS Recipient Email", "Language Code");
 
         foreach CustNo in CustomerNos do
             if Customer.Get(CustNo) and Customer."SDS Delivery Enabled" and (Customer."SDS Recipient Email" <> '') then

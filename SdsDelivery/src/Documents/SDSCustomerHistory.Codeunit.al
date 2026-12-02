@@ -12,6 +12,7 @@ codeunit 50529 "SDS Customer History"
         SalesInvoiceLine.SetRange(Type, SalesInvoiceLine.Type::Item);
         SalesInvoiceLine.SetRange("No.", ItemNo);
         SalesInvoiceLine.SetFilter("Posting Date", '>=%1', FromDate);
+        SalesInvoiceLine.SetLoadFields("Sell-to Customer No.");
         if SalesInvoiceLine.FindSet() then
             repeat
                 CustNo := SalesInvoiceLine."Sell-to Customer No.";
