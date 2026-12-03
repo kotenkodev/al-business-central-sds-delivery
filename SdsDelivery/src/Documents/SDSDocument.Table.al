@@ -98,9 +98,10 @@ table 50501 "SDS Document"
             Caption = 'Storage Type';
             Editable = false;
         }
-        field(12; "Storage Reference"; Text[250])
+        field(12; "External File Path"; Text[250])
         {
-            Caption = 'Storage Reference';
+            Caption = 'External File Path';
+            Editable = false;
         }
     }
 

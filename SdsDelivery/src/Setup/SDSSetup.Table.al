@@ -58,6 +58,21 @@ table 50500 "SDS Setup"
         {
             Caption = 'Storage Type';
         }
+        field(10; "Azure Blob Endpoint"; Text[250])
+        {
+            Caption = 'Azure Blob Endpoint';
+            InitValue = 'http://host.docker.internal:10000/%1';
+        }
+        field(11; "Azure Blob Container"; Text[100])
+        {
+            Caption = 'Azure Blob Container';
+            InitValue = 'sds-delivery';
+        }
+        field(12; "Azure Storage Account"; Text[100])
+        {
+            Caption = 'Azure Storage Account';
+            InitValue = 'devstoreaccount1';
+        }
     }
 
     keys
@@ -76,5 +91,31 @@ table 50500 "SDS Setup"
         end;
     end;
 
+    procedure SetAzureStorageKey(SecretKey: SecretText)
+    begin
+        if SecretKey.IsEmpty() then begin
+            if IsolatedStorage.Contains(AzureStorageKeyLbl, DataScope::Company) then
+                IsolatedStorage.Delete(AzureStorageKeyLbl, DataScope::Company);
+            exit;
+        end;
+
+        if EncryptionEnabled() then
+            IsolatedStorage.SetEncrypted(AzureStorageKeyLbl, SecretKey, DataScope::Company)
+        else
+            IsolatedStorage.Set(AzureStorageKeyLbl, SecretKey, DataScope::Company);
+    end;
+
+    procedure GetAzureStorageKey(var SecretKey: SecretText): Boolean
+    begin
+        exit(IsolatedStorage.Get(AzureStorageKeyLbl, DataScope::Company, SecretKey));
+    end;
+
+    procedure HasAzureStorageKey(): Boolean
+    begin
+        exit(IsolatedStorage.Contains(AzureStorageKeyLbl, DataScope::Company));
+    end;
+
+    var
+        AzureStorageKeyLbl: Label 'SdsDelivery-AzureStorageKey', Locked = true;
 
 }

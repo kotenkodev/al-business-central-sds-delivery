@@ -12,7 +12,6 @@ page 50535 "SDS Setup Card"
     InsertAllowed = false;
     DeleteAllowed = false;
 
-
     layout
     {
         area(content)
@@ -54,6 +53,10 @@ page 50535 "SDS Setup Card"
                 field("Storage Type"; Rec."Storage Type")
                 {
                     ToolTip = 'Specifies the storage type for SDS documents.';
+                    trigger OnValidate()
+                    begin
+                        CurrPage.Update(false);
+                    end;
                 }
             }
             group(Delivery)
@@ -72,6 +75,41 @@ page 50535 "SDS Setup Card"
                 {
                     ToolTip = 'Specifies the sender type for SDS delivery.';
 
+                }
+            }
+            group(AzureBlobStorage)
+            {
+                Caption = 'Azure Blob Storage';
+                Visible = Rec."Storage Type" = Rec."Storage Type"::AzureBlob;
+
+                field("Azure Blob Endpoint"; Rec."Azure Blob Endpoint")
+                {
+                    ToolTip = 'Specifies the Azure Blob endpoint URL (e.g. http://host.docker.internal:10000/%1 for Azurite, blank for Azure Cloud).';
+                }
+                field("Azure Blob Container"; Rec."Azure Blob Container")
+                {
+                    ToolTip = 'Specifies the Azure Blob container name for SDS document storage.';
+                }
+                field("Azure Storage Account"; Rec."Azure Storage Account")
+                {
+                    ToolTip = 'Specifies the Azure Storage account name.';
+                }
+                field(AzureStorageKey; AzureStorageKeyInput)
+                {
+                    Caption = 'Azure Storage Key';
+                    ApplicationArea = All;
+                    ExtendedDatatype = Masked;
+                    ToolTip = 'Specifies the Azure Storage shared key.';
+
+                    trigger OnValidate()
+                    begin
+                        if AzureStorageKeyInput = MaskedPlaceholderLbl then
+                            exit;
+
+                        Rec.SetAzureStorageKey(AzureStorageKeyInput);
+                        if AzureStorageKeyInput <> '' then
+                            AzureStorageKeyInput := MaskedPlaceholderLbl;
+                    end;
                 }
             }
         }
@@ -147,6 +185,10 @@ page 50535 "SDS Setup Card"
     trigger OnAfterGetRecord()
     begin
         UpdateBackgroundStatus();
+        if Rec.HasAzureStorageKey() then
+            AzureStorageKeyInput := MaskedPlaceholderLbl
+        else
+            AzureStorageKeyInput := '';
     end;
 
     local procedure UpdateBackgroundStatus()
@@ -159,4 +201,7 @@ page 50535 "SDS Setup Card"
     var
         BackgroundStatusText: Text;
         BackgroundStatusStyle: Text;
+        [NonDebuggable]
+        AzureStorageKeyInput: Text;
+        MaskedPlaceholderLbl: Label '********', Locked = true;
 }

@@ -18,8 +18,10 @@ codeunit 50528 "SDS Install"
         SDSUpgrade: Codeunit "SDS Upgrade";
         UpgradeTag: Codeunit "Upgrade Tag";
     begin
-        RunInstall();
-        UpgradeTag.SetUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag());
+        if not UpgradeTag.HasUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag()) then begin
+            RunInstall();
+            UpgradeTag.SetUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag());
+        end;
     end;
 
     procedure RunInstall()

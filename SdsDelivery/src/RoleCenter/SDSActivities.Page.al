@@ -10,6 +10,7 @@ page 50543 "SDS Activities"
     PageType = CardPart;
     SourceTable = "SDS Activities Cue";
     ApplicationArea = All;
+    RefreshOnActivate = true;
 
     layout
     {

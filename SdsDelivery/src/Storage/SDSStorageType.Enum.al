@@ -15,4 +15,9 @@ enum 50511 "SDS Storage Type" implements "SDS File Storage"
         Caption = 'External';
         Implementation = "SDS File Storage" = "SDS Storage External";
     }
+    value(2; AzureBlob)
+    {
+        Caption = 'Azure Blob';
+        Implementation = "SDS File Storage" = "SDS Storage Azure Blob";
+    }
 }
