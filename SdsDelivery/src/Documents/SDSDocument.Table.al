@@ -129,9 +129,19 @@ table 50501 "SDS Document"
     end;
 
     trigger OnDelete()
+    var
+        Storage: Interface "SDS File Storage";
+        DocCopy: Record "SDS Document";
     begin
         if Status <> Status::Draft then
             Error(OnlyDraftCanBeDeletedErr);
+
+        DocCopy.Copy(Rec);
+
+        if DocCopy."External File Path" <> '' then begin
+            Storage := DocCopy."Storage Type";
+            Storage.Remove(DocCopy);
+        end;
     end;
 
     local procedure AssignNextVersionNo()

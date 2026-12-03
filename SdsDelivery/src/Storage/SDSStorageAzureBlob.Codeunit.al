@@ -76,10 +76,10 @@ codeunit 50546 "SDS Storage Azure Blob" implements "SDS File Storage"
 
         InitBlobClient(AbsBlobClient);
         Response := AbsBlobClient.DeleteBlob(SDSDocument."External File Path");
-        SDSDocument."File Name" := '';
-        if not Response.IsSuccessful() then
+        if not Response.IsSuccessful() and (not Response.GetError().Contains('404')) then
             Error(Response.GetError());
 
+        SDSDocument."File Name" := '';
         SDSDocument."External File Path" := '';
         Clear(SDSDocument."File Content");
         SDSDocument.Modify();
