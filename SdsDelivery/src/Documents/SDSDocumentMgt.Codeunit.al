@@ -8,13 +8,15 @@ using System.Utilities;
 codeunit 50520 "SDS Document Mgt"
 {
     Permissions =
-        tabledata "SDS Setup" = R,
-        tabledata "SDS Document" = R;
+        tabledata "SDS Setup" = RM,
+        tabledata "SDS Document" = RIM;
 
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired SDS document.', Comment = 'Error when trying to activate an SDS document whose Valid Until date is in the past.';
         NoFileAttachedErr: Label 'Cannot activate an SDS document without an attached PDF file.', Comment = 'Error when trying to activate an SDS document that has no stored file.';
         InvalidFileTypeErr: Label 'Only PDF files (.pdf) are allowed.', Comment = 'Error when uploading a file that does not have a .pdf extension.';
+        EmptyFileErr: Label 'Cannot upload an empty file.', Comment = 'Error when uploading a 0-byte file.';
+        InvalidPdfContentErr: Label 'The uploaded file is not a valid PDF document.', Comment = 'Error when a .pdf file does not start with the %PDF- signature.';
         FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
         UploadTitleLbl: Label 'Select SDS PDF File', Comment = 'Dialog title when uploading an SDS PDF file.';
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
@@ -99,26 +101,40 @@ codeunit 50520 "SDS Document Mgt"
     procedure SaveFile(var SDSDocument: Record "SDS Document"; FileName: Text; var InStr: InStream)
     var
         SDSSetup: Record "SDS Setup";
+        OldSDSDocument: Record "SDS Document";
         TempBlob: Codeunit "Temp Blob";
         Storage: Interface "SDS File Storage";
+        OldStorage: Interface "SDS File Storage";
         OutStr: OutStream;
         BlobInStr: InStream;
     begin
-        if SDSDocument.Status <> SDSDocument.Status::Draft then
-            SDSDocument.TestField(Status, SDSDocument.Status::Draft);
+        SDSDocument.TestField(Status, SDSDocument.Status::Draft);
         if not LowerCase(FileName).EndsWith('.pdf') then
             Error(InvalidFileTypeErr);
 
         SDSSetup.GetSetup();
         TempBlob.CreateOutStream(OutStr);
         CopyStream(OutStr, InStr);
-        if TempBlob.Length() > SDSSetup."Max File Size (MB)" * 1024 * 1024 then
+        if TempBlob.Length() = 0 then
+            Error(EmptyFileErr);
+        if (SDSSetup."Max File Size (MB)" > 0) and (TempBlob.Length() > SDSSetup."Max File Size (MB)" * 1024 * 1024) then
             Error(FileTooLargeErr, SDSSetup."Max File Size (MB)");
+        if not IsValidPdfHeader(TempBlob) then
+            Error(InvalidPdfContentErr);
 
+        OldSDSDocument.Copy(SDSDocument);
         SDSDocument."Storage Type" := SDSSetup."Storage Type";
         Storage := SDSDocument."Storage Type";
         TempBlob.CreateInStream(BlobInStr);
         Storage.Store(SDSDocument, FileName, BlobInStr);
+
+        if (OldSDSDocument."Storage Type" <> SDSDocument."Storage Type") and
+           (OldSDSDocument."Storage Type" <> OldSDSDocument."Storage Type"::External)
+        then begin
+            OldStorage := OldSDSDocument."Storage Type";
+            if OldStorage.Exists(OldSDSDocument) then
+                OldStorage.Remove(OldSDSDocument);
+        end;
     end;
 
     procedure LoadFileToTempBlob(SDSDocument: Record "SDS Document"; var TempBlob: Codeunit "Temp Blob")
@@ -126,6 +142,9 @@ codeunit 50520 "SDS Document Mgt"
         Storage: Interface "SDS File Storage";
     begin
         Storage := SDSDocument."Storage Type";
+        if not Storage.Exists(SDSDocument) then
+            Error(NoFileAttachedErr);
+
         Storage.Retrieve(SDSDocument, TempBlob);
     end;
 
@@ -134,6 +153,8 @@ codeunit 50520 "SDS Document Mgt"
         InStr: InStream;
         FileName: Text;
     begin
+        if not GuiAllowed() then exit;
+
         if not UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr) then
             exit;
         SaveFile(SDSDocument, FileName, InStr);
@@ -145,6 +166,8 @@ codeunit 50520 "SDS Document Mgt"
         InStr: InStream;
         FileName: Text;
     begin
+        if not GuiAllowed() then exit;
+
         LoadFileToTempBlob(SDSDocument, TempBlob);
         TempBlob.CreateInStream(InStr);
         FileName := SDSDocument."File Name";
@@ -157,6 +180,8 @@ codeunit 50520 "SDS Document Mgt"
         InStr: InStream;
         FileName: Text;
     begin
+        if not GuiAllowed() then exit;
+
         LoadFileToTempBlob(SDSDocument, TempBlob);
         TempBlob.CreateInStream(InStr);
         FileName := SDSDocument."File Name";
@@ -165,5 +190,26 @@ codeunit 50520 "SDS Document Mgt"
             FileName += '.pdf';
 
         File.ViewFromStream(InStr, FileName, true);
+    end;
+
+    local procedure IsValidPdfHeader(var TempBlob: Codeunit "Temp Blob"): Boolean
+    var
+        HeaderInStr: InStream;
+        ExpectedSignature: Text[5];
+        ByteVal: Byte;
+        i: Integer;
+    begin
+        if TempBlob.Length() < 5 then
+            exit(false);
+
+        ExpectedSignature := '%PDF-';
+        TempBlob.CreateInStream(HeaderInStr);
+        for i := 1 to 5 do begin
+            if HeaderInStr.Read(ByteVal) <> 1 then
+                exit(false);
+            if ByteVal <> ExpectedSignature[i] then
+                exit(false);
+        end;
+        exit(true);
     end;
 }

@@ -27,7 +27,7 @@ codeunit 50559 "SDS Test Storage"
         ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
         SDSTestLibrary.CreateItem(Item);
         SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
-        SDSTestLibrary.BuildTextStream('PDF content', TempBlob, InStr);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 content', TempBlob, InStr);
 
         SDSDocumentMgt.SaveFile(SDSDocument, 'test.pdf', InStr);
 
@@ -93,7 +93,7 @@ codeunit 50559 "SDS Test Storage"
         ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
         SDSTestLibrary.CreateItem(Item);
         SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
-        SDSTestLibrary.BuildTextStream('hello pdf', TempBlob, InStr);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 hello', TempBlob, InStr);
 
         SDSDocumentMgt.SaveFile(SDSDocument, 'blob.pdf', InStr);
 
@@ -116,14 +116,14 @@ codeunit 50559 "SDS Test Storage"
         ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
         SDSTestLibrary.CreateItem(Item);
         SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
-        SDSTestLibrary.BuildTextStream('Exact SDS Payload 123', SourceBlob, InStr);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 Exact SDS Payload 123', SourceBlob, InStr);
 
         SDSDocumentMgt.SaveFile(SDSDocument, 'payload.pdf', InStr);
         SDSDocumentMgt.LoadFileToTempBlob(SDSDocument, LoadedBlob);
 
         LoadedBlob.CreateInStream(ReadInStr, TextEncoding::UTF8);
         ReadInStr.ReadText(LoadedText);
-        Assert.AreEqual('Exact SDS Payload 123', LoadedText, 'Loaded content must match saved content.');
+        Assert.AreEqual('%PDF-1.4 Exact SDS Payload 123', LoadedText, 'Loaded content must match saved content.');
     end;
 
     [Test]
@@ -138,7 +138,7 @@ codeunit 50559 "SDS Test Storage"
         ConfigureStorage(Enum::"SDS Storage Type"::External, 10);
         SDSTestLibrary.CreateItem(Item);
         SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
-        SDSTestLibrary.BuildTextStream('external test', TempBlob, InStr);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 external test', TempBlob, InStr);
 
         asserterror SDSDocumentMgt.SaveFile(SDSDocument, 'ext.pdf', InStr);
 
@@ -161,7 +161,7 @@ codeunit 50559 "SDS Test Storage"
         ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
         SDSTestLibrary.CreateItem(Item);
         SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
-        SDSTestLibrary.BuildTextStream('Legacy Blob Data', SourceBlob, InStr);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 Legacy Blob Data', SourceBlob, InStr);
         SDSDocumentMgt.SaveFile(SDSDocument, 'legacy.pdf', InStr);
 
         ConfigureStorage(Enum::"SDS Storage Type"::External, 10);
@@ -169,7 +169,7 @@ codeunit 50559 "SDS Test Storage"
         SDSDocumentMgt.LoadFileToTempBlob(SDSDocument, LoadedBlob);
         LoadedBlob.CreateInStream(ReadInStr, TextEncoding::UTF8);
         ReadInStr.ReadText(LoadedText);
-        Assert.AreEqual('Legacy Blob Data', LoadedText, 'Existing Blob document must still be readable after switching setup.');
+        Assert.AreEqual('%PDF-1.4 Legacy Blob Data', LoadedText, 'Existing Blob document must still be readable after switching setup.');
         ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
     end;
 
@@ -187,6 +187,44 @@ codeunit 50559 "SDS Test Storage"
         asserterror SDSDocumentMgt.Activate(SDSDocument);
 
         Assert.ExpectedError('Cannot activate an SDS document without an attached PDF file.');
+    end;
+
+    [Test]
+    procedure SaveFileRejectsEmptyFile()
+    var
+        Item: Record Item;
+        SDSDocument: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
+        SDSTestLibrary.CreateItem(Item);
+        SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
+        TempBlob.CreateInStream(InStr);
+
+        asserterror SDSDocumentMgt.SaveFile(SDSDocument, 'empty.pdf', InStr);
+
+        Assert.ExpectedError('Cannot upload an empty file.');
+    end;
+
+    [Test]
+    procedure SaveFileRejectsFakePdfContent()
+    var
+        Item: Record Item;
+        SDSDocument: Record "SDS Document";
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        ConfigureStorage(Enum::"SDS Storage Type"::Blob, 10);
+        SDSTestLibrary.CreateItem(Item);
+        SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
+        SDSTestLibrary.BuildTextStream('MZ fake executable', TempBlob, InStr);
+
+        asserterror SDSDocumentMgt.SaveFile(SDSDocument, 'virus.pdf', InStr);
+
+        Assert.ExpectedError('The uploaded file is not a valid PDF document.');
     end;
 
     local procedure ConfigureStorage(StorageType: Enum "SDS Storage Type"; MaxFileSizeMB: Integer)

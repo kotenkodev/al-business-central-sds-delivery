@@ -9,12 +9,13 @@ using SdsDelivery.Setup;
 codeunit 50521 "SDS Delivery Mgt"
 {
     Permissions =
-        tabledata "SDS Setup" = RM,
+        tabledata "SDS Setup" = RIM,
         tabledata "SDS Document" = R,
         tabledata "SDS Delivery" = RIM,
         tabledata "SDS Delivery Line" = RIM;
 
     var
+        UpdateLookbackFormulaTok: Label '<-12M>', Locked = true;
         NoRecipientEmailErr: Label 'No recipient email', Comment = 'Error text in the delivery when the customer has no SDS email';
         MissingSDSErr: Label 'Missing SDS: %1', Comment = '%1 = list of item numbers without an active SDS';
 
@@ -29,9 +30,9 @@ codeunit 50521 "SDS Delivery Mgt"
         Item.SetLoadFields("SDS Required");
         if SalesInvoiceLine.FindSet() then
             repeat
-                Item.Get(SalesInvoiceLine."No.");
-                if not ItemNos.Contains(Item."No.") and Item."SDS Required" then
-                    ItemNos.Add(Item."No.");
+                if (SalesInvoiceLine."No." <> '') and (not ItemNos.Contains(SalesInvoiceLine."No.")) then
+                    if Item.Get(SalesInvoiceLine."No.") and Item."SDS Required" then
+                        ItemNos.Add(Item."No.");
             until SalesInvoiceLine.Next() = 0;
     end;
 
@@ -41,7 +42,8 @@ codeunit 50521 "SDS Delivery Mgt"
         DeliveryLine: Record "SDS Delivery Line";
         SDSDocument: Record "SDS Document";
         SDSDocumentMgt: Codeunit "SDS Document Mgt";
-        HasMissing: Boolean;
+        MissingItems: Text;
+        ErrorText: Text;
     begin
         if Delivery.Status <> Delivery.Status::Failed then
             exit;
@@ -50,7 +52,7 @@ codeunit 50521 "SDS Delivery Mgt"
             Delivery."Recipient Email" := Customer."SDS Recipient Email";
 
         DeliveryLine.SetRange("Delivery Entry No.", Delivery."Entry No.");
-        if DeliveryLine.FindSet() then
+        if DeliveryLine.FindSet(true) then
             repeat
                 if DeliveryLine."Line Status" <> DeliveryLine."Line Status"::Ready then
                     if SDSDocumentMgt.FindActiveDocument(DeliveryLine."Item No.", Delivery."Language Code", SDSDocument) then begin
@@ -59,15 +61,22 @@ codeunit 50521 "SDS Delivery Mgt"
                         DeliveryLine."File Name" := SDSDocument."File Name";
                         DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
                         DeliveryLine.Modify();
-                    end else
-                        HasMissing := true;
+                    end else begin
+                        if MissingItems <> '' then
+                            MissingItems += ', ';
+                        MissingItems += DeliveryLine."Item No.";
+                    end;
             until DeliveryLine.Next() = 0;
 
-        if (not HasMissing) and (Delivery."Recipient Email" <> '') then begin
+        ErrorText := BuildDeliveryErrorText(Delivery."Recipient Email", MissingItems);
+        if ErrorText = '' then begin
             Delivery.Status := Delivery.Status::Queued;
             Delivery."Next Retry At" := 0DT;
             Delivery."Error Text" := '';
-        end;
+            Delivery."Retry Count" := 0;
+        end else
+            Delivery."Error Text" := CopyStr(ErrorText, 1, MaxStrLen(Delivery."Error Text"));
+
         Delivery.Modify();
     end;
 
@@ -104,7 +113,7 @@ codeunit 50521 "SDS Delivery Mgt"
         if ItemNos.Count() = 0 then
             exit;
 
-        CreateDeliveryHeader(SalesInvHdrNo, Customer, Delivery);
+        CreateDeliveryHeader(SalesInvoiceHeader, SalesInvHdrNo, Customer, Delivery);
 
         foreach ItemNo in ItemNos do begin
             LineNo += 10000;
@@ -115,14 +124,7 @@ codeunit 50521 "SDS Delivery Mgt"
             end;
         end;
 
-        if Delivery."Recipient Email" = '' then
-            ErrorText := NoRecipientEmailErr;
-
-        if MissingItems <> '' then begin
-            if ErrorText <> '' then
-                ErrorText += '; ';
-            ErrorText += StrSubstNo(MissingSDSErr, MissingItems);
-        end;
+        ErrorText := BuildDeliveryErrorText(Delivery."Recipient Email", MissingItems);
 
         if ErrorText <> '' then begin
             Delivery.Status := Delivery.Status::Failed;
@@ -131,15 +133,36 @@ codeunit 50521 "SDS Delivery Mgt"
         end;
     end;
 
-    local procedure CreateDeliveryHeader(SalesInvHdrNo: Code[20]; Customer: Record Customer; var Delivery: Record "SDS Delivery")
+    local procedure BuildDeliveryErrorText(RecipientEmail: Text; MissingItems: Text): Text
+    var
+        ErrorText: Text;
+    begin
+        if RecipientEmail = '' then
+            ErrorText := NoRecipientEmailErr;
+
+        if MissingItems <> '' then begin
+            if ErrorText <> '' then
+                ErrorText += '; ';
+            ErrorText += StrSubstNo(MissingSDSErr, MissingItems);
+        end;
+
+        exit(ErrorText);
+    end;
+
+    local procedure CreateDeliveryHeader(SalesInvoiceHeader: Record "Sales Invoice Header"; SalesInvHdrNo: Code[20]; Customer: Record Customer; var Delivery: Record "SDS Delivery")
     begin
         Delivery.Reset();
         Delivery.Init();
         Delivery.Reason := Delivery.Reason::Invoice;
+        Delivery.Status := Delivery.Status::Queued;
         Delivery."Sales Invoice No." := SalesInvHdrNo;
         Delivery."Customer No." := Customer."No.";
+
+        if SalesInvoiceHeader."Language Code" <> '' then
+            Delivery."Language Code" := SalesInvoiceHeader."Language Code"
+        else
+            Delivery."Language Code" := Customer."Language Code";
         Delivery."Recipient Email" := Customer."SDS Recipient Email";
-        Delivery."Language Code" := Customer."Language Code";
 
         Delivery.Insert(true);
     end;
@@ -162,6 +185,7 @@ codeunit 50521 "SDS Delivery Mgt"
             DeliveryLine."SDS Document Entry No." := SDSDocument."Entry No.";
             DeliveryLine."Version No." := SDSDocument."Version No.";
             DeliveryLine."File Name" := SDSDocument."File Name";
+            DeliveryLine."Line Status" := DeliveryLine."Line Status"::Ready;
         end else
             DeliveryLine."Line Status" := DeliveryLine."Line Status"::Missing;
         DeliveryLine.Insert(true);
@@ -200,7 +224,7 @@ codeunit 50521 "SDS Delivery Mgt"
         if not SDSSetup.Enabled then
             exit;
 
-        FromDate := CalcDate('<-12M>', Today());
+        FromDate := CalcDate(UpdateLookbackFormulaTok, Today());
         SDSCustomerHistory.FindCustomerNos(NewDocument."Item No.", FromDate, CustomerNos);
         Customer.SetLoadFields("SDS Delivery Enabled", "SDS Recipient Email", "Language Code");
 

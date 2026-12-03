@@ -81,8 +81,7 @@ codeunit 50546 "SDS Storage Azure Blob" implements "SDS File Storage"
 
         SDSDocument."File Name" := '';
         SDSDocument."External File Path" := '';
-        Clear(SDSDocument."File Content");
-        SDSDocument.Modify();
+        SDSDocument."File Name" := '';
     end;
 
 
