@@ -125,6 +125,22 @@ page 50531 "SDS Document Card"
                     SDSDocumentMgt.DownloadFile(Rec);
                 end;
             }
+
+            action(PreviewPDF)
+            {
+                ApplicationArea = All;
+                Caption = 'Preview PDF';
+                Image = View;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Opens the SDS PDF directly in the browser without downloading.';
+                trigger OnAction()
+                var
+                    SDSDocumentMgt: Codeunit "SDS Document Mgt";
+                begin
+                    SDSDocumentMgt.PreviewFile(Rec);
+                end;
+            }
         }
     }
     trigger OnAfterGetCurrRecord()

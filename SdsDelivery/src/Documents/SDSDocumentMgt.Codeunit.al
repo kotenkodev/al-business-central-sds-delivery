@@ -150,4 +150,20 @@ codeunit 50520 "SDS Document Mgt"
         FileName := SDSDocument."File Name";
         DownloadFromStream(InStr, '', '', PdfFilterTok, FileName);
     end;
+
+    procedure PreviewFile(SDSDocument: Record "SDS Document")
+    var
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        FileName: Text;
+    begin
+        LoadFileToTempBlob(SDSDocument, TempBlob);
+        TempBlob.CreateInStream(InStr);
+        FileName := SDSDocument."File Name";
+
+        if not FileName.ToLower().EndsWith('.pdf') then
+            FileName += '.pdf';
+
+        File.ViewFromStream(InStr, FileName, true);
+    end;
 }
