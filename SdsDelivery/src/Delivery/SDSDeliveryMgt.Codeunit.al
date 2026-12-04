@@ -91,12 +91,17 @@ codeunit 50521 "SDS Delivery Mgt"
         LineNo: Integer;
         MissingItems: Text;
         ErrorText: Text;
+        IsHandled: Boolean;
     begin
         SDSSetup.GetSetup();
         if not SDSSetup.Enabled then
             exit;
 
         if not SalesInvoiceHeader.Get(SalesInvHdrNo) then
+            exit;
+
+        OnBeforeCreateInvoiceDelivery(SalesInvoiceHeader, IsHandled);
+        if IsHandled then
             exit;
 
         if not Customer.Get(SalesInvoiceHeader."Sell-to Customer No.") then
@@ -260,5 +265,10 @@ codeunit 50521 "SDS Delivery Mgt"
                         DeliveryLine.Insert(true);
                     end;
                 end;
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnBeforeCreateInvoiceDelivery(SalesInvoiceHeader: Record "Sales Invoice Header"; var IsHandled: Boolean)
+    begin
     end;
 }

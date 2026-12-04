@@ -63,9 +63,22 @@ codeunit 50523 "SDS Delivery Processor"
             SDSTelemetry.LogDeliveryFailed(Delivery."Entry No.", Delivery."Retry Count", Delivery.Status = Delivery.Status::Failed);
 
             Delivery.Modify();
-        end else
+            OnAfterDeliveryFailed(Delivery, Delivery.Status = Delivery.Status::Failed);
+        end else begin
             SDSTelemetry.LogDeliverySent(Delivery."Entry No.", Format(Delivery."Reason"));
+            OnAfterDeliverySent(Delivery);
+        end;
 
         Commit();
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnAfterDeliverySent(var Delivery: Record "SDS Delivery")
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnAfterDeliveryFailed(var Delivery: Record "SDS Delivery"; IsPermanentFailure: Boolean)
+    begin
     end;
 }

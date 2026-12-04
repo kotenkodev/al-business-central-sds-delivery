@@ -10,6 +10,7 @@ using System.TestLibraries.Utilities;
 using System.Threading;
 using Microsoft.Sales.Customer;
 using System.Utilities;
+using SdsDelivery.Test.Doubles;
 
 codeunit 50553 "SDS Test Processing"
 {
@@ -357,6 +358,65 @@ codeunit 50553 "SDS Test Processing"
         end
         else if Request.RequestType() = HttpRequestType::Head then Response.HttpStatusCode := 200;
         exit(false);
+    end;
+
+    [Test]
+    procedure OnBeforeCreateInvoiceDeliveryHandledSkipsCreation()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        EventSub: Codeunit "SDS Event Mock Subscriber";
+        InvNo: Code[20];
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+
+        EventSub.SetBlockCreate(true);
+        BindSubscription(EventSub);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+        UnbindSubscription(EventSub);
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        Assert.RecordIsEmpty(SDSDelivery);
+    end;
+
+    [Test]
+    procedure ProcessorRaisesOnAfterSentAndFailedEvents()
+    var
+        Item: Record Item;
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        SDSDeliveryProcessor: Codeunit "SDS Delivery Processor";
+        EventSub: Codeunit "SDS Event Mock Subscriber";
+        SentInvNo: Code[20];
+        FailedInvNo: Code[20];
+        SDSDelivery: Record "SDS Delivery";
+    begin
+        SDSDelivery.SetRange(Status, SDSDelivery.Status::Queued);
+        SDSDelivery.DeleteAll();
+        BindSubscription(EventSub);
+
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 1);
+        SentInvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(SentInvNo);
+        Commit();
+        SDSDeliveryProcessor.ProcessAllNow();
+
+        Assert.AreEqual(1, EventSub.GetSentCount(), 'OnAfterDeliverySent must fire once.');
+
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 1);
+        FailedInvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@xample.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(FailedInvNo);
+        Commit();
+        SDSDeliveryProcessor.ProcessAllNow();
+
+        UnbindSubscription(EventSub);
+
+        Assert.AreEqual(1, EventSub.GetFailedCount(), 'OnAfterDeliveryFailed must fire once.');
+        Assert.IsTrue(EventSub.GetLastPermanentFailure(), 'Permanent failure flag should be true.');
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 3);
     end;
 
     local procedure ConfigureSender(SenderType: Enum "SDS Sender Type"; MaxRetries: Integer)

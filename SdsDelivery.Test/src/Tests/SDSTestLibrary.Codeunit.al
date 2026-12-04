@@ -48,6 +48,7 @@ codeunit 50550 "SDS Test Library"
         InStr: InStream;
     begin
         ResetSetupToDefaults();
+        Clear(SDSDocument);
         SDSDocument.Init();
         SDSDocument.Validate("Item No.", ItemNo);
         SDSDocument.Validate("Language Code", LanguageCode);
@@ -70,6 +71,7 @@ codeunit 50550 "SDS Test Library"
 
     procedure CreateDocumentWithoutFile(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSDocument: Record "SDS Document")
     begin
+        Clear(SDSDocument);
         SDSDocument.Init();
         SDSDocument.Validate("Item No.", ItemNo);
         SDSDocument.Validate("Language Code", LanguageCode);
