@@ -8,6 +8,8 @@ using SdsDelivery.Senders;
 using SdsDelivery.Setup;
 using System.TestLibraries.Utilities;
 using System.Threading;
+using Microsoft.Sales.Customer;
+using System.Utilities;
 
 codeunit 50553 "SDS Test Processing"
 {
@@ -244,12 +246,129 @@ codeunit 50553 "SDS Test Processing"
         Assert.AreEqual(0DT, SDSDelivery."Next Retry At", 'Next Retry At must be cleared after successful send.');
     end;
 
+    [Test]
+    procedure RetryDeliveryResetsRetryCountAfterMaxRetries()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
+        SDSDeliveryProcessor: Codeunit "SDS Delivery Processor";
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Failing, 2);
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, 'customer@example.com', true, true, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+
+        Commit();
+        SDSDeliveryProcessor.ProcessAllNow();
+        SDSDeliveryProcessor.ProcessAllNow();
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+        SDSDeliveryMgt.RetryDelivery(SDSDelivery);
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        Assert.RecordCount(SDSDelivery, 1);
+        SDSDelivery.FindFirst();
+        Assert.AreEqual(0, SDSDelivery."Retry Count", 'Retry Count should reset after Max Retries.');
+        Assert.AreEqual(SDSDelivery.Status::Queued, SDSDelivery.Status, 'RetryDelivery should return delivery to Queued after Max Retries.');
+    end;
+
+    [Test]
+    procedure RetryDeliveryRebuildsErrorTextWhenPartiallyFixed()
+    var
+        Item: Record Item;
+        SDSDelivery: Record "SDS Delivery";
+        SDSDocument: Record "SDS Document";
+        SDSDeliveryMgt: Codeunit "SDS Delivery Mgt";
+        InvNo: Code[20];
+        Customer: Record Customer;
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 2);
+
+        InvNo := SDSTestLibrary.PrepareDeliveryScenario(true, '', true, false, 1, Item, SDSDocument);
+        SDSDeliveryMgt.CreateInvoiceDelivery(InvNo);
+
+        SDSDelivery.SetRange("Sales Invoice No.", InvNo);
+        SDSDelivery.FindFirst();
+
+        Customer.Get(SDSDelivery."Customer No.");
+        Customer."SDS Recipient Email" := 'fixed@example.com';
+        Customer.Modify();
+
+        SDSDeliveryMgt.RetryDelivery(SDSDelivery);
+
+        Assert.RecordCount(SDSDelivery, 1);
+        Assert.AreEqual(SDSDelivery.Status::Failed, SDSDelivery.Status, 'Delivery should remain Failed while SDS is still missing.');
+        Assert.IsFalse(SDSDelivery."Error Text".Contains('No recipient email'), 'Error Text should not contain "No recipient email" after fixing the email.');
+        Assert.IsTrue(SDSDelivery."Error Text".Contains('Missing SDS'), 'Error Text should contain "Missing SDS" after fixing the email.');
+    end;
+
+    [Test]
+    [HandlerFunctions('AzureBlobMockHandler')]
+    procedure SaveAndLoadAzureBlobWithMock()
+    var
+        Item: Record Item;
+        SDSDocument: Record "SDS Document";
+        SDSSetup: Record "SDS Setup";
+        KeyText: Text;
+        KeySecret: SecretText;
+        SDSDocumentMgt: Codeunit "SDS Document Mgt";
+        InStr: InStream;
+        LoadedBlob: Codeunit "Temp Blob";
+        SourceBlob: Codeunit "Temp Blob";
+    begin
+        ConfigureSender(Enum::"SDS Sender Type"::Stub, 1);
+        SDSSetup.GetSetup();
+        SDSSetup."Storage Type" := SDSSetup."Storage Type"::AzureBlob;
+        SDSSetup."Azure Storage Account" := 'devstoreaccount1';
+        SDSSetup."Azure Blob Container" := 'sds-delivery';
+        SDSSetup."Azure Blob Endpoint" := 'https://mock.blob.core.windows.net/%1';
+        SDSSetup.Modify();
+
+        KeyText := 'Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==';
+        KeySecret := KeyText;
+        SDSSetup.SetAzureStorageKey(KeySecret);
+
+        SDSTestLibrary.CreateItem(Item);
+        SDSTestLibrary.CreateDocumentWithoutFile(Item."No.", SDSTestLibrary.GetTestLanguageCode(), SDSDocument);
+        SDSTestLibrary.BuildTextStream('%PDF-1.4 mock', SourceBlob, InStr);
+        SDSDocumentMgt.SaveFile(SDSDocument, 'mock.pdf', InStr);
+
+        Assert.IsTrue(SDSDocument."External File Path" <> '', 'External File Path should be set after saving to Azure Blob.');
+        Assert.IsTrue(SDSDocument."Storage Type" = SDSSetup."Storage Type"::AzureBlob, 'Storage Type should be set to Azure Blob.');
+
+        SDSDocumentMgt.LoadFileToTempBlob(SDSDocument, LoadedBlob);
+
+        Assert.IsTrue(LoadedBlob.HasValue(), 'Loaded Blob should not be empty.');
+        SDSSetup."Storage Type" := SDSSetup."Storage Type"::Blob;
+        SDSSetup.Modify();
+    end;
+
+    [HttpClientHandler]
+    procedure AzureBlobMockHandler(Request: TestHttpRequestMessage; var Response: TestHttpResponseMessage): Boolean
+    begin
+        if Request.RequestType() = HttpRequestType::Put then
+            Response.HttpStatusCode := 201
+        else if Request.RequestType() = HttpRequestType::Get then begin
+            Response.HttpStatusCode := 200;
+            Response.Content().WriteFrom('%PDF-1.4 mocked');
+        end
+        else if Request.RequestType() = HttpRequestType::Head then Response.HttpStatusCode := 200;
+        exit(false);
+    end;
+
     local procedure ConfigureSender(SenderType: Enum "SDS Sender Type"; MaxRetries: Integer)
     var
         SDSSetup: Record "SDS Setup";
     begin
         SDSSetup.GetSetup();
         SDSSetup.Enabled := true;
+        if SDSSetup."Storage Type" <> SDSSetup."Storage Type"::Blob then begin
+            SDSSetup."Storage Type" := SDSSetup."Storage Type"::Blob;
+        end;
+        SDSSetup."Sender Type" := SDSSetup."Sender Type"::Stub;
         SDSSetup."Sender Type" := SenderType;
         SDSSetup."Max Retries" := MaxRetries;
         SDSSetup.Modify();

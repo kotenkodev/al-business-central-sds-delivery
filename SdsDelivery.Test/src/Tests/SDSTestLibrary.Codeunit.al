@@ -47,6 +47,7 @@ codeunit 50550 "SDS Test Library"
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
     begin
+        ResetSetupToDefaults();
         SDSDocument.Init();
         SDSDocument.Validate("Item No.", ItemNo);
         SDSDocument.Validate("Language Code", LanguageCode);
@@ -55,6 +56,16 @@ codeunit 50550 "SDS Test Library"
 
         BuildTextStream('%PDF-1.4 dummy', TempBlob, InStr);
         SDSDocumentMgt.SaveFile(SDSDocument, 'dummy.pdf', InStr);
+    end;
+
+    procedure ResetSetupToDefaults()
+    var
+        SDSSetup: Record "SDS Setup";
+    begin
+        SDSSetup.GetSetup();
+        SDSSetup.Enabled := true;
+        SDSSetup."Storage Type" := SDSSetup."Storage Type"::Blob;
+        SDSSetup.Modify();
     end;
 
     procedure CreateDocumentWithoutFile(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSDocument: Record "SDS Document")
