@@ -108,6 +108,23 @@ page 50532 "SDS Delivery List"
                     CurrPage.Update(false);
                 end;
             }
+            action(Audit)
+            {
+                Caption = 'Audit';
+                ApplicationArea = All;
+                Image = Report;
+                Promoted = true;
+                PromotedCategory = Report;
+                ToolTip = 'Shows the audit report for this dispatch.';
+
+                trigger OnAction()
+                var
+                    SDSDelivery: Record "SDS Delivery";
+                begin
+                    CurrPage.SetSelectionFilter(SDSDelivery);
+                    Report.RunModal(Report::"SDS Delivery Audit", true, false, SDSDelivery);
+                end;
+            }
         }
     }
 }
