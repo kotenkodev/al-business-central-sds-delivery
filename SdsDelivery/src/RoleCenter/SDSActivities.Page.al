@@ -123,10 +123,12 @@ page 50543 "SDS Activities"
 
         Delivery.SetRange(Status, Delivery.Status::Sent);
         Delivery.SetRange("Sent At", CreateDateTime(Today(), 0T), CreateDateTime(Today(), 235959T));
+        Delivery.ReadIsolation := IsolationLevel::ReadUncommitted;
         SentTodayCount := Delivery.Count();
 
         SDSDocument.SetRange(Status, SDSDocument.Status::Active);
         SDSDocument.SetRange("Valid Until", Today(), Today() + SDSSetup."Warning Days");
+        SDSDocument.ReadIsolation := IsolationLevel::ReadUncommitted;
         ExpiringSoonCount := SDSDocument.Count();
 
         FailedStyle := GetAlertStyle(Rec."Failed Dispatches", 'Unfavorable');
