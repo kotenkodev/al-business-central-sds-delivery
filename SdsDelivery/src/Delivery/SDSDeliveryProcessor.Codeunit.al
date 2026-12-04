@@ -32,6 +32,7 @@ codeunit 50523 "SDS Delivery Processor"
     var
         Delivery: Record "SDS Delivery";
         SDSSetup: Record "SDS Setup";
+        SDSTelemetry: Codeunit "SDS Telemetry";
     begin
         Delivery.LockTable();
         if not Delivery.Get(EntryNo) then
@@ -59,9 +60,11 @@ codeunit 50523 "SDS Delivery Processor"
                 Delivery.Status := Delivery.Status::Failed;
                 Delivery."Next Retry At" := 0DT;
             end;
+            SDSTelemetry.LogDeliveryFailed(Delivery."Entry No.", Delivery."Retry Count", Delivery.Status = Delivery.Status::Failed);
 
             Delivery.Modify();
-        end;
+        end else
+            SDSTelemetry.LogDeliverySent(Delivery."Entry No.", Format(Delivery."Reason"));
 
         Commit();
     end;
