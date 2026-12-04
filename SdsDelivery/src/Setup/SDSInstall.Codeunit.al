@@ -18,16 +18,20 @@ codeunit 50528 "SDS Install"
         SDSUpgrade: Codeunit "SDS Upgrade";
         UpgradeTag: Codeunit "Upgrade Tag";
     begin
-        if not UpgradeTag.HasUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag()) then begin
-            RunInstall();
+        RunInstall();
+        if not UpgradeTag.HasUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag()) then
             UpgradeTag.SetUpgradeTag(SDSUpgrade.GetEnsureJobQueueEntriesTag());
-        end;
+        if not UpgradeTag.HasUpgradeTag(SDSUpgrade.GetRetentionPolicyTag()) then
+            UpgradeTag.SetUpgradeTag(SDSUpgrade.GetRetentionPolicyTag());
     end;
 
     procedure RunInstall()
+    var
+        SDSRetentionPolicy: Codeunit "SDS Retention Policy";
     begin
         CreateSetup();
         EnsureJobQueueEntries();
+        SDSRetentionPolicy.RegisterRetentionPolicy();
     end;
 
     local procedure CreateSetup()

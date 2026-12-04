@@ -106,7 +106,17 @@ table 50502 "SDS Delivery"
 
     trigger OnInsert()
     begin
-        "Created At" := CurrentDateTime();
+        if "Created At" = 0DT then
+            "Created At" := CurrentDateTime();
+    end;
+
+    trigger OnDelete()
+    var
+        SDSDeliveryLine: Record "SDS Delivery Line";
+    begin
+        SDSDeliveryLine.SetRange("Delivery Entry No.", "Entry No.");
+        if not SDSDeliveryLine.IsEmpty() then
+            SDSDeliveryLine.DeleteAll(true);
     end;
 
 }
