@@ -33,6 +33,17 @@ page 50532 "MSDS Dispatch List"
                 field("Sales Invoice No."; Rec."Sales Invoice No.")
                 {
                     ToolTip = 'Specifies the posted sales invoice number.';
+
+                    trigger OnDrillDown()
+                    var
+                        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                    begin
+                        MSDSDispatchMgt.ShowSalesInvoice(Rec);
+                    end;
+                }
+                field("Order No."; Rec."Order No.")
+                {
+                    ToolTip = 'Specifies the sales order that the invoice was posted from.';
                 }
                 field("Customer No."; Rec."Customer No.")
                 {
@@ -76,6 +87,24 @@ page 50532 "MSDS Dispatch List"
 
     actions
     {
+        area(Navigation)
+        {
+            action(ShowInvoice)
+            {
+                Caption = 'Show Invoice';
+                ApplicationArea = All;
+                Image = Invoice;
+                ToolTip = 'Opens the posted sales invoice after which the dispatch was created.';
+                Enabled = Rec."Sales Invoice No." <> '';
+
+                trigger OnAction()
+                var
+                    MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                begin
+                    MSDSDispatchMgt.ShowSalesInvoice(Rec);
+                end;
+            }
+        }
         area(Processing)
         {
             action(ProcessNow)

@@ -93,6 +93,16 @@ table 50502 "MSDS Dispatch"
             TableRelation = "Country/Region";
             DataClassification = CustomerContent;
         }
+        field(16; "Order No."; Code[20])
+        {
+            Caption = 'Order No.';
+            DataClassification = CustomerContent;
+        }
+        field(17; "External Document No."; Code[35])
+        {
+            Caption = 'External Document No.';
+            DataClassification = CustomerContent;
+        }
     }
 
     keys

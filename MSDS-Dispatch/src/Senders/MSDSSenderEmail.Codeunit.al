@@ -10,9 +10,9 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
     var
         NoRecipientErr: Label 'Recipient email is missing.', Comment = 'Error when MSDS Dispatch has no Recipient Email.';
         SendFailedErr: Label 'Failed to send MSDS email.', Comment = 'Fallback error when Email.Send returns false without error text.';
-        SubjectLbl: Label 'Safety Data Sheets for Invoice %1', Comment = '%1 = Sales Invoice No.';
+        SubjectLbl: Label 'Safety Data Sheets for %1', Comment = '%1 = Sales order no., or the posted sales invoice no. when there is no order';
         UpdateSubjectLbl: Label 'Updated Safety Data Sheet', Comment = 'Email subject when Reason is Update.';
-        BodyIntroLbl: Label '<p>Hello,</p><p>Please find attached the Safety Data Sheet(s) for your order/reference <b>%1</b>.</p><p>Best regards,<br/>MSDS Dispatch</p>', Comment = '%1 = Sales Invoice No., or the dispatch entry no. for updates';
+        BodyIntroLbl: Label '<p>Hello,</p><p>Please find attached the Safety Data Sheet(s) for your order/reference <b>%1</b>.</p><p>Best regards,<br/>MSDS Dispatch</p>', Comment = '%1 = Sales order no., the posted sales invoice no. when there is no order, or the dispatch entry no. for updates';
 
     procedure Send(var Dispatch: Record "MSDS Dispatch"; var ErrorText: Text): Boolean
     var
@@ -34,7 +34,7 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
         if Dispatch.Reason = Dispatch.Reason::Update then
             SubjectText := UpdateSubjectLbl
         else
-            SubjectText := StrSubstNo(SubjectLbl, Dispatch."Sales Invoice No.");
+            SubjectText := StrSubstNo(SubjectLbl, GetReference(Dispatch));
 
         EmailMessage.Create(Dispatch."Recipient Email", SubjectText, BuildBody(Dispatch), true);
 
@@ -59,13 +59,16 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
     end;
 
     local procedure BuildBody(Dispatch: Record "MSDS Dispatch"): Text
-    var
-        ReferenceText: Text;
     begin
+        exit(StrSubstNo(BodyIntroLbl, GetReference(Dispatch)));
+    end;
+
+    local procedure GetReference(Dispatch: Record "MSDS Dispatch"): Text
+    begin
+        if Dispatch."Order No." <> '' then
+            exit(Dispatch."Order No.");
         if Dispatch."Sales Invoice No." <> '' then
-            ReferenceText := Dispatch."Sales Invoice No."
-        else
-            ReferenceText := Format(Dispatch."Entry No.");
-        exit(StrSubstNo(BodyIntroLbl, ReferenceText));
+            exit(Dispatch."Sales Invoice No.");
+        exit(Format(Dispatch."Entry No."));
     end;
 }

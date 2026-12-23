@@ -33,6 +33,21 @@ page 50533 "MSDS Dispatch Card"
                 field("Sales Invoice No."; Rec."Sales Invoice No.")
                 {
                     ToolTip = 'Specifies the posted sales invoice number.';
+
+                    trigger OnDrillDown()
+                    var
+                        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                    begin
+                        MSDSDispatchMgt.ShowSalesInvoice(Rec);
+                    end;
+                }
+                field("Order No."; Rec."Order No.")
+                {
+                    ToolTip = 'Specifies the sales order that the invoice was posted from.';
+                }
+                field("External Document No."; Rec."External Document No.")
+                {
+                    ToolTip = 'Specifies the order reference given by the customer, copied from the invoice.';
                 }
                 field("Customer No."; Rec."Customer No.")
                 {
@@ -87,6 +102,28 @@ page 50533 "MSDS Dispatch Card"
             part(DispatchLines; "MSDS Dispatch Lines")
             {
                 SubPageLink = "Dispatch Entry No." = field("Entry No.");
+            }
+        }
+    }
+
+    actions
+    {
+        area(Navigation)
+        {
+            action(ShowInvoice)
+            {
+                Caption = 'Show Invoice';
+                ApplicationArea = All;
+                Image = Invoice;
+                ToolTip = 'Opens the posted sales invoice after which the dispatch was created.';
+                Enabled = Rec."Sales Invoice No." <> '';
+
+                trigger OnAction()
+                var
+                    MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                begin
+                    MSDSDispatchMgt.ShowSalesInvoice(Rec);
+                end;
             }
         }
     }

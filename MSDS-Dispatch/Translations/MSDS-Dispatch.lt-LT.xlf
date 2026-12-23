@@ -39,6 +39,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Error Text - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 1527563463 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>External Document No.</source>
+          <target state="translated">Išorinio dokumento Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field External Document No. - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4286484243 - Field 2273653569 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Language Code</source>
           <target state="translated">Kalbos kodas</target>
@@ -56,6 +62,12 @@
           <target state="translated">Kitas bandymas</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Next Retry At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 2202932243 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Order No.</source>
+          <target state="translated">Užsakymo Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Order No. - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 4286484243 - Field 3369789712 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reason</source>
@@ -207,6 +219,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Entry No. - Property ToolTip</note>
         </trans-unit>
+        <trans-unit id="Page 3143201031 - Control 1527563463 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the order reference given by the customer, copied from the invoice.</source>
+          <target state="translated">Nurodo kliento pateiktą užsakymo nuorodą, nukopijuotą iš sąskaitos faktūros.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control External Document No. - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 3143201031 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the language code used to look up MSDS documents.</source>
           <target state="translated">Nurodo kalbos kodą, pagal kurį ieškoma MSDS dokumentų.</target>
@@ -224,6 +242,12 @@
           <target state="translated">Nurodo, kada suplanuotas kitas bandymas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Next Retry At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Control 2202932243 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the sales order that the invoice was posted from.</source>
+          <target state="translated">Nurodo pardavimo užsakymą, iš kurio buvo užregistruota sąskaita faktūra.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Order No. - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3143201031 - Control 3369789712 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies why the dispatch was created (Invoice or Update).</source>
@@ -278,6 +302,18 @@
           <target state="translated">Nurodo MSDS dokumentą, dėl kurio sukurtas atnaujinimo siuntimas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Trigger Document Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Action 4086833734 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the posted sales invoice after which the dispatch was created.</source>
+          <target state="translated">Atidaro užregistruotą pardavimo sąskaitą faktūrą, po kurios buvo sukurtas siuntimas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Action ShowInvoice - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Action 4086833734 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Show Invoice</source>
+          <target state="translated">Rodyti sąskaitą faktūrą</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Action ShowInvoice - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3288014576 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Dispatch Lines</source>
@@ -369,6 +405,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Control Line Count - Property ToolTip</note>
         </trans-unit>
+        <trans-unit id="Page 242776125 - Control 2202932243 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the sales order that the invoice was posted from.</source>
+          <target state="translated">Nurodo pardavimo užsakymą, iš kurio buvo užregistruota sąskaita faktūra.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Control Order No. - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 242776125 - Control 3369789712 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies why the dispatch was created.</source>
           <target state="translated">Nurodo, kodėl sukurtas siuntimas.</target>
@@ -404,6 +446,18 @@
           <target state="translated">Nurodo dabartinę siuntimo būseną.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Control Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 242776125 - Action 4086833734 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the posted sales invoice after which the dispatch was created.</source>
+          <target state="translated">Atidaro užregistruotą pardavimo sąskaitą faktūrą, po kurios buvo sukurtas siuntimas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action ShowInvoice - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 242776125 - Action 4086833734 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Show Invoice</source>
+          <target state="translated">Rodyti sąskaitą faktūrą</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action ShowInvoice - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 242776125 - Action 3309156975 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Processes all queued dispatches.</source>
@@ -1020,7 +1074,7 @@
         <trans-unit id="Codeunit 2099387938 - NamedType 3233943352" size-unit="char" translate="yes" xml:space="preserve">
           <source>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;Please find attached the Safety Data Sheet(s) for your order/reference &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Best regards,&lt;br/&gt;MSDS Dispatch&lt;/p&gt;</source>
           <target state="translated">&lt;p&gt;Sveiki,&lt;/p&gt;&lt;p&gt;Pridedame jūsų užsakymo / nuorodos &lt;b&gt;%1&lt;/b&gt; saugos duomenų lapą (-us).&lt;/p&gt;&lt;p&gt;Pagarbiai&lt;br/&gt;MSDS Dispatch&lt;/p&gt;</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Sales Invoice No., or the dispatch entry no. for updates</note>
+          <note from="Developer" annotates="general" priority="2">%1 = Sales order no., the posted sales invoice no. when there is no order, or the dispatch entry no. for updates</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType BodyIntroLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2099387938 - NamedType 552038881" size-unit="char" translate="yes" xml:space="preserve">
@@ -1036,9 +1090,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType SendFailedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2099387938 - NamedType 3871721722" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Safety Data Sheets for Invoice %1</source>
-          <target state="translated">Saugos duomenų lapai pagal sąskaitą faktūrą %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Sales Invoice No.</note>
+          <source>Safety Data Sheets for %1</source>
+          <target state="translated">Saugos duomenų lapai: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Sales order no., or the posted sales invoice no. when there is no order</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType SubjectLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2099387938 - NamedType 1973956569" size-unit="char" translate="yes" xml:space="preserve">

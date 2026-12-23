@@ -3,7 +3,8 @@ report under MSDS-Dispatch/src.
 
 ADMIN changes everything. USER works with dispatches (posting creates them, Retry and Process Now change them) but only
 reads the setup and the documents. VIEW only reads. Every set may run all objects of the app. A table that is not in
-TABLE_DATA gets RIMD in ADMIN and R in USER and VIEW, so a new table is never writable by mistake.
+TABLE_DATA gets RIMD in ADMIN and R in USER and VIEW, so a new table is never writable by mistake. Temporary tables
+need no permissions and are left out.
 
     python -I scripts/agent/permissionset.py
 """
@@ -32,6 +33,7 @@ SETS = [
 ]
 OBJECT_PATTERN = re.compile(r'^(table|page|codeunit|query|report) \d+ "([^"]+)"', re.M)
 NAMESPACE_PATTERN = re.compile(r"^namespace ([\w.]+);", re.M)
+TEMPORARY_PATTERN = re.compile(r"^\s*TableType\s*=\s*Temporary\s*;", re.M | re.I)
 TYPE_ORDER = ["table", "page", "codeunit", "query", "report"]
 
 
@@ -41,6 +43,8 @@ def read_objects():
     for path in sorted(SRC.rglob("*.al")):
         text = path.read_text(encoding="utf-8-sig")
         found = OBJECT_PATTERN.findall(text)
+        if TEMPORARY_PATTERN.search(text):
+            found = [item for item in found if item[0] != "table"]
         if not found:
             continue
         namespace = NAMESPACE_PATTERN.search(text)

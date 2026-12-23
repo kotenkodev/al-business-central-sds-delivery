@@ -148,6 +148,16 @@ codeunit 50521 "MSDS Dispatch Mgt"
                     CreateUpdateDispatch(Customer, NewDocument, RecipientCountries.Get(CustNo));
     end;
 
+    procedure ShowSalesInvoice(Dispatch: Record "MSDS Dispatch")
+    var
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+    begin
+        if Dispatch."Sales Invoice No." = '' then
+            exit;
+        SalesInvoiceHeader.Get(Dispatch."Sales Invoice No.");
+        Page.Run(Page::"Posted Sales Invoice", SalesInvoiceHeader);
+    end;
+
     procedure SkipQueuedUpdatesForDocument(OldDocumentEntryNo: Integer)
     var
         Dispatch: Record "MSDS Dispatch";
@@ -188,6 +198,8 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch.Reason := Dispatch.Reason::Invoice;
         Dispatch.Status := Dispatch.Status::Queued;
         Dispatch."Sales Invoice No." := SalesInvoiceHeader."No.";
+        Dispatch."Order No." := SalesInvoiceHeader."Order No.";
+        Dispatch."External Document No." := SalesInvoiceHeader."External Document No.";
         Dispatch."Customer No." := Customer."No.";
         Dispatch."Recipient Email" := Customer."E-Mail";
         SetInvoiceLanguage(Dispatch, SalesInvoiceHeader);
