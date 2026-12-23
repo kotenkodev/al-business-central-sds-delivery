@@ -1,7 +1,7 @@
 #Requires -Version 5.1
-# Runs the tests of SDS-Dispatch-Test in the local Docker container 'test' (publish first with Update-Local.ps1).
+# Runs the tests of MSDS-Dispatch-Test in the local Docker container 'test' (publish first with Update-Local.ps1).
 # Writes an xUnit report to .dist/local/test-results.xml and exits with 1 when any test fails. Local only.
-#   -TestCodeunit  codeunit ID or name filter, e.g. 50552 or 'SDS Test Dispatch' (default: all codeunits of the app)
+#   -TestCodeunit  codeunit ID or name filter, e.g. 50552 or 'MSDS Test Dispatch' (default: all codeunits of the app)
 #   -TestFunction  test procedure filter, e.g. 'PostingTwice*' (default: all)
 param(
     [string] $TestCodeunit = '*',
@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Common.ps1')
 
-$testApp = (Get-SdsApps)[1]
+$testApp = (Get-MsdsApps)[1]
 $resultFile = Join-Path $RepoRoot '.dist/local/test-results.xml'
 New-Item -ItemType Directory -Path (Split-Path $resultFile) -Force | Out-Null
 if (Test-Path -LiteralPath $resultFile) {
@@ -24,7 +24,7 @@ Import-BcContainerHelper
 $credential = Get-ContainerCredential
 
 # The report must be written to a folder the container shares with the host; it is copied to .dist afterwards.
-$sharedResultFile = Join-Path $bcContainerHelperConfig.hostHelperFolder "Extensions/$ContainerName/sds-test-results.xml"
+$sharedResultFile = Join-Path $bcContainerHelperConfig.hostHelperFolder "Extensions/$ContainerName/msds-test-results.xml"
 $runStartedAt = Get-Date
 
 Run-TestsInBcContainer -containerName $ContainerName -tenant $Tenant -credential $credential `

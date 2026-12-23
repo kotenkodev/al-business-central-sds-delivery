@@ -1,0 +1,44 @@
+namespace MsdsDispatch.Documents;
+
+using Microsoft.Inventory.Item;
+
+pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
+{
+    layout
+    {
+        addlast(Item)
+        {
+            group(MSDS)
+            {
+                Caption = 'MSDS';
+
+                field("MSDS Required"; Rec."MSDS Required")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies whether an MSDS document is required for this item.';
+                }
+                field("MSDS Active Documents"; Rec."MSDS Active Documents")
+                {
+                    ApplicationArea = All;
+                    ToolTip = 'Specifies how many active MSDS documents the item has.';
+                }
+            }
+        }
+    }
+
+    actions
+    {
+        addlast(Navigation)
+        {
+            action("MSDS Documents")
+            {
+                ApplicationArea = All;
+                Caption = 'MSDS Documents';
+                Image = Document;
+                ToolTip = 'Opens the MSDS Document List filtered by the current item.';
+                RunObject = page "MSDS Document List";
+                RunPageLink = "Item No." = field("No.");
+            }
+        }
+    }
+}

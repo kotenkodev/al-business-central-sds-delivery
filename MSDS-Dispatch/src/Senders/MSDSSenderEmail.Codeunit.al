@@ -1,0 +1,71 @@
+namespace MsdsDispatch.Senders;
+
+using MsdsDispatch.Dispatch;
+using MsdsDispatch.Documents;
+using System.Email;
+using System.Utilities;
+
+codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
+{
+    var
+        NoRecipientErr: Label 'Recipient email is missing.', Comment = 'Error when MSDS Dispatch has no Recipient Email.';
+        SendFailedErr: Label 'Failed to send MSDS email.', Comment = 'Fallback error when Email.Send returns false without error text.';
+        SubjectLbl: Label 'Safety Data Sheets for Invoice %1', Comment = '%1 = Sales Invoice No.';
+        UpdateSubjectLbl: Label 'Updated Safety Data Sheet', Comment = 'Email subject when Reason is Update.';
+        BodyIntroLbl: Label '<p>Hello,</p><p>Please find attached the Safety Data Sheet(s) for your order/reference <b>%1</b>.</p><p>Best regards,<br/>MSDS Dispatch</p>', Comment = '%1 = Sales Invoice No., or the dispatch entry no. for updates';
+
+    procedure Send(var Dispatch: Record "MSDS Dispatch"; var ErrorText: Text): Boolean
+    var
+        Line: Record "MSDS Dispatch Line";
+        MSDSDocument: Record "MSDS Document";
+        Email: Codeunit Email;
+        EmailMessage: Codeunit "Email Message";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        SubjectText: Text;
+    begin
+        ErrorText := '';
+        if Dispatch."Recipient Email" = '' then begin
+            ErrorText := NoRecipientErr;
+            exit(false);
+        end;
+
+        if Dispatch.Reason = Dispatch.Reason::Update then
+            SubjectText := UpdateSubjectLbl
+        else
+            SubjectText := StrSubstNo(SubjectLbl, Dispatch."Sales Invoice No.");
+
+        EmailMessage.Create(Dispatch."Recipient Email", SubjectText, BuildBody(Dispatch), true);
+
+        Line.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
+        Line.SetRange("Line Status", Line."Line Status"::Ready);
+        if Line.FindSet() then
+            repeat
+                MSDSDocument.Get(Line."MSDS Document Entry No.");
+                MSDSDocumentMgt.LoadFileToTempBlob(MSDSDocument, TempBlob);
+                TempBlob.CreateInStream(InStr);
+                EmailMessage.AddAttachment(Line."File Name", 'application/pdf', InStr);
+            until Line.Next() = 0;
+
+        if not Email.Send(EmailMessage, Enum::"Email Scenario"::Default) then begin
+            ErrorText := GetLastErrorText();
+            if ErrorText = '' then
+                ErrorText := SendFailedErr;
+            exit(false);
+        end;
+
+        exit(true);
+    end;
+
+    local procedure BuildBody(Dispatch: Record "MSDS Dispatch"): Text
+    var
+        ReferenceText: Text;
+    begin
+        if Dispatch."Sales Invoice No." <> '' then
+            ReferenceText := Dispatch."Sales Invoice No."
+        else
+            ReferenceText := Format(Dispatch."Entry No.");
+        exit(StrSubstNo(BodyIntroLbl, ReferenceText));
+    end;
+}

@@ -1,10 +1,10 @@
 {
   "id": "0106d1ce-115e-4a27-93ea-035ed1ac4b84",
-  "name": "SDS-Dispatch-Test",
+  "name": "MSDS-Dispatch-Test",
   "publisher": "Default Publisher",
   "version": "1.0.0.0",
-  "brief": "Automated tests and demo data for SDS Dispatch",
-  "description": "Test and demo data extension for SDS Dispatch.",
+  "brief": "Automated tests and demo data for MSDS Dispatch",
+  "description": "Test and demo data extension for MSDS Dispatch.",
   "privacyStatement": "",
   "EULA": "",
   "help": "",
@@ -13,7 +13,7 @@
   "dependencies": [
     {
       "id": "b9d0ac96-b939-485d-b7f8-cff87471cb2a",
-      "name": "SDS-Dispatch",
+      "name": "MSDS-Dispatch",
       "publisher": "Default Publisher",
       "version": "1.0.0.0"
     },

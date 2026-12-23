@@ -1,10 +1,10 @@
 {
   "id": "b9d0ac96-b939-485d-b7f8-cff87471cb2a",
-  "name": "SDS-Dispatch",
+  "name": "MSDS-Dispatch",
   "publisher": "Default Publisher",
   "version": "1.0.0.2",
-  "brief": "Automated Safety Data Sheet (SDS) dispatch for Business Central",
-  "description": "Manages Safety Data Sheet (SDS) documents and automatically dispatches them to customers on posted sales invoices.",
+  "brief": "Automated Safety Data Sheet (MSDS) dispatch for Business Central",
+  "description": "Manages Safety Data Sheet (MSDS) documents and automatically dispatches them to customers on posted sales invoices.",
   "privacyStatement": "",
   "EULA": "",
   "help": "",

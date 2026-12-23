@@ -1,0 +1,47 @@
+namespace MsdsDispatch.Dispatch;
+
+page 50534 "MSDS Dispatch Lines"
+{
+    Caption = 'MSDS Dispatch Lines';
+    PageType = ListPart;
+    SourceTable = "MSDS Dispatch Line";
+    ApplicationArea = All;
+    Editable = false;
+    InsertAllowed = false;
+    ModifyAllowed = false;
+    DeleteAllowed = false;
+
+    layout
+    {
+        area(Content)
+        {
+            repeater(Lines)
+            {
+                field("Line No."; Rec."Line No.")
+                {
+                    ToolTip = 'Specifies the line number.';
+                }
+                field("Item No."; Rec."Item No.")
+                {
+                    ToolTip = 'Specifies the item number.';
+                }
+                field("MSDS Document Entry No."; Rec."MSDS Document Entry No.")
+                {
+                    ToolTip = 'Specifies the linked MSDS document entry number (0 if missing).';
+                }
+                field("Version No."; Rec."Version No.")
+                {
+                    ToolTip = 'Specifies the MSDS version number.';
+                }
+                field("File Name"; Rec."File Name")
+                {
+                    ToolTip = 'Specifies the MSDS file name.';
+                }
+                field("Line Status"; Rec."Line Status")
+                {
+                    ToolTip = 'Specifies the status of this dispatch line.';
+                }
+            }
+        }
+    }
+}

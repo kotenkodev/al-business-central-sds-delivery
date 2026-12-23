@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-# Builds SDS-Dispatch and SDS-Dispatch-Test and publishes both to the local Docker container 'test' (tenant default).
+# Builds MSDS-Dispatch and MSDS-Dispatch-Test and publishes both to the local Docker container 'test' (tenant default).
 # A version that is already published is replaced; schema changes are applied with ForceSync, like the launch.json
 # 'schemaUpdateMode'. Local only: never run it against a shared or production environment.
 param(
@@ -24,7 +24,7 @@ function Get-PublishedVersions($App) {
 }
 
 $compiler = Get-AlCompiler
-$apps = Get-SdsApps
+$apps = Get-MsdsApps
 $mainApp, $testApp = $apps
 $buildDir = Join-Path $RepoRoot '.dist/local'
 $testCache = Join-Path $buildDir 'test-packages'

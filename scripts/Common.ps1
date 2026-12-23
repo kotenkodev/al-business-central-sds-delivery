@@ -6,11 +6,11 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 # The container user is saved once per machine (Export-Clixml encrypts the password for the current Windows user).
 # The container is shared with other projects, so a credential saved by one of them is used too.
 $CredentialFiles = @(
-    (Join-Path $env:LOCALAPPDATA 'SdsDispatch/test-container-credential.xml'),
+    (Join-Path $env:LOCALAPPDATA 'MsdsDispatch/test-container-credential.xml'),
     (Join-Path $env:LOCALAPPDATA 'Lipnus/test-container-credential.xml')
 )
 
-function Get-SdsApps {
+function Get-MsdsApps {
     foreach ($folder in @('MSDS-Dispatch', 'MSDS-Dispatch.Test')) {
         $project = Join-Path $RepoRoot $folder
         $manifest = Get-Content -LiteralPath (Join-Path $project 'app.json') -Raw | ConvertFrom-Json

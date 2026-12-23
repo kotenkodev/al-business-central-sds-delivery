@@ -1,0 +1,217 @@
+namespace MsdsDispatch.Documents;
+
+using MsdsDispatch.Dispatch;
+using MsdsDispatch.Setup;
+using MsdsDispatch.Storage;
+using System.Utilities;
+
+codeunit 50520 "MSDS Document Mgt"
+{
+    Permissions =
+        tabledata "MSDS Setup" = RM,
+        tabledata "MSDS Document" = RIM;
+
+    var
+        CannotActivateExpiredErr: Label 'Cannot activate an expired MSDS document.', Comment = 'Error when trying to activate an MSDS document whose Valid Until date is in the past.';
+        NoFileAttachedErr: Label 'Cannot activate an MSDS document without an attached PDF file.', Comment = 'Error when trying to activate an MSDS document that has no stored file.';
+        InvalidFileTypeErr: Label 'Only PDF files (.pdf) are allowed.', Comment = 'Error when uploading a file that does not have a .pdf extension.';
+        EmptyFileErr: Label 'Cannot upload an empty file.', Comment = 'Error when uploading a 0-byte file.';
+        InvalidPdfContentErr: Label 'The uploaded file is not a valid PDF document.', Comment = 'Error when a .pdf file does not start with the %PDF- signature.';
+        FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
+        UploadTitleLbl: Label 'Select MSDS PDF File', Comment = 'Dialog title when uploading an MSDS PDF file.';
+        PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
+
+    procedure Activate(var MSDSDocument: Record "MSDS Document")
+    var
+        OtherDoc: Record "MSDS Document";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        Storage: Interface "MSDS File Storage";
+        HasExistingItemDocs: Boolean;
+    begin
+        MSDSDocument.TestField("Item No.");
+        MSDSDocument.TestField("Language Code");
+        MSDSDocument.TestField("Version No.");
+        if IsExpired(MSDSDocument) then
+            Error(CannotActivateExpiredErr);
+
+        Storage := MSDSDocument."Storage Type";
+        if not Storage.Exists(MSDSDocument) then
+            Error(NoFileAttachedErr);
+
+        OtherDoc.SetRange("Item No.", MSDSDocument."Item No.");
+        OtherDoc.SetRange("Language Code", MSDSDocument."Language Code");
+        OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
+        OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+
+        if OtherDoc.FindSet() then
+            repeat
+                MSDSDispatchMgt.SkipQueuedUpdatesForDocument(OtherDoc."Entry No.");
+            until OtherDoc.Next() = 0;
+        OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
+
+        OtherDoc.SetRange("Language Code");
+        OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Superseded);
+        HasExistingItemDocs := not OtherDoc.IsEmpty();
+
+        MSDSDocument.Status := MSDSDocument.Status::Active;
+        MSDSDocument.Modify();
+
+        if HasExistingItemDocs then
+            MSDSDispatchMgt.CreateUpdateDispatches(MSDSDocument);
+    end;
+
+    procedure IsExpired(MSDSDocument: Record "MSDS Document"): Boolean
+    begin
+        exit((MSDSDocument."Valid Until" <> 0D) and (MSDSDocument."Valid Until" < Today()));
+    end;
+
+    procedure IsExpiringSoon(MSDSDocument: Record "MSDS Document"): Boolean
+    var
+        MSDSSetup: Record "MSDS Setup";
+    begin
+        MSDSSetup.GetSetup();
+        exit((MSDSDocument."Valid Until" <> 0D) and (not IsExpired(MSDSDocument)) and (MSDSDocument."Valid Until" <= Today() + MSDSSetup."Warning Days"));
+    end;
+
+    procedure FindActiveDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document"): Boolean
+    var
+        MSDSSetup: Record "MSDS Setup";
+    begin
+        if FindByLanguage(ItemNo, LanguageCode, MSDSDocument) then
+            exit(true);
+
+        MSDSSetup.GetSetup();
+        if (MSDSSetup."Default Language Code" = '') or (MSDSSetup."Default Language Code" = LanguageCode) then
+            exit(false);
+        exit(FindByLanguage(ItemNo, MSDSSetup."Default Language Code", MSDSDocument));
+    end;
+
+    local procedure FindByLanguage(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document"): Boolean
+    begin
+        MSDSDocument.Reset();
+        MSDSDocument.SetRange("Item No.", ItemNo);
+        MSDSDocument.SetRange("Language Code", LanguageCode);
+        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
+        if MSDSDocument.FindFirst() then
+            exit(not IsExpired(MSDSDocument));
+        exit(false);
+    end;
+
+    procedure SaveFile(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
+    var
+        MSDSSetup: Record "MSDS Setup";
+        OldMSDSDocument: Record "MSDS Document";
+        TempBlob: Codeunit "Temp Blob";
+        Storage: Interface "MSDS File Storage";
+        OldStorage: Interface "MSDS File Storage";
+        OutStr: OutStream;
+        BlobInStr: InStream;
+    begin
+        MSDSDocument.TestField(Status, MSDSDocument.Status::Draft);
+        if not LowerCase(FileName).EndsWith('.pdf') then
+            Error(InvalidFileTypeErr);
+
+        MSDSSetup.GetSetup();
+        TempBlob.CreateOutStream(OutStr);
+        CopyStream(OutStr, InStr);
+        if TempBlob.Length() = 0 then
+            Error(EmptyFileErr);
+        if (MSDSSetup."Max File Size (MB)" > 0) and (TempBlob.Length() > MSDSSetup."Max File Size (MB)" * 1024 * 1024) then
+            Error(FileTooLargeErr, MSDSSetup."Max File Size (MB)");
+        if not IsValidPdfHeader(TempBlob) then
+            Error(InvalidPdfContentErr);
+
+        OldMSDSDocument.Copy(MSDSDocument);
+        MSDSDocument."Storage Type" := MSDSSetup."Storage Type";
+        Storage := MSDSDocument."Storage Type";
+        TempBlob.CreateInStream(BlobInStr);
+        Storage.Store(MSDSDocument, FileName, BlobInStr);
+
+        if (OldMSDSDocument."Storage Type" <> MSDSDocument."Storage Type") and
+           (OldMSDSDocument."Storage Type" <> OldMSDSDocument."Storage Type"::External)
+        then begin
+            OldStorage := OldMSDSDocument."Storage Type";
+            if OldStorage.Exists(OldMSDSDocument) then
+                OldStorage.Remove(OldMSDSDocument);
+        end;
+    end;
+
+    procedure LoadFileToTempBlob(MSDSDocument: Record "MSDS Document"; var TempBlob: Codeunit "Temp Blob")
+    var
+        Storage: Interface "MSDS File Storage";
+    begin
+        Storage := MSDSDocument."Storage Type";
+        if not Storage.Exists(MSDSDocument) then
+            Error(NoFileAttachedErr);
+
+        Storage.Retrieve(MSDSDocument, TempBlob);
+    end;
+
+    procedure UploadFile(var MSDSDocument: Record "MSDS Document")
+    var
+        InStr: InStream;
+        FileName: Text;
+    begin
+        if not GuiAllowed() then
+            exit;
+
+        if not UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr) then
+            exit;
+        SaveFile(MSDSDocument, FileName, InStr);
+    end;
+
+    procedure DownloadFile(MSDSDocument: Record "MSDS Document")
+    var
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        FileName: Text;
+    begin
+        if not GuiAllowed() then
+            exit;
+
+        LoadFileToTempBlob(MSDSDocument, TempBlob);
+        TempBlob.CreateInStream(InStr);
+        FileName := MSDSDocument."File Name";
+        DownloadFromStream(InStr, '', '', PdfFilterTok, FileName);
+    end;
+
+    procedure PreviewFile(MSDSDocument: Record "MSDS Document")
+    var
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+        FileName: Text;
+    begin
+        if not GuiAllowed() then
+            exit;
+
+        LoadFileToTempBlob(MSDSDocument, TempBlob);
+        TempBlob.CreateInStream(InStr);
+        FileName := MSDSDocument."File Name";
+
+        if not FileName.ToLower().EndsWith('.pdf') then
+            FileName += '.pdf';
+
+        File.ViewFromStream(InStr, FileName, true);
+    end;
+
+    local procedure IsValidPdfHeader(var TempBlob: Codeunit "Temp Blob"): Boolean
+    var
+        HeaderInStr: InStream;
+        ExpectedSignature: Text[5];
+        ByteVal: Byte;
+        i: Integer;
+    begin
+        if TempBlob.Length() < 5 then
+            exit(false);
+
+        ExpectedSignature := '%PDF-';
+        TempBlob.CreateInStream(HeaderInStr);
+        for i := 1 to 5 do begin
+            if HeaderInStr.Read(ByteVal) <> 1 then
+                exit(false);
+            if ByteVal <> ExpectedSignature[i] then
+                exit(false);
+        end;
+        exit(true);
+    end;
+}
