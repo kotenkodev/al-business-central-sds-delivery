@@ -2,6 +2,7 @@ namespace MsdsDispatch.Test.Tests;
 
 using Microsoft.Inventory.Item;
 using MsdsDispatch.Dispatch;
+using Microsoft.Sales.History;
 using MsdsDispatch.Documents;
 using System.TestLibraries.Utilities;
 
@@ -39,6 +40,30 @@ codeunit 50552 "MSDS Test Dispatch"
         Assert.AreEqual(Item."No.", MSDSDispatchLine."Item No.", 'Dispatch line should reference the chemical item.');
         Assert.AreEqual(MSDSDispatchLine."Line Status"::Ready, MSDSDispatchLine."Line Status", 'Line status should be Ready.');
         Assert.AreEqual(MSDSDocument."Entry No.", MSDSDispatchLine."MSDS Document Entry No.", 'Line should link to Active MSDS.');
+    end;
+
+    [Test]
+    procedure DispatchStoresOrderAndExternalDocumentNo()
+    var
+        Item: Record Item;
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocument: Record "MSDS Document";
+        SalesInvoiceHeader: Record "Sales Invoice Header";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        InvNo: Code[20];
+    begin
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        SalesInvoiceHeader.Get(InvNo);
+        SalesInvoiceHeader."Order No." := 'SO-1001';
+        SalesInvoiceHeader."External Document No." := 'PO-CUST-77';
+        SalesInvoiceHeader.Modify();
+
+        MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
+
+        MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual('SO-1001', MSDSDispatch."Order No.", 'Dispatch should store the order no. of the invoice.');
+        Assert.AreEqual('PO-CUST-77', MSDSDispatch."External Document No.", 'Dispatch should store the external document no. of the invoice.');
     end;
 
     [Test]
