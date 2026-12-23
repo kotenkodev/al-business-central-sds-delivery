@@ -74,62 +74,24 @@ invoice's `Ship-to Country/Region Code`, then its `Sell-to Country/Region Code`,
 is no fallback language: without a country, without a language for it or without an active MSDS in it, the dispatch
 is `Failed`.
 
-## Go-live checklist (Lipnus)
+## Go-live checklist
 
-The MSDS language comes from the country of delivery (see Business flow). For each country Lipnus delivers to, set
-the `MSDS Language Code`. Then load and activate the SDS in that language for every item that has `MSDS Required`.
-Otherwise the dispatches to that country fail.
+1. **Languages.** Every MSDS language needs a code in **Languages** with its `Windows Language ID`; the email is
+   written in that language.
+2. **Countries/Regions.** Set `MSDS Language Code` for every country the company delivers to. Use the base language
+   code (`DEU`, not `DEA` or `DES`): it must match the language code of the MSDS documents. A country with more than
+   one official language needs a decision on which one to use.
+3. **MSDS documents.** Upload and **Activate** an MSDS in each of those languages for every item with
+   `MSDS Required`. A missing MSDS does not block posting: the dispatch is `Failed` with the items listed, and
+   **Retry** sends it once the MSDS is active.
+4. **Customers.** Set `MSDS Dispatch Enabled` and fill in `E-Mail`. Customers without a ship-to or sell-to country on
+   their invoices need a country on the customer card.
+5. **Setup and sending.** Turn on `Enabled` in **MSDS Setup**, set `Sender Type` to Email, set up an email account
+   for the Default scenario and check that the job queue entries for `MSDS Dispatch Processor` and
+   `MSDS Expiry Check` are ready.
 
-### 1. Languages
-
-The language codes already exist in the Lipnus **Languages** table, with their `Windows Language ID`. Nothing needs
-to be created.
-
-### 2. Countries/Regions: MSDS Language Code
-
-These are the ship-to countries of the 2026 sales shipments, counted on 23 Dec 2026:
-
-| Country | Shipments | Customers | MSDS Language Code | Windows Language ID |
-| --- | --- | --- | --- | --- |
-| LT Lietuva | 1852 (+74 with an empty ship-to country, sell-to LT) | 181 | `LTH` | 1063 |
-| LV Latvija | 124 | 17 | `LVI` | 1062 |
-| EE Estija | 35 | 8 | `ETI` | 1061 |
-| BG | 4 | 2 | `BGR` | 1026 |
-| SK | 4 | 1 | `SKY` | 1051 |
-| PL | 2 | 1 | `PLK` | 1045 |
-| DE | 2 | 1 | `DEU` | 1031 |
-| IT | 2 | 1 | `ITA` | 1040 |
-| FI | 2 | 1 | `FIN` (see open questions) | 1035 |
-
-Use the base language code, not a regional one (`DEU`, not `DEA` or `DES`). The SDS documents carry that code.
-
-### 3. SDS documents
-
-- For every item with `MSDS Required`, upload and **Activate** an SDS in `LTH`, `LVI` and `ETI`.
-- For the other countries, an SDS is needed only for the items shipped there.
-- A missing SDS does not block posting. The dispatch is `Failed` with the missing items listed, and **Retry** sends
-  it once the SDS is active.
-
-### 4. Customers
-
-- Set `MSDS Dispatch Enabled` on the customers who must get SDS.
-- Fill in their `E-Mail`. Without it the dispatch fails.
-- Shipments use the ship-to country, then the sell-to country, then the country on the customer card. One 2026
-  shipment had none of them; check that the customer card has a country.
-
-### 5. Setup and sending
-
-- **MSDS Setup:** turn on `Enabled` and set `Sender Type` to Email.
-- **Email account:** make sure an email account is set for the Default scenario.
-- **Job queue:** check that the job queue entries for `MSDS Dispatch Processor` and `MSDS Expiry Check` are ready.
-
-### Open questions
-
-- **Finland.** Finland has two official languages, Finnish and Swedish, and may require both. One MSDS language per
-  country covers one of them. Confirm with Lipnus which one their Finnish customer needs.
-- **Email text in Latvian and Estonian.** The email text exists in English and Lithuanian only. Latvian and Estonian
-  customers get the email in English, with the SDS in their language attached. REACH governs only the SDS language.
-  Lipnus can decide later whether they want the email translated.
+The email text is translated into English and Lithuanian only; other languages get the English text with the MSDS in
+their language attached.
 
 ## Design decisions
 
