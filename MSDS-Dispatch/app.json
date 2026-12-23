@@ -1,0 +1,31 @@
+{
+  "id": "b9d0ac96-b939-485d-b7f8-cff87471cb2a",
+  "name": "SDS-Dispatch",
+  "publisher": "Default Publisher",
+  "version": "1.0.0.2",
+  "brief": "Automated Safety Data Sheet (SDS) dispatch for Business Central",
+  "description": "Manages Safety Data Sheet (SDS) documents and automatically dispatches them to customers on posted sales invoices.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "29.1.57326.58076",
+  "idRanges": [
+    {
+      "from": 50500,
+      "to": 50549
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "target": "Cloud",
+  "runtime": "18.0",
+  "features": ["NoImplicitWith"]
+}
