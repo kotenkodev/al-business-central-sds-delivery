@@ -24,11 +24,9 @@ codeunit 50528 "MSDS Install"
     procedure RunInstall()
     var
         MSDSSetup: Record "MSDS Setup";
-        MSDSRetentionPolicy: Codeunit "MSDS Retention Policy";
     begin
         MSDSSetup.GetSetup();
         EnsureJobQueueEntries();
-        MSDSRetentionPolicy.RegisterRetentionPolicy();
     end;
 
     procedure EnsureJobQueueEntries()
