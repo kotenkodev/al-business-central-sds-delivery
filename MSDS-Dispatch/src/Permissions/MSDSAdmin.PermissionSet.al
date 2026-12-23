@@ -34,6 +34,7 @@ permissionset 50540 "MSDS ADMIN"
         codeunit "MSDS Dispatch Mgt" = X,
         codeunit "MSDS Dispatch Processor" = X,
         codeunit "MSDS Document Mgt" = X,
+        codeunit "MSDS Email Builder" = X,
         codeunit "MSDS Expiry Check" = X,
         codeunit "MSDS Install" = X,
         codeunit "MSDS Process Dispatch" = X,

@@ -48,6 +48,11 @@ table 50503 "MSDS Dispatch Line"
             Caption = 'Line Status';
             DataClassification = SystemMetadata;
         }
+        field(8; "Replaced Version No."; Code[20])
+        {
+            Caption = 'Replaced Version No.';
+            DataClassification = SystemMetadata;
+        }
     }
 
     keys

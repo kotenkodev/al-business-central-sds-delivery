@@ -151,6 +151,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         ExistingCustomers: Dictionary of [Code[20], Boolean];
         CustNo: Code[20];
         CountryCode: Code[10];
+        ReplacedVersionNo: Code[20];
     begin
         MSDSSetup.GetSetup();
         if not MSDSSetup.Enabled then
@@ -203,9 +204,24 @@ codeunit 50521 "MSDS Dispatch Mgt"
                     ExistingCustomers.Add(ExistingDispatch."Customer No.", true);
             until ExistingDispatch.Next() = 0;
 
+        ReplacedVersionNo := FindReplacedVersionNo(NewDocument);
         foreach CustNo in RecipientCountries.Keys() do
             if not ExistingCustomers.ContainsKey(CustNo) then
-                CreateUpdateDispatch(CustNo, RecipientEmails.Get(CustNo), NewDocument, RecipientCountries.Get(CustNo));
+                CreateUpdateDispatch(CustNo, RecipientEmails.Get(CustNo), NewDocument, RecipientCountries.Get(CustNo), ReplacedVersionNo);
+    end;
+
+    // The version that the new document superseded: the latest superseded document of the item in the same language.
+    local procedure FindReplacedVersionNo(NewDocument: Record "MSDS Document"): Code[20]
+    var
+        ReplacedDocument: Record "MSDS Document";
+    begin
+        ReplacedDocument.SetRange("Item No.", NewDocument."Item No.");
+        ReplacedDocument.SetRange("Language Code", NewDocument."Language Code");
+        ReplacedDocument.SetRange(Status, ReplacedDocument.Status::Superseded);
+        ReplacedDocument.SetFilter("Entry No.", '<>%1', NewDocument."Entry No.");
+        ReplacedDocument.SetLoadFields("Version No.");
+        if ReplacedDocument.FindLast() then
+            exit(ReplacedDocument."Version No.");
     end;
 
     procedure ShowSalesInvoice(Dispatch: Record "MSDS Dispatch")
@@ -353,7 +369,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine."Line Status" := DispatchLine."Line Status"::Ready;
     end;
 
-    local procedure CreateUpdateDispatch(CustomerNo: Code[20]; RecipientEmail: Text[80]; NewDocument: Record "MSDS Document"; CountryCode: Code[10])
+    local procedure CreateUpdateDispatch(CustomerNo: Code[20]; RecipientEmail: Text[80]; NewDocument: Record "MSDS Document"; CountryCode: Code[10]; ReplacedVersionNo: Code[20])
     var
         Dispatch: Record "MSDS Dispatch";
         DispatchLine: Record "MSDS Dispatch Line";
@@ -373,6 +389,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine."Line No." := 10000;
         DispatchLine."Item No." := NewDocument."Item No.";
         SetLineDocument(DispatchLine, NewDocument);
+        DispatchLine."Replaced Version No." := ReplacedVersionNo;
         DispatchLine.Insert(true);
     end;
 

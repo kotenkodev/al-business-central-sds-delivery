@@ -33,6 +33,10 @@ page 50534 "MSDS Dispatch Lines"
                 {
                     ToolTip = 'Specifies the MSDS version number.';
                 }
+                field("Replaced Version No."; Rec."Replaced Version No.")
+                {
+                    ToolTip = 'Specifies the MSDS version that an update replaces. It is empty when the update is the first version in this language.';
+                }
                 field("File Name"; Rec."File Name")
                 {
                     ToolTip = 'Specifies the MSDS file name.';

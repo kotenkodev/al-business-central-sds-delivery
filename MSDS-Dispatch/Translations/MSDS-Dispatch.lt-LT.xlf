@@ -165,6 +165,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field MSDS Document Entry No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2875694905 - Field 1308389791 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Replaced Version No.</source>
+          <target state="translated">Pakeistos versijos Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field Replaced Version No. - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2875694905 - Field 1684721775 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Version No.</source>
           <target state="translated">Versijos Nr.</target>
@@ -362,6 +368,12 @@
           <target state="translated">Nurodo susieto MSDS dokumento įrašo numerį (0, jei dokumento nėra).</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control MSDS Document Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3288014576 - Control 1308389791 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the MSDS version that an update replaces. It is empty when the update is the first version in this language.</source>
+          <target state="translated">Nurodo MSDS versiją, kurią pakeičia atnaujinimas. Laukas tuščias, kai atnaujinimas yra pirmoji versija šia kalba.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control Replaced Version No. - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3288014576 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the MSDS version number.</source>
@@ -1131,11 +1143,107 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Activities - Control Sent Today - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2099387938 - NamedType 3233943352" size-unit="char" translate="yes" xml:space="preserve">
-          <source>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;Please find attached the Safety Data Sheet(s) for your order/reference &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Best regards,&lt;br/&gt;MSDS Dispatch&lt;/p&gt;</source>
-          <target state="translated">&lt;p&gt;Sveiki,&lt;/p&gt;&lt;p&gt;Pridedame jūsų užsakymo / nuorodos &lt;b&gt;%1&lt;/b&gt; saugos duomenų lapą (-us).&lt;/p&gt;&lt;p&gt;Pagarbiai&lt;br/&gt;MSDS Dispatch&lt;/p&gt;</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Sales order no., the posted sales invoice no. when there is no order, or the dispatch entry no. for updates</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType BodyIntroLbl</note>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2771379227" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Best regards,</source>
+          <target state="translated">Pagarbiai,</target>
+          <note from="Developer" annotates="general" priority="2">Closing line of the MSDS email, followed by the company name.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ClosingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 3422541796" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Please find attached the Safety Data Sheets for the products delivered to you.</source>
+          <target state="translated">Prisegame jums pristatytų produktų saugos duomenų lapus.</target>
+          <note from="Developer" annotates="general" priority="2">Email text of a delivery dispatch.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType DeliveryIntroLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2038416149" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheets for invoice %1</source>
+          <target state="translated">Saugos duomenų lapai sąskaitai faktūrai %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Posted sales invoice no.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType DeliveryInvoiceSubjectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 284293256" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheets for order %1</source>
+          <target state="translated">Saugos duomenų lapai užsakymui %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Sales order no.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType DeliveryOrderSubjectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1517181942" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheets</source>
+          <target state="translated">Saugos duomenų lapai</target>
+          <note from="Developer" annotates="general" priority="2">Email subject of a delivery dispatch without an order or invoice no.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType DeliverySubjectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1050076822" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <target state="translated">Aprašas</target>
+          <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType DescriptionColumnLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2930771099" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Your Reference</source>
+          <target state="translated">Jūsų nuoroda</target>
+          <note from="Developer" annotates="general" priority="2">Label in front of the order reference given by the customer in the email.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ExternalDocumentNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 514421613" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Hello,</source>
+          <target state="translated">Laba diena,</target>
+          <note from="Developer" annotates="general" priority="2">First line of the MSDS email.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType GreetingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 3934122070" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Invoice No.</source>
+          <target state="translated">Sąskaitos faktūros Nr.</target>
+          <note from="Developer" annotates="general" priority="2">Label in front of the posted sales invoice no. in the email.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType InvoiceNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2846228316" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item No.</source>
+          <target state="translated">Prekės Nr.</target>
+          <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ItemNoColumnLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1060023023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Order No.</source>
+          <target state="translated">Užsakymo Nr.</target>
+          <note from="Developer" annotates="general" priority="2">Label in front of the sales order no. in the email.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType OrderNoLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2854228497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version %1 replaces version %2.</source>
+          <target state="translated">Versija %1 pakeičia versiją %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = New MSDS version no., %2 = Replaced MSDS version no.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ReplacesVersionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1541727853" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Revision Date</source>
+          <target state="translated">Redakcijos data</target>
+          <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType RevisionDateColumnLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1187892375" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A new version of the Safety Data Sheet is available for a product that you received from us in the last 12 months. Please find it attached.</source>
+          <target state="translated">Produktui, kurį iš mūsų gavote per pastaruosius 12 mėnesių, parengta nauja saugos duomenų lapo versija. Ją rasite prisegtą.</target>
+          <note from="Developer" annotates="general" priority="2">Email text of an update dispatch.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType UpdateIntroLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1252462289" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Under REACH Article 31(9), suppliers must provide the updated Safety Data Sheet to everyone they supplied the product to within the preceding 12 months.</source>
+          <target state="translated">Pagal REACH reglamento 31 straipsnio 9 dalį tiekėjai privalo pateikti atnaujintą saugos duomenų lapą visiems, kuriems produktą tiekė per pastaruosius 12 mėnesių.</target>
+          <note from="Developer" annotates="general" priority="2">Email text that explains why an update is sent.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType UpdateReasonLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 1973956569" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Updated Safety Data Sheet: %1 %2</source>
+          <target state="translated">Atnaujintas saugos duomenų lapas: %1 %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Item no., %2 = Item description</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType UpdateSubjectLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 4152740706" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version</source>
+          <target state="translated">Versija</target>
+          <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType VersionColumnLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2099387938 - NamedType 552038881" size-unit="char" translate="yes" xml:space="preserve">
           <source>Recipient email is missing.</source>
@@ -1148,18 +1256,6 @@
           <target state="translated">Nepavyko išsiųsti MSDS el. laiško.</target>
           <note from="Developer" annotates="general" priority="2">Fallback error when Email.Send returns false without error text.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType SendFailedErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2099387938 - NamedType 3871721722" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Safety Data Sheets for %1</source>
-          <target state="translated">Saugos duomenų lapai: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Sales order no., or the posted sales invoice no. when there is no order</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType SubjectLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2099387938 - NamedType 1973956569" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Updated Safety Data Sheet</source>
-          <target state="translated">Atnaujintas saugos duomenų lapas</target>
-          <note from="Developer" annotates="general" priority="2">Email subject when Reason is Update.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Sender Email - NamedType UpdateSubjectLbl</note>
         </trans-unit>
         <trans-unit id="Enum 2348019678 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Sender Type</source>
