@@ -218,6 +218,23 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Page.Run(Page::"Posted Sales Invoice", SalesInvoiceHeader);
     end;
 
+    procedure ShowItemDispatches(ItemNo: Code[20])
+    var
+        Dispatch: Record "MSDS Dispatch";
+    begin
+        SetItemDispatchFilter(Dispatch, ItemNo);
+        Page.Run(Page::"MSDS Dispatch List", Dispatch);
+    end;
+
+    /// <summary>
+    /// Filters the dispatches down to those that have a line for the item.
+    /// </summary>
+    procedure SetItemDispatchFilter(var Dispatch: Record "MSDS Dispatch"; ItemNo: Code[20])
+    begin
+        Dispatch.SetRange("Item Filter", ItemNo);
+        Dispatch.SetRange("Has Item", true);
+    end;
+
     procedure SkipQueuedUpdatesForDocument(OldDocumentEntryNo: Integer)
     var
         Dispatch: Record "MSDS Dispatch";

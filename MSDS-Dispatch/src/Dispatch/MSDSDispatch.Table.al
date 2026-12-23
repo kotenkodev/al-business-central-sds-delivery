@@ -1,6 +1,7 @@
 namespace MsdsDispatch.Dispatch;
 
 using Microsoft.Foundation.Address;
+using Microsoft.Inventory.Item;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.History;
 
@@ -102,6 +103,19 @@ table 50502 "MSDS Dispatch"
         {
             Caption = 'External Document No.';
             DataClassification = CustomerContent;
+        }
+        field(18; "Item Filter"; Code[20])
+        {
+            Caption = 'Item Filter';
+            FieldClass = FlowFilter;
+            TableRelation = Item."No.";
+        }
+        field(19; "Has Item"; Boolean)
+        {
+            Caption = 'Has Item';
+            FieldClass = FlowField;
+            Editable = false;
+            CalcFormula = exist("MSDS Dispatch Line" where("Dispatch Entry No." = field("Entry No."), "Item No." = field("Item Filter")));
         }
     }
 

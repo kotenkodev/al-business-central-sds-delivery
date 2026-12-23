@@ -45,6 +45,18 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field External Document No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 2121861401 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Has Item</source>
+          <target state="translated">Turi prekę</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Has Item - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 60453471 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item Filter</source>
+          <target state="translated">Prekės filtras</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Item Filter - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4286484243 - Field 2273653569 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Language Code</source>
           <target state="translated">Kalbos kodas</target>
@@ -495,6 +507,30 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Customer Card Ext - Control MSDS Dispatch Enabled - Property ToolTip</note>
         </trans-unit>
+        <trans-unit id="PageExtension 2706229346 - Action 430693433 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 2420212404">
+          <source>Opens the MSDS dispatches created for the posted sales invoice.</source>
+          <target state="translated">Atidaro MSDS siuntimus, sukurtus užregistruotai pardavimo sąskaitai faktūrai.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Posted Sales Inv. Ext - Action MSDS Dispatches - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2706229346 - Action 430693433 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 2420212404">
+          <source>MSDS Dispatches</source>
+          <target state="translated">MSDS siuntimai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Posted Sales Inv. Ext - Action MSDS Dispatches - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1892441631 - Action 430693433 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 3434938165">
+          <source>Opens the MSDS dispatches created for the posted sales invoice.</source>
+          <target state="translated">Atidaro MSDS siuntimus, sukurtus užregistruotai pardavimo sąskaitai faktūrai.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Posted Sales Invs. Ext - Action MSDS Dispatches - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1892441631 - Action 430693433 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 3434938165">
+          <source>MSDS Dispatches</source>
+          <target state="translated">MSDS siuntimai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Posted Sales Invs. Ext - Action MSDS Dispatches - Property Caption</note>
+        </trans-unit>
         <trans-unit id="TableExtension 508626664 - Field 3383640320 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 1994964448">
           <source>MSDS Dispatch Enabled</source>
           <target state="translated">MSDS siuntimas įjungtas</target>
@@ -908,6 +944,18 @@
           <target state="translated">MSDS prekės klientų istorija</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Item Customer History - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1412434995 - Action 430693433 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Opens the MSDS dispatches that include the current item.</source>
+          <target state="translated">Atidaro MSDS siuntimus, kuriuose yra dabartinė prekė.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Dispatches - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1412434995 - Action 430693433 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>MSDS Dispatches</source>
+          <target state="translated">MSDS siuntimai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Dispatches - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 1412434995 - Action 2765012487 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
           <source>Opens the MSDS Document List filtered by the current item.</source>
