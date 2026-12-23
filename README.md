@@ -1,173 +1,184 @@
-# SDS Delivery
+# SDS Dispatch
 
-A Microsoft Dynamics 365 Business Central AL extension (Runtime `18.0` / BC `29.1`) that manages Safety Data Sheets (SDS) for chemical items, automatically queues and delivers them to customers on posted sales invoices, tracks delivery logs, and notifies recent customers when a new SDS version is activated.
+A Business Central AL extension (runtime `18.0`, BC `29.1`) that manages Safety Data Sheets (SDS) for chemical items,
+queues them for customers when a sales invoice is posted, sends them in the background, and sends a new SDS version to
+the customers who bought the item in the last 12 months.
 
----
-
-## Configuration & Environment
-
-- **Main App (`SdsDelivery`)**: ID `b9d0ac96-b939-485d-b7f8-cff87471cb2a`, ID Range `50500`–`50549`, no test-library dependencies.
-- **Test & Demo App (`SdsDelivery.Test`)**: ID `0106d1ce-115e-4a27-93ea-035ed1ac4b84`, ID Range `50550`–`50599`, depends on `SDS Delivery`, `Library Assert`, and `Application Test Library`.
-- **Publisher**: `Default Publisher`
-- **Application Target**: `29.1.57326.58076`
-- **Runtime**: `18.0`
-- **Target**: `Cloud` (`NoImplicitWith`)
-- **Target Server**: `http://test:7049/BC` (Docker Container, tenant: `default`, authentication: `UserPassword`)
-
----
-
-## End-to-End Business Flow
-
-1. **Manage SDS Documents**: Staff create SDS records per `Item No.` and `Language Code`, set `Revision Date` and `Valid Until`, attach a PDF file, and run **Activate** (which marks any previous `Active` version for the same item + language as `Superseded`).
-2. **Post Sales Invoice**: When a Sales Invoice is posted (`OnAfterPostSalesDoc`), the subscriber collects unique items with `SDS Required = true` and creates a single `SDS Delivery` header (`Queued`) with one `SDS Delivery Line` per unique item (snapshotting `Version No.` and `File Name`).
-   - If the customer has `SDS Delivery Enabled = false`, no delivery is created.
-   - If the customer has no email or any required item lacks a valid `Active` SDS, the delivery is marked `Failed` with an error summary — **without rolling back or blocking the posted invoice**.
-3. **Background Queue Processing**: A `Job Queue Entry` runs `SDS Delivery Processor` (`50523`), executing each `Queued` delivery in an isolated `Codeunit.Run` transaction via the `SDS Sender` interface (`Stub` or `Email`). Failures increment `Retry Count` up to `Max Retries` before marking `Failed`.
-4. **Daily Expiry Check**: A daily `Job Queue Entry` runs `SDS Expiry Check` (`50527`), transitioning `Active` documents whose `Valid Until < Today()` (excluding blank `0D`) to `Expired`.
-5. **Version Update Distribution**: Activating a new SDS version that supersedes a previously `Active` document finds customers who purchased the item in the last 12 months and queues `Update` deliveries.
-
----
-
-## Key Architecture & Design Decisions
-
-- **Async Delivery via Job Queue**: Posting subscribers never send emails directly and never call `Commit()`. Emails cannot be rolled back if posting fails, and email failures must never abort invoice posting.
-- **Extensible Interfaces**:
-  - `interface "SDS Sender"` (implemented by `enum "SDS Sender Type"`): decouples delivery processing from transport (`Stub`, `Email`, and test-double `Failing`).
-  - `interface "SDS File Storage"` (implemented by `enum "SDS Storage Type"`): decouples document storage (`Blob` in BC database vs `External` stub for Azure/SharePoint). Documents store their own `Storage Type` so existing files remain readable if setup changes.
-- **Delivery Snapshots**: `SDS Delivery Line` copies `Version No.` and `File Name` at creation time so historical delivery logs remain accurate even after newer SDS versions are uploaded.
-- **Language Fallback**: `FindActiveDocument` first looks for an `Active`, non-expired SDS in the customer's `Language Code`, falling back to `SDS Setup."Default Language Code"` if configured.
-
----
-
-## Project Structure
+## Repository layout
 
 ```text
-al-extension-app-3/
-├─ README.md
-├─ sds-delivery.code-workspace
-├─ SdsDelivery/
-│  ├─ app.json
-│  ├─ .vscode/
-│  │  ├─ launch.json
-│  │  └─ settings.json
+al-bc-msds/
+├─ MSDS-Dispatch/          main app "SDS-Dispatch"
 │  └─ src/
-│     ├─ Setup/
-│     ├─ Documents/
-│     ├─ Storage/
-│     ├─ Delivery/
-│     ├─ Senders/
-│     ├─ Permissions/
-│     └─ RoleCenter/
-└─ SdsDelivery.Test/
-   ├─ app.json
-   ├─ .vscode/
-   │  ├─ launch.json
-   │  └─ settings.json
-   └─ src/
-      ├─ Demo/
-      ├─ Doubles/
-      └─ Tests/
+│     ├─ Dispatch/         dispatch queue, posting subscriber, processor, customer extension
+│     ├─ Documents/        SDS documents, activation, expiry check, item extension
+│     ├─ Senders/          "SDS Sender" interface and the email sender
+│     ├─ Storage/          "SDS File Storage" interface: BC blob, Azure Blob, external stub
+│     ├─ Setup/            setup table and page, install, telemetry, retention policy
+│     ├─ Permissions/      SDS ADMIN, SDS USER, SDS VIEW
+│     └─ RoleCenter/       cues on the Business Manager role center
+├─ MSDS-Dispatch.Test/     test app "SDS-Dispatch-Test"
+│  └─ src/
+│     ├─ Tests/            test codeunits and the test library
+│     ├─ Doubles/          sender stubs, event subscriber mock
+│     └─ Demo/             demo data page and codeunit
+├─ scripts/                local build, publish and test against the Docker container
+├─ .AL-Go/, .github/       AL-Go for GitHub CI/CD
+├─ docker-compose.yml      Azurite (local Azure Blob emulator) on port 10000
+└─ msds-dispatch.code-workspace
 ```
 
----
+| App | ID | ID range | Target | Depends on |
+| --- | --- | --- | --- | --- |
+| SDS-Dispatch | `b9d0ac96-b939-485d-b7f8-cff87471cb2a` | `50500`–`50549` | Cloud | — |
+| SDS-Dispatch-Test | `0106d1ce-115e-4a27-93ea-035ed1ac4b84` | `50550`–`50599` | OnPrem | SDS-Dispatch, Library Assert, Application Test Library |
 
-## Object Inventory (`50500`–`50599`)
+## Business flow
 
-### Main Objects (`SdsDelivery/src/`, `50500`–`50549`)
+1. **SDS documents.** A document belongs to one item and one language. It starts as `Draft`; the PDF is uploaded and
+   **Activate** makes it `Active`. The previous `Active` or `Expired` document for the same item and language becomes
+   `Superseded`. Only one document per item and language can be `Active`.
+2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `SDS Dispatch`
+   (reason `Invoice`) with a line per unique item that has `SDS Required`. Nothing is created when SDS dispatch is off
+   in the setup or for the customer. A missing recipient email or a missing active SDS marks the dispatch `Failed`;
+   the invoice is never blocked or rolled back.
+3. **Sending.** The job queue runs `SDS Dispatch Processor` every 5 minutes. Each `Queued` dispatch is sent in its own
+   transaction through the `SDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
+   the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email and documents and queues it again.
+4. **New version.** Activating a document that replaces an earlier one queues an `Update` dispatch for every customer
+   who bought the item in the last 12 months and whose language resolves to the new document. Queued or failed
+   updates for the replaced document are marked `Skipped`.
+5. **Expiry.** A daily job (`SDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
+   Expired documents are not sent.
 
-| ID | Type | Name | File |
-| --- | --- | --- | ---
-| `50500` | Table | `SDS Setup` | `Setup/SDSSetup.Table.al` |
-| `50501` | Table | `SDS Document` | `Documents/SDSDocument.Table.al` |
-| `50502` | Table | `SDS Delivery` | `Delivery/SDSDelivery.Table.al` |
-| `50503` | Table | `SDS Delivery Line` | `Delivery/SDSDeliveryLine.Table.al` |
-| `50504` | TableExtension | `SDS Customer Ext` | `Delivery/SDSCustomerExt.TableExt.al` |
-| `50505` | TableExtension | `SDS Item Ext` | `Documents/SDSItemExt.TableExt.al` |
-| `50506` | Enum | `SDS Document Status` | `Documents/SDSDocumentStatus.Enum.al` |
-| `50507` | Enum | `SDS Delivery Status` | `Delivery/SDSDeliveryStatus.Enum.al` |
-| `50508` | Enum | `SDS Delivery Reason` | `Delivery/SDSDeliveryReason.Enum.al` |
-| `50509` | Enum | `SDS Line Status` | `Delivery/SDSLineStatus.Enum.al` |
-| `50510` | Enum | `SDS Sender Type` | `Senders/SDSSenderType.Enum.al` |
-| `50511` | Enum | `SDS Storage Type` | `Storage/SDSStorageType.Enum.al` |
-| — | Interface | `SDS Sender` | `Senders/SDSSender.Interface.al` |
-| — | Interface | `SDS File Storage` | `Storage/SDSFileStorage.Interface.al` |
-| `50520` | Codeunit | `SDS Document Mgt` | `Documents/SDSDocumentMgt.Codeunit.al` |
-| `50521` | Codeunit | `SDS Delivery Mgt` | `Delivery/SDSDeliveryMgt.Codeunit.al` |
-| `50522` | Codeunit | `SDS Sales Subscribers` | `Delivery/SDSSalesSubscribers.Codeunit.al` |
-| `50523` | Codeunit | `SDS Delivery Processor` | `Delivery/SDSDeliveryProcessor.Codeunit.al` |
-| `50524` | Codeunit | `SDS Process Delivery` | `Delivery/SDSProcessDelivery.Codeunit.al` |
-| `50525` | Codeunit | `SDS Sender Stub` | `Senders/SDSSenderStub.Codeunit.al` |
-| `50526` | Codeunit | `SDS Sender Email` | `Senders/SDSSenderEmail.Codeunit.al` |
-| `50527` | Codeunit | `SDS Expiry Check` | `Documents/SDSExpiryCheck.Codeunit.al` |
-| `50528` | Codeunit | `SDS Install` | `Setup/SDSInstall.Codeunit.al` |
-| `50529` | Codeunit | `SDS Customer History` | `Documents/SDSCustomerHistory.Codeunit.al` |
-| `50530` | Page | `SDS Document List` | `Documents/SDSDocumentList.Page.al` |
-| `50531` | Page | `SDS Document Card` | `Documents/SDSDocumentCard.Page.al` |
-| `50532` | Page | `SDS Delivery List` | `Delivery/SDSDeliveryList.Page.al` |
-| `50533` | Page | `SDS Delivery Card` | `Delivery/SDSDeliveryCard.Page.al` |
-| `50534` | Page | `SDS Delivery Lines` | `Delivery/SDSDeliveryLines.Page.al` |
-| `50535` | Page | `SDS Setup Card` | `Setup/SDSSetupCard.Page.al` |
-| `50536` | PageExtension | `SDS Customer Card Ext` | `Delivery/SDSCustomerCardExt.PageExt.al` |
-| `50537` | PageExtension | `SDS Item Card Ext` | `Documents/SDSItemCardExt.PageExt.al` |
-| `50538` | Codeunit | `SDS Storage Blob` | `Storage/SDSStorageBlob.Codeunit.al` |
-| `50539` | Codeunit | `SDS Storage External` | `Storage/SDSStorageExternal.Codeunit.al` |
-| `50540` | PermissionSet | `SDS ADMIN` | `Permissions/SDSAdmin.PermissionSet.al` |
-| `50541` | PermissionSet | `SDS VIEW` | `Permissions/SDSView.PermissionSet.al` |
-| `50542` | PermissionSet | `SDS USER` | `Permissions/SDSUser.PermissionSet.al` |
-| `50512` | Table | `SDS Activities Cue` | `RoleCenter/SDSActivitiesCue.Table.al` |
-| `50543` | Page | `SDS Activities` | `RoleCenter/SDSActivities.Page.al` |
-| `50544` | PageExtension | `SDS Business Mgr RC Ext` | `RoleCenter/SDSBusinessMgrRCExt.PageExt.al` |
+Language fallback: a dispatch uses the document in the customer's (or invoice's) language, and falls back to
+`Default Language Code` from the setup.
 
-### Test & Debug Objects (`SdsDelivery.Test/src/`, `50550`–`50599`)
+## Design decisions
+
+- **Sending is asynchronous.** Posting only writes the queue; email is sent by the job queue, so a mail failure cannot
+  break posting and a rolled-back posting sends nothing.
+- **Interfaces for transport and storage.** `SDS Sender Type` and `SDS Storage Type` are extensible enums that
+  implement `SDS Sender` and `SDS File Storage`. Each document keeps its own storage type, so existing files stay
+  readable after the setup changes.
+- **Dispatch lines are snapshots.** A line stores the document entry, version and file name it was created with, so
+  the dispatch log stays accurate after newer versions are activated.
+- **Integration events.** `OnBeforeCreateInvoiceDispatch` (can skip creation), `OnAfterDispatchSent` and
+  `OnAfterDispatchFailed`.
+- **Telemetry** for sent, retried and permanently failed dispatches (`SDS-0001`…`SDS-0003`), and a retention policy
+  for sent and skipped dispatches (1 year).
+
+## Objects
+
+### SDS-Dispatch (`MSDS-Dispatch/src`)
 
 | ID | Type | Name | File |
-| --- | --- | --- | ---
-| `50550` | Codeunit | `SDS Test Library` | `Tests/SDSTestLibrary.Codeunit.al` |
-| `50551` | Codeunit (Test) | `SDS Test Document` | `Tests/SDSTestDocument.Codeunit.al` |
-| `50552` | Codeunit (Test) | `SDS Test Delivery` | `Tests/SDSTestDelivery.Codeunit.al` |
-| `50553` | Codeunit (Test) | `SDS Test Processing` | `Tests/SDSTestProcessing.Codeunit.al` |
-| `50554` | Codeunit (Test) | `SDS Test Expiry` | `Tests/SDSTestExpiry.Codeunit.al` |
-| `50555` | Codeunit (Test) | `SDS Test Update` | `Tests/SDSTestUpdate.Codeunit.al` |
-| `50556` | Codeunit (Test) | `SDS Test Permissions` | `Tests/SDSTestPermissions.Codeunit.al` |
-| `50557` | Codeunit | `SDS Sender Failing` | `Doubles/SDSSenderFailing.Codeunit.al` |
-| `50558` | EnumExtension | `SDS Sender Type Test Ext` | `Doubles/SDSSenderTypeTestExt.EnumExt.al` |
-| `50559` | Codeunit (Test) | `SDS Test Storage` | `Tests/SDSTestStorage.Codeunit.al` |
-| `50560` | Page | `SDS Demo Data` | `Demo/SDSDemoData.Page.al` |
-| `50561` | Codeunit | `SDS Demo Data` | `Demo/SDSDemoData.Codeunit.al` |
+| --- | --- | --- | --- |
+| `50500` | Table | SDS Setup | `Setup/SDSSetup.Table.al` |
+| `50501` | Table | SDS Document | `Documents/SDSDocument.Table.al` |
+| `50502` | Table | SDS Dispatch | `Dispatch/SDSDispatch.Table.al` |
+| `50503` | Table | SDS Dispatch Line | `Dispatch/SDSDispatchLine.Table.al` |
+| `50504` | Table | SDS Activities Cue | `RoleCenter/SDSActivitiesCue.Table.al` |
+| `50504` | TableExtension | SDS Customer Ext | `Dispatch/SDSCustomerExt.TableExt.al` |
+| `50505` | TableExtension | SDS Item Ext | `Documents/SDSItemExt.TableExt.al` |
+| `50506` | Enum | SDS Document Status | `Documents/SDSDocumentStatus.Enum.al` |
+| `50507` | Enum | SDS Dispatch Status | `Dispatch/SDSDispatchStatus.Enum.al` |
+| `50508` | Enum | SDS Dispatch Reason | `Dispatch/SDSDispatchReason.Enum.al` |
+| `50509` | Enum | SDS Line Status | `Dispatch/SDSLineStatus.Enum.al` |
+| `50510` | Enum | SDS Sender Type | `Senders/SDSSenderType.Enum.al` |
+| `50511` | Enum | SDS Storage Type | `Storage/SDSStorageType.Enum.al` |
+| — | Interface | SDS Sender | `Senders/SDSSender.Interface.al` |
+| — | Interface | SDS File Storage | `Storage/SDSFileStorage.Interface.al` |
+| `50520` | Codeunit | SDS Document Mgt | `Documents/SDSDocumentMgt.Codeunit.al` |
+| `50521` | Codeunit | SDS Dispatch Mgt | `Dispatch/SDSDispatchMgt.Codeunit.al` |
+| `50522` | Codeunit | SDS Sales Subscribers | `Dispatch/SDSSalesSubscribers.Codeunit.al` |
+| `50523` | Codeunit | SDS Dispatch Processor | `Dispatch/SDSDispatchProcessor.Codeunit.al` |
+| `50524` | Codeunit | SDS Process Dispatch | `Dispatch/SDSProcessDispatch.Codeunit.al` |
+| `50526` | Codeunit | SDS Sender Email | `Senders/SDSSenderEmail.Codeunit.al` |
+| `50527` | Codeunit | SDS Expiry Check | `Documents/SDSExpiryCheck.Codeunit.al` |
+| `50528` | Codeunit | SDS Install | `Setup/SDSInstall.Codeunit.al` |
+| `50529` | Codeunit | SDS Customer History | `Documents/SDSCustomerHistory.Codeunit.al` |
+| `50530` | Page | SDS Document List | `Documents/SDSDocumentList.Page.al` |
+| `50531` | Page | SDS Document Card | `Documents/SDSDocumentCard.Page.al` |
+| `50532` | Page | SDS Dispatch List | `Dispatch/SDSDispatchList.Page.al` |
+| `50533` | Page | SDS Dispatch Card | `Dispatch/SDSDispatchCard.Page.al` |
+| `50534` | Page | SDS Dispatch Lines | `Dispatch/SDSDispatchLines.Page.al` |
+| `50535` | Page | SDS Setup Card | `Setup/SDSSetupCard.Page.al` |
+| `50536` | PageExtension | SDS Customer Card Ext | `Dispatch/SDSCustomerCardExt.PageExt.al` |
+| `50537` | PageExtension | SDS Item Card Ext | `Documents/SDSItemCardExt.PageExt.al` |
+| `50538` | Codeunit | SDS Storage Blob | `Storage/SDSStorageBlob.Codeunit.al` |
+| `50539` | Codeunit | SDS Storage External | `Storage/SDSStorageExternal.Codeunit.al` |
+| `50540` | PermissionSet | SDS ADMIN | `Permissions/SDSAdmin.PermissionSet.al` |
+| `50541` | PermissionSet | SDS VIEW | `Permissions/SDSView.PermissionSet.al` |
+| `50542` | PermissionSet | SDS USER | `Permissions/SDSUser.PermissionSet.al` |
+| `50543` | Page | SDS Activities | `RoleCenter/SDSActivities.Page.al` |
+| `50544` | PageExtension | SDS Business Mgr RC Ext | `RoleCenter/SDSBusinessMgrRCExt.PageExt.al` |
+| `50546` | Codeunit | SDS Storage Azure Blob | `Storage/SDSStorageAzureBlob.Codeunit.al` |
+| `50547` | Codeunit | SDS Telemetry | `Setup/SDSTelemetry.Codeunit.al` |
+| `50549` | Codeunit | SDS Retention Policy | `Setup/SDSRetentionPolicy.Codeunit.al` |
 
----
+### SDS-Dispatch-Test (`MSDS-Dispatch.Test/src`)
 
-## How to Build, Publish & Test
+| ID | Type | Name | File |
+| --- | --- | --- | --- |
+| `50550` | Codeunit | SDS Test Library | `Tests/SDSTestLibrary.Codeunit.al` |
+| `50551` | Codeunit (Test) | SDS Test Document | `Tests/SDSTestDocument.Codeunit.al` |
+| `50552` | Codeunit (Test) | SDS Test Dispatch | `Tests/SDSTestDispatch.Codeunit.al` |
+| `50553` | Codeunit (Test) | SDS Test Processing | `Tests/SDSTestProcessing.Codeunit.al` |
+| `50554` | Codeunit (Test) | SDS Test Expiry | `Tests/SDSTestExpiry.Codeunit.al` |
+| `50555` | Codeunit (Test) | SDS Test Update | `Tests/SDSTestUpdate.Codeunit.al` |
+| `50556` | Codeunit (Test) | SDS Test Permissions | `Tests/SDSTestPermissions.Codeunit.al` |
+| `50557` | Codeunit | SDS Sender Failing | `Doubles/SDSSenderFailing.Codeunit.al` |
+| `50558` | EnumExtension | SDS Sender Type Test Ext | `Doubles/SDSSenderTypeTestExt.EnumExt.al` |
+| `50559` | Codeunit (Test) | SDS Test Storage | `Tests/SDSTestStorage.Codeunit.al` |
+| `50560` | Codeunit | SDS Event Mock Subscriber | `Doubles/SDSEventMockSubscriber.Codeunit.al` |
+| `50560` | Page | SDS Demo Data | `Demo/SDSDemoData.Page.al` |
+| `50561` | Codeunit | SDS Demo Data | `Demo/SDSDemoData.Codeunit.al` |
+| `50562` | Codeunit | SDS Sender Stub | `Doubles/SDSSenderStub.Codeunit.al` |
 
-### 1. Prerequisites
-- VS Code with the **AL Language** extension (`ms-dynamics-smb.al`) enabled.
-- Access to a Business Central container/server (configured in `.vscode/launch.json`).
+## Local development
 
-### 2. Download Symbols & Build
-Open `sds-delivery.code-workspace` in VS Code and run `AL: Download Symbols` + `Ctrl+Shift+B` for `SdsDelivery` first, then `SdsDelivery.Test`. Or compile via CLI:
+### Prerequisites
+
+- VS Code with the AL Language extension (`ms-dynamics-smb.al`).
+- The local BC container `test` (tenant `default`, user name and password authentication), see `.vscode/launch.json`.
+- PowerShell 5.1 with the `BcContainerHelper` module.
+- Symbols in `MSDS-Dispatch/.alpackages` and `MSDS-Dispatch.Test/.alpackages` (**AL: Download Symbols** in each project).
+- Optional: `docker compose up -d` starts Azurite for the Azure Blob storage type.
+
+### Build, publish and test with the scripts
+
 ```powershell
-$ext = Get-ChildItem "$env:USERPROFILE\.vscode\extensions\ms-dynamics-smb.al-*" | Select-Object -First 1 -ExpandProperty FullName
-& "$ext\bin\alc.exe" /project:SdsDelivery /packagecachepath:SdsDelivery/.alpackages /out:"SdsDelivery.Test/.alpackages/Default Publisher_SDS Delivery_1.0.0.0.app"
-& "$ext\bin\alc.exe" /project:SdsDelivery.Test /packagecachepath:SdsDelivery.Test/.alpackages /out:"SDS_Delivery_Test.app"
+# Build both apps and publish them to test/default (an already published version is replaced, schema ForceSync)
+.\scripts\Update-Local.ps1
+
+# Run the tests in the container; the xUnit report goes to .dist/local/test-results.xml
+.\scripts\Test-Local.ps1
+.\scripts\Test-Local.ps1 -TestCodeunit 50552 -TestFunction 'PostingTwice*'
+
+# Both in one go; -Brief prints only the result and keeps the full output in .dist/local/logs
+.\scripts\Update-And-Test-Local.ps1 -Brief
 ```
 
-### 3. Publish to Business Central
-- **Fast Run (no debugger)**: `Ctrl+F5`
-- **Debug**: `F5`
+`Test-Local.ps1` needs the container user. It asks for it once and saves it to
+`%LOCALAPPDATA%\SdsDispatch\test-container-credential.xml` (encrypted for the current Windows user).
 
-### 4. Run Automated Tests
-1. In Business Central, search (`Alt+Q`) for **AL Test Tool**.
-2. Select **Get Test Codeunits** → choose the SDS test codeunits (`50551`–`50556`, `50559`).
-3. Click **Run Tests**.
+The scripts are for the local container only. Build output goes to `.dist/` (ignored by git).
 
-### 5. Seed Demo Data (Blank Company)
-Search (`Alt+Q`) for **SDS Demo Data (Debug)** (`50560`) to:
-- **Seed All Demo Data**: creates sample languages (`ENU`, `DEU`, `FRA`, `UKR`), items (`CHEM-001`..`CHEM-004`, `NONCHEM-001`), edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-FALLBACK`, `CUST-NO-EMAIL`, `CUST-DISABLED`), and draft sales invoices (`SDS-DEMO-INV-1`..`4`).
-- **Download Sample Dummy PDF**: generates a minimal valid PDF for upload testing.
-- **Clear Demo Data**: removes demo items, customers, and unposted demo invoices.
+### From VS Code
 
-### 6. CI / Build Artifacts (GitHub Actions)
-[`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every push/PR to `main` (and manual dispatch):
-- Downloads official BC `29.1` symbols and AL compiler (`alc.exe` + `CodeCop`).
-- Hardens `SdsDelivery/app.json` (`resourceExposurePolicy` set to `false`) during the CI build so source code is not exposed in the packaged `.app`.
-- Compiles both `SdsDelivery` and `SdsDelivery.Test` and uploads the resulting `.app` files as the `sds-delivery-apps` workflow artifact.
+Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
+from the **AL Test Tool** page in BC (codeunits `50551`–`50556`, `50559`).
+
+### Demo data
+
+The page **SDS Demo Data (Debug)** (`50560`, test app) seeds languages, items `CHEM-001`…`CHEM-004` and
+`NONCHEM-001`, edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-FALLBACK`, `CUST-NO-EMAIL`, `CUST-DISABLED`)
+and draft invoices `SDS-DEMO-INV-1`…`4`. It can also download a sample PDF and clear the demo data again.
+
+## CI
+
+The repository uses [AL-Go for GitHub](https://github.com/microsoft/AL-Go). `.AL-Go/settings.json` lists
+`MSDS-Dispatch` as the app folder and `MSDS-Dispatch.Test` as the test folder; the workflows are in `.github/workflows`.
+`CICD.yaml` builds and tests on push to `main`, `release/*` and `feature/*`; `PullRequestHandler.yaml` does it for
+pull requests to `main`.
