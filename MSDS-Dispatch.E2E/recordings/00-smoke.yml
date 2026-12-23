@@ -1,0 +1,11 @@
+# start: page=50535
+name: MSDS Setup smoke test
+description: MSDS Setup shows the default warning period.
+steps:
+  - type: validate
+    description: Warning Days is 30
+    target:
+      - page: MSDS Setup Card
+      - field: Warning Days
+    operation: "="
+    value: 30
