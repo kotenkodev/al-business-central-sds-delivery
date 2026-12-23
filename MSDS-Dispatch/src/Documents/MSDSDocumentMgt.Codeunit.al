@@ -20,6 +20,25 @@ codeunit 50520 "MSDS Document Mgt"
         FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
         UploadTitleLbl: Label 'Select MSDS PDF File', Comment = 'Dialog title when uploading an MSDS PDF file.';
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
+        ActivateSendsUpdatesQst: Label 'Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.\\Do you want to continue?', Comment = '%1 = Item No., %2 = number of customers';
+
+    /// <summary>
+    /// Returns false when the user cancels: the document then stays as it was and no update is sent.
+    /// </summary>
+    procedure ActivateWithConfirmation(var MSDSDocument: Record "MSDS Document"): Boolean
+    var
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        RecipientCount: Integer;
+    begin
+        if GuiAllowed() and HasOtherItemDocuments(MSDSDocument) then begin
+            RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument);
+            if RecipientCount > 0 then
+                if not Confirm(StrSubstNo(ActivateSendsUpdatesQst, MSDSDocument."Item No.", RecipientCount), false) then
+                    exit(false);
+        end;
+        Activate(MSDSDocument);
+        exit(true);
+    end;
 
     procedure Activate(var MSDSDocument: Record "MSDS Document")
     var
@@ -38,6 +57,9 @@ codeunit 50520 "MSDS Document Mgt"
         if not Storage.Exists(MSDSDocument) then
             Error(NoFileAttachedErr);
 
+        // The first document of an item replaces nothing, so it sends no updates.
+        HasExistingItemDocs := HasOtherItemDocuments(MSDSDocument);
+
         OtherDoc.SetRange("Item No.", MSDSDocument."Item No.");
         OtherDoc.SetRange("Language Code", MSDSDocument."Language Code");
         OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
@@ -50,15 +72,21 @@ codeunit 50520 "MSDS Document Mgt"
             until OtherDoc.Next() = 0;
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
 
-        OtherDoc.SetRange("Language Code");
-        OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Superseded);
-        HasExistingItemDocs := not OtherDoc.IsEmpty();
-
         MSDSDocument.Status := MSDSDocument.Status::Active;
         MSDSDocument.Modify();
 
         if HasExistingItemDocs then
             MSDSDispatchMgt.CreateUpdateDispatches(MSDSDocument);
+    end;
+
+    local procedure HasOtherItemDocuments(MSDSDocument: Record "MSDS Document"): Boolean
+    var
+        OtherDoc: Record "MSDS Document";
+    begin
+        OtherDoc.SetRange("Item No.", MSDSDocument."Item No.");
+        OtherDoc.SetFilter(Status, '%1|%2|%3', OtherDoc.Status::Active, OtherDoc.Status::Expired, OtherDoc.Status::Superseded);
+        OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+        exit(not OtherDoc.IsEmpty());
     end;
 
     procedure IsExpired(MSDSDocument: Record "MSDS Document"): Boolean

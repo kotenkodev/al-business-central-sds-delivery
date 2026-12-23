@@ -711,6 +711,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Version No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 1174809006" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.\\Do you want to continue?</source>
+          <target state="translated">Suaktyvinus šį dokumentą, atnaujintas prekės %1 saugos duomenų lapas bus išsiųstas %2 klientams, gavusiems šią prekę per pastaruosius 12 mėnesių.\\Ar norite tęsti?</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = number of customers</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateSendsUpdatesQst</note>
+        </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 623919206" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cannot activate an expired MSDS document.</source>
           <target state="translated">Negalima aktyvinti nebegaliojančio MSDS dokumento.</target>

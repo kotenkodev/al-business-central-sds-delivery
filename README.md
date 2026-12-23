@@ -23,6 +23,7 @@ al-bc-msds/
 │     ├─ Tests/            test codeunits and the test library
 │     ├─ Doubles/          sender stubs, event subscriber mock
 │     └─ Demo/             demo data page and codeunit
+├─ MSDS-Dispatch.E2E/      browser tests with BC Replay (Node.js), see its README.md
 ├─ scripts/                local build, publish and test against the Docker container
 │  └─ agent/               permission set generator and XLIFF sync (Python)
 ├─ .AL-Go/, .github/       AL-Go for GitHub CI/CD
@@ -39,7 +40,8 @@ al-bc-msds/
 
 1. **MSDS documents.** A document belongs to one item and one language. It starts as `Draft`; the PDF is uploaded and
    **Activate** makes it `Active`. The previous `Active` or `Expired` document for the same item and language becomes
-   `Superseded`. Only one document per item and language can be `Active`.
+   `Superseded`. Only one document per item and language can be `Active`. **MSDS Documents** on the item card opens
+   the documents of that item only; there the item of a new or draft document is fixed and cannot be changed.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
    (reason `Invoice`) with a line per unique item that has `MSDS Required`. Nothing is created when MSDS dispatch is off
    in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
@@ -48,11 +50,22 @@ al-bc-msds/
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
    the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents and
    queues it again.
+   `MSDS Email Builder` writes the email in the language of the dispatch. A delivery email names the order, the order
+   reference of the customer and the invoice, and lists each item with its description (from the item translation in
+   that language, else the item card), MSDS version and revision date. An update email names the item and the version
+   it replaces, with the REACH Art. 31(9) reason. Each PDF is attached as `{Item No.}_{Language}_{Version}.pdf`.
 4. **New version.** Activating a document that replaces an earlier one queues an `Update` dispatch for every customer
    who was invoiced the item in the last 12 months for delivery to a country with the language of the new document.
-   Queued or failed updates for the replaced document are marked `Skipped`.
+   Queued or failed updates for the replaced document are marked `Skipped`. **Activate** on the document card and
+   list first asks the user to confirm the number of customers that get the update; cancelling keeps the document as it
+   was. Activation from code or the job queue does not ask.
 5. **Expiry.** A daily job (`MSDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
    Expired documents are not sent.
+6. **Finding dispatches.** **MSDS Dispatches** on the posted sales invoice (card and list) opens the dispatches of that
+   invoice; on the item card it opens the dispatches with a line for the item (`Item Filter` and `Has Item` on
+   `MSDS Dispatch`). A dispatch opens its invoice from **Show Invoice** or the invoice no.
+
+While MSDS dispatch is off in the setup, nothing is created and queued dispatches stay `Queued` until it is on again.
 
 Language: REACH requires the MSDS in the official language of the country where the product is placed on the market,
 so the language comes from the country of delivery, not from the customer's `Language Code`. The country is the
@@ -61,6 +74,63 @@ invoice's `Ship-to Country/Region Code`, then its `Sell-to Country/Region Code`,
 is no fallback language: without a country, without a language for it or without an active MSDS in it, the dispatch
 is `Failed`.
 
+## Go-live checklist (Lipnus)
+
+The MSDS language comes from the country of delivery (see Business flow). For each country Lipnus delivers to, set
+the `MSDS Language Code`. Then load and activate the SDS in that language for every item that has `MSDS Required`.
+Otherwise the dispatches to that country fail.
+
+### 1. Languages
+
+The language codes already exist in the Lipnus **Languages** table, with their `Windows Language ID`. Nothing needs
+to be created.
+
+### 2. Countries/Regions: MSDS Language Code
+
+These are the ship-to countries of the 2026 sales shipments, counted on 23 Dec 2026:
+
+| Country | Shipments | Customers | MSDS Language Code | Windows Language ID |
+| --- | --- | --- | --- | --- |
+| LT Lietuva | 1852 (+74 with an empty ship-to country, sell-to LT) | 181 | `LTH` | 1063 |
+| LV Latvija | 124 | 17 | `LVI` | 1062 |
+| EE Estija | 35 | 8 | `ETI` | 1061 |
+| BG | 4 | 2 | `BGR` | 1026 |
+| SK | 4 | 1 | `SKY` | 1051 |
+| PL | 2 | 1 | `PLK` | 1045 |
+| DE | 2 | 1 | `DEU` | 1031 |
+| IT | 2 | 1 | `ITA` | 1040 |
+| FI | 2 | 1 | `FIN` (see open questions) | 1035 |
+
+Use the base language code, not a regional one (`DEU`, not `DEA` or `DES`). The SDS documents carry that code.
+
+### 3. SDS documents
+
+- For every item with `MSDS Required`, upload and **Activate** an SDS in `LTH`, `LVI` and `ETI`.
+- For the other countries, an SDS is needed only for the items shipped there.
+- A missing SDS does not block posting. The dispatch is `Failed` with the missing items listed, and **Retry** sends
+  it once the SDS is active.
+
+### 4. Customers
+
+- Set `MSDS Dispatch Enabled` on the customers who must get SDS.
+- Fill in their `E-Mail`. Without it the dispatch fails.
+- Shipments use the ship-to country, then the sell-to country, then the country on the customer card. One 2026
+  shipment had none of them; check that the customer card has a country.
+
+### 5. Setup and sending
+
+- **MSDS Setup:** turn on `Enabled` and set `Sender Type` to Email.
+- **Email account:** make sure an email account is set for the Default scenario.
+- **Job queue:** check that the job queue entries for `MSDS Dispatch Processor` and `MSDS Expiry Check` are ready.
+
+### Open questions
+
+- **Finland.** Finland has two official languages, Finnish and Swedish, and may require both. One MSDS language per
+  country covers one of them. Confirm with Lipnus which one their Finnish customer needs.
+- **Email text in Latvian and Estonian.** The email text exists in English and Lithuanian only. Latvian and Estonian
+  customers get the email in English, with the SDS in their language attached. REACH governs only the SDS language.
+  Lipnus can decide later whether they want the email translated.
+
 ## Design decisions
 
 - **Sending is asynchronous.** Posting only writes the queue; email is sent by the job queue, so a mail failure cannot
@@ -68,8 +138,10 @@ is `Failed`.
 - **Interfaces for transport and storage.** `MSDS Sender Type` and `MSDS Storage Type` are extensible enums that
   implement `MSDS Sender` and `MSDS File Storage`. Each document keeps its own storage type, so existing files stay
   readable after the setup changes.
-- **Dispatch lines are snapshots.** A line stores the document entry, version and file name it was created with, so
-  the dispatch log stays accurate after newer versions are activated.
+- **Dispatch lines are snapshots.** A line stores the document entry, version and file name it was created with (and,
+  for an update, the version it replaces), so the dispatch log stays accurate after newer versions are activated.
+- **The email text is separate from the transport.** `MSDS Email Builder` builds the subject, body and attachment
+  names; `MSDS Sender Email` only sends them. Another sender can reuse the builder.
 - **Integration events.** `OnBeforeCreateInvoiceDispatch` (can skip creation), `OnAfterDispatchSent` and
   `OnAfterDispatchFailed`.
 - **Telemetry** for sent, retried and permanently failed dispatches (`MSDS-0001`…`MSDS-0003`).
@@ -98,11 +170,15 @@ is `Failed`.
 | `50513` | PageExtension | MSDS Countries/Regions Ext | `Setup/MSDSCountriesRegionsExt.PageExt.al` |
 | — | Interface | MSDS Sender | `Senders/MSDSSender.Interface.al` |
 | — | Interface | MSDS File Storage | `Storage/MSDSFileStorage.Interface.al` |
+| `50514` | PageExtension | MSDS Posted Sales Inv. Ext | `Dispatch/MSDSPostedSalesInvExt.PageExt.al` |
+| `50515` | PageExtension | MSDS Posted Sales Invs. Ext | `Dispatch/MSDSPostedSalesInvsExt.PageExt.al` |
+| `50516` | Codeunit | MSDS Email Builder | `Senders/MSDSEmailBuilder.Codeunit.al` |
 | `50520` | Codeunit | MSDS Document Mgt | `Documents/MSDSDocumentMgt.Codeunit.al` |
 | `50521` | Codeunit | MSDS Dispatch Mgt | `Dispatch/MSDSDispatchMgt.Codeunit.al` |
 | `50522` | Codeunit | MSDS Sales Subscribers | `Dispatch/MSDSSalesSubscribers.Codeunit.al` |
 | `50523` | Codeunit | MSDS Dispatch Processor | `Dispatch/MSDSDispatchProcessor.Codeunit.al` |
 | `50524` | Codeunit | MSDS Process Dispatch | `Dispatch/MSDSProcessDispatch.Codeunit.al` |
+| `50525` | Query | MSDS Item Customer History | `Documents/MSDSItemCustomerHistory.Query.al` |
 | `50526` | Codeunit | MSDS Sender Email | `Senders/MSDSSenderEmail.Codeunit.al` |
 | `50527` | Codeunit | MSDS Expiry Check | `Documents/MSDSExpiryCheck.Codeunit.al` |
 | `50528` | Codeunit | MSDS Install | `Setup/MSDSInstall.Codeunit.al` |
@@ -124,6 +200,7 @@ is `Failed`.
 | `50544` | PageExtension | MSDS Business Mgr RC Ext | `RoleCenter/MSDSBusinessMgrRCExt.PageExt.al` |
 | `50546` | Codeunit | MSDS Storage Azure Blob | `Storage/MSDSStorageAzureBlob.Codeunit.al` |
 | `50547` | Codeunit | MSDS Telemetry | `Setup/MSDSTelemetry.Codeunit.al` |
+| `50548` | Query | MSDS Invoice MSDS Items | `Dispatch/MSDSInvoiceMSDSItems.Query.al` |
 
 ### MSDS-Dispatch-Test (`MSDS-Dispatch.Test/src`)
 
@@ -144,6 +221,11 @@ is `Failed`.
 | `50561` | Codeunit | MSDS Demo Data | `Demo/MSDSDemoData.Codeunit.al` |
 | `50562` | Codeunit | MSDS Sender Stub | `Doubles/MSDSSenderStub.Codeunit.al` |
 | `50563` | Codeunit (Test) | MSDS Test Language | `Tests/MSDSTestLanguage.Codeunit.al` |
+| `50564` | Codeunit (Test) | MSDS Test Performance | `Tests/MSDSTestPerformance.Codeunit.al` |
+| `50565` | Codeunit (Test) | MSDS Test Item Lock | `Tests/MSDSTestItemLock.Codeunit.al` |
+| `50566` | Codeunit (Test) | MSDS Test Dispatch Links | `Tests/MSDSTestDispatchLinks.Codeunit.al` |
+| `50567` | Codeunit (Test) | MSDS Test Email Builder | `Tests/MSDSTestEmailBuilder.Codeunit.al` |
+| `50568` | Codeunit (Test) | MSDS Test Activate Confirm | `Tests/MSDSTestActivateConfirm.Codeunit.al` |
 
 ## Local development
 
@@ -176,8 +258,10 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 
 ### From VS Code
 
+Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
+
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (codeunits `50551`–`50556`, `50559`).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50567`, see the table above).
 
 ### Demo data
 
@@ -199,6 +283,10 @@ python -I scripts/agent/xlf_sync.py new-lt.json     # also fills targets from a 
 
 It exits with 1 while units are untranslated. Labels with `Locked = true` are not translated.
 
+A user switches the language in **My Settings → Language**. The email to the customer is built in the language of
+the dispatch (the `Windows Language ID` of its language code), whatever the language of the session that sends it.
+Labels without a translation in that language stay in English: only `lt-LT` is translated so far.
+
 ## Permission sets
 
 `MSDS ADMIN`, `MSDS USER` and `MSDS VIEW` are generated from the objects under `MSDS-Dispatch/src`; after adding or
@@ -210,9 +298,6 @@ python -I scripts/agent/permissionset.py
 
 The table data of each set is in `TABLE_DATA` in the script. A table missing there gets `RIMD` in ADMIN and `R` in
 USER and VIEW, and the script lists it.
-
-A user switches the language in **My Settings → Language**. The email to the customer is built in the language of
-the session that sends it (the job queue user), not in the customer's language.
 
 ## CI
 

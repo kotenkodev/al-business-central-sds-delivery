@@ -70,7 +70,7 @@ page 50530 "MSDS Document List"
                 var
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
                 begin
-                    MSDSDocumentMgt.Activate(Rec);
+                    MSDSDocumentMgt.ActivateWithConfirmation(Rec);
                     CurrPage.Update(false);
                 end;
             }

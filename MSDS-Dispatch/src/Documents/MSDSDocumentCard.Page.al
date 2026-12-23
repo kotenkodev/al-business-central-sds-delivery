@@ -89,7 +89,7 @@ page 50531 "MSDS Document Card"
                 var
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
                 begin
-                    MSDSDocumentMgt.Activate(Rec);
+                    MSDSDocumentMgt.ActivateWithConfirmation(Rec);
                     CurrPage.Update(false);
                 end;
             }

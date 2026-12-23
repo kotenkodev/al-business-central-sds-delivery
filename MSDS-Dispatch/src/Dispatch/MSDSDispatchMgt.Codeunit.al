@@ -140,18 +140,38 @@ codeunit 50521 "MSDS Dispatch Mgt"
 
     procedure CreateUpdateDispatches(NewDocument: Record "MSDS Document")
     var
+        RecipientCountries: Dictionary of [Code[20], Code[10]];
+        RecipientEmails: Dictionary of [Code[20], Text[80]];
+        CustNo: Code[20];
+        ReplacedVersionNo: Code[20];
+    begin
+        FindUpdateRecipients(NewDocument, RecipientCountries, RecipientEmails);
+        if RecipientCountries.Count() = 0 then
+            exit;
+
+        ReplacedVersionNo := FindReplacedVersionNo(NewDocument);
+        foreach CustNo in RecipientCountries.Keys() do
+            CreateUpdateDispatch(CustNo, RecipientEmails.Get(CustNo), NewDocument, RecipientCountries.Get(CustNo), ReplacedVersionNo);
+    end;
+
+    procedure CountUpdateRecipients(NewDocument: Record "MSDS Document"): Integer
+    var
+        RecipientCountries: Dictionary of [Code[20], Code[10]];
+        RecipientEmails: Dictionary of [Code[20], Text[80]];
+    begin
+        FindUpdateRecipients(NewDocument, RecipientCountries, RecipientEmails);
+        exit(RecipientCountries.Count());
+    end;
+
+    local procedure FindUpdateRecipients(NewDocument: Record "MSDS Document"; var RecipientCountries: Dictionary of [Code[20], Code[10]]; var RecipientEmails: Dictionary of [Code[20], Text[80]])
+    var
         Item: Record Item;
         CountryRegion: Record "Country/Region";
         ExistingDispatch: Record "MSDS Dispatch";
         MSDSSetup: Record "MSDS Setup";
         ItemCustomerHistory: Query "MSDS Item Customer History";
         MatchingCountries: Dictionary of [Code[10], Boolean];
-        RecipientCountries: Dictionary of [Code[20], Code[10]];
-        RecipientEmails: Dictionary of [Code[20], Text[80]];
-        ExistingCustomers: Dictionary of [Code[20], Boolean];
-        CustNo: Code[20];
         CountryCode: Code[10];
-        ReplacedVersionNo: Code[20];
     begin
         MSDSSetup.GetSetup();
         if not MSDSSetup.Enabled then
@@ -200,14 +220,9 @@ codeunit 50521 "MSDS Dispatch Mgt"
         ExistingDispatch.SetLoadFields("Customer No.");
         if ExistingDispatch.FindSet() then
             repeat
-                if not ExistingCustomers.ContainsKey(ExistingDispatch."Customer No.") then
-                    ExistingCustomers.Add(ExistingDispatch."Customer No.", true);
+                if RecipientCountries.Remove(ExistingDispatch."Customer No.") then
+                    RecipientEmails.Remove(ExistingDispatch."Customer No.");
             until ExistingDispatch.Next() = 0;
-
-        ReplacedVersionNo := FindReplacedVersionNo(NewDocument);
-        foreach CustNo in RecipientCountries.Keys() do
-            if not ExistingCustomers.ContainsKey(CustNo) then
-                CreateUpdateDispatch(CustNo, RecipientEmails.Get(CustNo), NewDocument, RecipientCountries.Get(CustNo), ReplacedVersionNo);
     end;
 
     // The version that the new document superseded: the latest superseded document of the item in the same language.
