@@ -3,6 +3,7 @@ namespace MsdsDispatch.Test.Demo;
 using Microsoft.Finance.GeneralLedger.Account;
 using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Finance.VAT.Setup;
+using Microsoft.Foundation.Address;
 using Microsoft.Foundation.NoSeries;
 using Microsoft.Foundation.UOM;
 using Microsoft.Inventory.Item;
@@ -132,10 +133,6 @@ codeunit 50561 "MSDS Demo Data"
         MSDSSetup: Record "MSDS Setup";
     begin
         MSDSSetup.GetSetup();
-        if MSDSSetup."Default Language Code" = '' then begin
-            MSDSSetup."Default Language Code" := 'ENU';
-            MSDSSetup.Modify();
-        end;
     end;
 
     local procedure EnsurePostingSetup()
@@ -295,7 +292,26 @@ codeunit 50561 "MSDS Demo Data"
             Created += 1;
         if EnsureLanguage('UKR', 'Ukrainian') then
             Created += 1;
+        EnsureCountry('US', 'United States', 'ENU');
+        EnsureCountry('DE', 'Germany', 'DEU');
+        EnsureCountry('UA', 'Ukraine', 'UKR');
         exit(Created);
+    end;
+
+    local procedure EnsureCountry(CountryCode: Code[10]; CountryName: Text[50]; LangCode: Code[10])
+    var
+        CountryRegion: Record "Country/Region";
+    begin
+        if not CountryRegion.Get(CountryCode) then begin
+            CountryRegion.Init();
+            CountryRegion.Code := CountryCode;
+            CountryRegion.Name := CountryName;
+            CountryRegion.Insert(true);
+        end;
+        if CountryRegion."MSDS Language Code" = '' then begin
+            CountryRegion."MSDS Language Code" := LangCode;
+            CountryRegion.Modify(true);
+        end;
     end;
 
     local procedure EnsureLanguage(LangCode: Code[10]; LangName: Text[50]): Boolean
@@ -375,20 +391,20 @@ codeunit 50561 "MSDS Demo Data"
     var
         Created: Integer;
     begin
-        if EnsureCustomer('CUST-EN-OK', 'Acme Chemicals Ltd (EN)', 'ENU', 'acme-en@example.com', true) then
+        if EnsureCustomer('CUST-EN-OK', 'Acme Chemicals Ltd (US)', 'US', 'acme-en@example.com', true) then
             Created += 1;
-        if EnsureCustomer('CUST-DE-OK', 'Rhein Chemie GmbH (DE)', 'DEU', 'rhein-de@example.com', true) then
+        if EnsureCustomer('CUST-DE-OK', 'Rhein Chemie GmbH (DE)', 'DE', 'rhein-de@example.com', true) then
             Created += 1;
-        if EnsureCustomer('CUST-FALLBACK', 'Kyiv Lab Supply (UKR Fallback)', 'UKR', 'kyiv-lab@example.com', true) then
+        if EnsureCustomer('CUST-UA-NOMSDS', 'Kyiv Lab Supply (UA, no UKR MSDS)', 'UA', 'kyiv-lab@example.com', true) then
             Created += 1;
-        if EnsureCustomer('CUST-NO-EMAIL', 'No Email Industrial', 'ENU', '', true) then
+        if EnsureCustomer('CUST-NO-EMAIL', 'No Email Industrial', 'US', '', true) then
             Created += 1;
-        if EnsureCustomer('CUST-DISABLED', 'Opt-Out Chemicals', 'ENU', 'optout@example.com', false) then
+        if EnsureCustomer('CUST-DISABLED', 'Opt-Out Chemicals', 'US', 'optout@example.com', false) then
             Created += 1;
         exit(Created);
     end;
 
-    local procedure EnsureCustomer(CustNo: Code[20]; CustName: Text[100]; LangCode: Code[10]; EmailText: Text[80]; DispatchEnabled: Boolean): Boolean
+    local procedure EnsureCustomer(CustNo: Code[20]; CustName: Text[100]; CountryCode: Code[10]; EmailText: Text[80]; DispatchEnabled: Boolean): Boolean
     var
         Customer: Record Customer;
         IsNew: Boolean;
@@ -398,10 +414,9 @@ codeunit 50561 "MSDS Demo Data"
             Customer.Init();
             Customer."No." := CustNo;
             Customer.Name := CustName;
-            Customer."Language Code" := LangCode;
+            Customer."Country/Region Code" := CountryCode;
             Customer."E-Mail" := EmailText;
             Customer."MSDS Dispatch Enabled" := DispatchEnabled;
-            Customer."MSDS Recipient Email" := EmailText;
             Customer."Customer Posting Group" := DemoCodeTok;
             Customer."Gen. Bus. Posting Group" := DemoCodeTok;
             Customer."VAT Bus. Posting Group" := DemoCodeTok;
@@ -414,8 +429,10 @@ codeunit 50561 "MSDS Demo Data"
             if Customer."VAT Bus. Posting Group" = '' then
                 Customer."VAT Bus. Posting Group" := DemoCodeTok;
             Customer."MSDS Dispatch Enabled" := DispatchEnabled;
-            if (Customer."MSDS Recipient Email" = '') and (EmailText <> '') then
-                Customer."MSDS Recipient Email" := EmailText;
+            if Customer."Country/Region Code" = '' then
+                Customer."Country/Region Code" := CountryCode;
+            if (Customer."E-Mail" = '') and (EmailText <> '') then
+                Customer."E-Mail" := EmailText;
             Customer.Modify(true);
         end;
         exit(IsNew);
@@ -492,7 +509,7 @@ codeunit 50561 "MSDS Demo Data"
             Created += 1;
         end;
 
-        if EnsureDraftInvoice('MSDS-DEMO-INV-4', 'CUST-FALLBACK') then begin
+        if EnsureDraftInvoice('MSDS-DEMO-INV-4', 'CUST-UA-NOMSDS') then begin
             AddInvoiceLine('MSDS-DEMO-INV-4', 10000, 'CHEM-004', 3);
             Created += 1;
         end;

@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Test.Tests;
 
+using Microsoft.Foundation.Address;
 using Microsoft.Inventory.Item;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.History;
@@ -35,6 +36,28 @@ codeunit 50550 "MSDS Test Library"
             Language.Insert();
         end;
         exit(Language.Code);
+    end;
+
+    procedure GetTestCountryCode(LanguageCode: Code[10]): Code[10]
+    begin
+        exit(GetTestCountryCode(LanguageCode, LanguageCode));
+    end;
+
+    procedure GetTestCountryCode(CountryCode: Code[10]; LanguageCode: Code[10]): Code[10]
+    var
+        CountryRegion: Record "Country/Region";
+    begin
+        if not CountryRegion.Get(CountryCode) then begin
+            CountryRegion.Init();
+            CountryRegion.Code := CountryCode;
+            CountryRegion.Name := 'MSDS Test Country';
+            CountryRegion.Insert();
+        end;
+        if CountryRegion."MSDS Language Code" <> LanguageCode then begin
+            CountryRegion."MSDS Language Code" := LanguageCode;
+            CountryRegion.Modify();
+        end;
+        exit(CountryRegion.Code);
     end;
 
     procedure CreateDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document")
@@ -92,13 +115,13 @@ codeunit 50550 "MSDS Test Library"
         TempBlob.CreateInStream(InStr, TextEncoding::UTF8);
     end;
 
-    procedure CreateCustomer(var Customer: Record Customer; DispatchEnabled: Boolean; Email: Text[80]; LanguageCode: Code[10])
+    procedure CreateCustomer(var Customer: Record Customer; DispatchEnabled: Boolean; Email: Text[80]; CountryCode: Code[10])
     begin
         Customer.Init();
         Customer."No." := NewCode();
         Customer.Name := 'MSDS Test Customer';
-        Customer.Validate("MSDS Recipient Email", Email);
-        Customer.Validate("Language Code", LanguageCode);
+        Customer."E-Mail" := Email;
+        Customer."Country/Region Code" := CountryCode;
         Customer.Validate("MSDS Dispatch Enabled", DispatchEnabled);
         Customer.Insert();
     end;
@@ -117,6 +140,15 @@ codeunit 50550 "MSDS Test Library"
 
     procedure CreatePostedInvoiceWithDate(CustomerNo: Code[20]; ItemNo: Code[20]; PostingDate: Date; LineCount: Integer): Code[20]
     var
+        Customer: Record Customer;
+    begin
+        // Like posting in BC: both document countries come from the customer.
+        Customer.Get(CustomerNo);
+        exit(CreatePostedInvoiceWithCountries(CustomerNo, ItemNo, PostingDate, LineCount, Customer."Country/Region Code", Customer."Country/Region Code"));
+    end;
+
+    procedure CreatePostedInvoiceWithCountries(CustomerNo: Code[20]; ItemNo: Code[20]; PostingDate: Date; LineCount: Integer; ShipToCountryCode: Code[10]; SellToCountryCode: Code[10]): Code[20]
+    var
         SalesInvoiceHeader: Record "Sales Invoice Header";
         SalesInvoiceLine: Record "Sales Invoice Line";
         i: Integer;
@@ -125,6 +157,8 @@ codeunit 50550 "MSDS Test Library"
         SalesInvoiceHeader."No." := NewCode();
         SalesInvoiceHeader."Sell-to Customer No." := CustomerNo;
         SalesInvoiceHeader."Posting Date" := PostingDate;
+        SalesInvoiceHeader."Ship-to Country/Region Code" := ShipToCountryCode;
+        SalesInvoiceHeader."Sell-to Country/Region Code" := SellToCountryCode;
         SalesInvoiceHeader.Insert();
 
         for i := 1 to LineCount do begin
@@ -159,7 +193,7 @@ codeunit 50550 "MSDS Test Library"
     begin
         EnsureMSDSEnabled();
         LangCode := GetTestLanguageCode();
-        CreateCustomer(Customer, DispatchEnabled, Email, LangCode);
+        CreateCustomer(Customer, DispatchEnabled, Email, GetTestCountryCode(LangCode));
         CreateMSDSItem(Item, MSDSRequired);
         if ActivateDoc then
             CreateActiveDocument(Item."No.", LangCode, 'V1', MSDSDocument);

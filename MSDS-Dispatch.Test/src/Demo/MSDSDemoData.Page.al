@@ -36,11 +36,11 @@ page 50560 "MSDS Demo Data"
                 }
                 label(CustomersInfo)
                 {
-                    Caption = 'Customers: CUST-EN-OK (ENU), CUST-DE-OK (DEU), CUST-FALLBACK (UKR), CUST-NO-EMAIL (Blank Email), CUST-DISABLED (Opt-out).';
+                    Caption = 'Customers: CUST-EN-OK (US, ENU), CUST-DE-OK (DE, DEU), CUST-UA-NOMSDS (UA, UKR without MSDS), CUST-NO-EMAIL (Blank Email), CUST-DISABLED (Opt-out).';
                 }
                 label(InvoicesInfo)
                 {
-                    Caption = 'Draft Invoices: MSDS-DEMO-INV-1..4 covering deduplication, mixed items, missing MSDS, missing email, and language fallback.';
+                    Caption = 'Draft Invoices: MSDS-DEMO-INV-1..4 covering deduplication, mixed items, missing MSDS, missing email, and a country whose language has no MSDS.';
                 }
             }
         }

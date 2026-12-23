@@ -179,39 +179,24 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
-    procedure FindActiveFallsBackToDefaultLanguage()
+    procedure FindActiveDoesNotFallBackToOtherLanguage()
     var
         Item: Record Item;
         DocA: Record "MSDS Document";
-        MSDSSetup: Record "MSDS Setup";
         FoundDoc: Record "MSDS Document";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         LangB: Code[10];
-        IsFound: Boolean;
-        OldDefaultLanguage: Code[10];
     begin
         LangA := MSDSTestLibrary.GetTestLanguageCode();
         LangB := MSDSTestLibrary.GetTestLanguageCode('MSDST2');
 
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateDocument(Item."No.", LangA, DocA);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', DocA);
 
-        MSDSDocumentMgt.Activate(DocA);
-
-        MSDSSetup.GetSetup();
-
-        OldDefaultLanguage := MSDSSetup."Default Language Code";
-        MSDSSetup."Default Language Code" := LangA;
-        MSDSSetup.Modify();
-
-        IsFound := MSDSDocumentMgt.FindActiveDocument(Item."No.", LangB, FoundDoc);
-
-        Assert.IsTrue(IsFound, 'Document should be found.');
-        Assert.AreEqual(DocA."Entry No.", FoundDoc."Entry No.", 'Found document should be the same as the active one.');
-
-        MSDSSetup."Default Language Code" := OldDefaultLanguage;
-        MSDSSetup.Modify();
+        Assert.IsTrue(MSDSDocumentMgt.FindActiveDocument(Item."No.", LangA, FoundDoc), 'Document in its own language should be found.');
+        Assert.IsFalse(MSDSDocumentMgt.FindActiveDocument(Item."No.", LangB, FoundDoc), 'Document in another language must not be used.');
+        Assert.IsFalse(MSDSDocumentMgt.FindActiveDocument(Item."No.", '', FoundDoc), 'Blank language must find nothing.');
     end;
 
     [Test]

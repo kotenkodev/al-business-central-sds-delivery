@@ -27,7 +27,7 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 10, 1);
 
@@ -59,7 +59,7 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
 
@@ -83,8 +83,8 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(OldCustomer, true, 'old@example.com', LangCode);
-        MSDSTestLibrary.CreateCustomer(RecentCustomer, true, 'recent@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(OldCustomer, true, 'old@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
+        MSDSTestLibrary.CreateCustomer(RecentCustomer, true, 'recent@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
 
         MSDSTestLibrary.CreatePostedInvoiceWithDate(OldCustomer."No.", Item."No.", CalcDate('<-13M>', Today()), 1);
@@ -114,7 +114,7 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer, false, 'disabled@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer, false, 'disabled@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
 
@@ -140,8 +140,8 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer1, true, 'c1@example.com', LangCode);
-        MSDSTestLibrary.CreateCustomer(Customer2, true, 'c2@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer1, true, 'c1@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
+        MSDSTestLibrary.CreateCustomer(Customer2, true, 'c2@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer1."No.", Item."No.", Today() - 5, 1);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer2."No.", Item."No.", Today() - 3, 1);
@@ -156,25 +156,29 @@ codeunit 50555 "MSDS Test Update"
     end;
 
     [Test]
-    procedure UpdateOnlySentToCustomersWithMatchingLanguage()
+    procedure UpdateSentByShipToCountryLanguage()
     var
-        CustomerLangA: Record Customer;
-        CustomerLangB: Record Customer;
+        CustomerShippedToA: Record Customer;
+        CustomerShippedToB: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDocument1: Record "MSDS Document";
         MSDSDocument2: Record "MSDS Document";
         LangA: Code[10];
         LangB: Code[10];
+        CountryA: Code[10];
+        CountryB: Code[10];
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangA := MSDSTestLibrary.GetTestLanguageCode();
         LangB := MSDSTestLibrary.GetTestLanguageCode('MSDS2');
-        MSDSTestLibrary.CreateCustomer(CustomerLangA, true, 'a@example.com', LangA);
-        MSDSTestLibrary.CreateCustomer(CustomerLangB, true, 'b@example.com', LangB);
+        CountryA := MSDSTestLibrary.GetTestCountryCode(LangA);
+        CountryB := MSDSTestLibrary.GetTestCountryCode(LangB);
+        MSDSTestLibrary.CreateCustomer(CustomerShippedToA, true, 'a@example.com', CountryA);
+        MSDSTestLibrary.CreateCustomer(CustomerShippedToB, true, 'b@example.com', CountryA);
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreatePostedInvoiceWithDate(CustomerLangA."No.", Item."No.", Today() - 5, 1);
-        MSDSTestLibrary.CreatePostedInvoiceWithDate(CustomerLangB."No.", Item."No.", Today() - 5, 1);
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(CustomerShippedToA."No.", Item."No.", Today() - 5, 1, CountryA, CountryA);
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(CustomerShippedToB."No.", Item."No.", Today() - 5, 1, CountryB, CountryA);
 
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocument1);
 
@@ -182,49 +186,96 @@ codeunit 50555 "MSDS Test Update"
 
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
         MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument2."Entry No.");
-        MSDSDispatch.SetRange("Customer No.", CustomerLangA."No.");
+        MSDSDispatch.SetRange("Customer No.", CustomerShippedToA."No.");
         Assert.RecordCount(MSDSDispatch, 1);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(CountryA, MSDSDispatch."Country/Region Code", 'Update should store the country of delivery.');
+        Assert.AreEqual(LangA, MSDSDispatch."Language Code", 'Update should use the language of the new document.');
 
-        MSDSDispatch.SetRange("Customer No.", CustomerLangB."No.");
+        MSDSDispatch.SetRange("Customer No.", CustomerShippedToB."No.");
         Assert.RecordIsEmpty(MSDSDispatch);
     end;
 
     [Test]
-    procedure ActivatingNewLanguageSendsUpdateToCustomersWithThatLanguage()
+    procedure ActivatingNewLanguageSendsUpdateToCustomersShippedToThatCountry()
     var
-        CustomerChangedToLangB: Record Customer;
-        CustomerStayedOnLangA: Record Customer;
+        CustomerShippedToA: Record Customer;
+        CustomerShippedToB: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDocumentLangA: Record "MSDS Document";
         MSDSDocumentLangB: Record "MSDS Document";
         LangA: Code[10];
         LangB: Code[10];
+        CountryA: Code[10];
+        CountryB: Code[10];
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangA := MSDSTestLibrary.GetTestLanguageCode();
         LangB := MSDSTestLibrary.GetTestLanguageCode('MSDS2');
-        MSDSTestLibrary.CreateCustomer(CustomerChangedToLangB, true, 'changed@example.com', LangA);
-        MSDSTestLibrary.CreateCustomer(CustomerStayedOnLangA, true, 'stayed@example.com', LangA);
+        CountryA := MSDSTestLibrary.GetTestCountryCode(LangA);
+        CountryB := MSDSTestLibrary.GetTestCountryCode(LangB);
+        MSDSTestLibrary.CreateCustomer(CustomerShippedToA, true, 'a@example.com', CountryA);
+        MSDSTestLibrary.CreateCustomer(CustomerShippedToB, true, 'b@example.com', CountryA);
         MSDSTestLibrary.CreateMSDSItem(Item, true);
 
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocumentLangA);
 
-        MSDSTestLibrary.CreatePostedInvoiceWithDate(CustomerChangedToLangB."No.", Item."No.", Today() - 5, 1);
-        MSDSTestLibrary.CreatePostedInvoiceWithDate(CustomerStayedOnLangA."No.", Item."No.", Today() - 5, 1);
-
-        CustomerChangedToLangB.Validate("Language Code", LangB);
-        CustomerChangedToLangB.Modify();
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(CustomerShippedToA."No.", Item."No.", Today() - 5, 1, CountryA, CountryA);
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(CustomerShippedToB."No.", Item."No.", Today() - 5, 1, CountryB, CountryA);
 
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LangB, 'V1', MSDSDocumentLangB);
 
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
         MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocumentLangB."Entry No.");
-        MSDSDispatch.SetRange("Customer No.", CustomerChangedToLangB."No.");
+        MSDSDispatch.SetRange("Customer No.", CustomerShippedToB."No.");
         Assert.RecordCount(MSDSDispatch, 1);
 
-        MSDSDispatch.SetRange("Customer No.", CustomerStayedOnLangA."No.");
+        MSDSDispatch.SetRange("Customer No.", CustomerShippedToA."No.");
         Assert.RecordIsEmpty(MSDSDispatch);
+    end;
+
+    [Test]
+    procedure UpdateForEachSuppliedCountryLanguage()
+    var
+        Customer: Record Customer;
+        Item: Record Item;
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocumentA1: Record "MSDS Document";
+        MSDSDocumentA2: Record "MSDS Document";
+        MSDSDocumentB1: Record "MSDS Document";
+        MSDSDocumentB2: Record "MSDS Document";
+        LangA: Code[10];
+        LangB: Code[10];
+        CountryA: Code[10];
+        CountryB: Code[10];
+    begin
+        MSDSTestLibrary.EnsureMSDSEnabled();
+        LangA := MSDSTestLibrary.GetTestLanguageCode();
+        LangB := MSDSTestLibrary.GetTestLanguageCode('MSDS2');
+        CountryA := MSDSTestLibrary.GetTestCountryCode(LangA);
+        CountryB := MSDSTestLibrary.GetTestCountryCode(LangB);
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', CountryA);
+        MSDSTestLibrary.CreateMSDSItem(Item, true);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocumentA1);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangB, 'V1', MSDSDocumentB1);
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(Customer."No.", Item."No.", Today() - 10, 1, CountryA, CountryA);
+        MSDSTestLibrary.CreatePostedInvoiceWithCountries(Customer."No.", Item."No.", Today() - 5, 1, CountryB, CountryA);
+
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V2', MSDSDocumentA2);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangB, 'V2', MSDSDocumentB2);
+
+        MSDSDispatch.SetRange("Customer No.", Customer."No.");
+        MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
+        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocumentA2."Entry No.");
+        Assert.RecordCount(MSDSDispatch, 1);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(CountryA, MSDSDispatch."Country/Region Code", 'Update in language A should be for country A.');
+
+        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocumentB2."Entry No.");
+        Assert.RecordCount(MSDSDispatch, 1);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(CountryB, MSDSDispatch."Country/Region Code", 'Update in language B should be for country B.');
     end;
 
     [Test]
@@ -240,7 +291,7 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
 
@@ -297,7 +348,7 @@ codeunit 50555 "MSDS Test Update"
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         LangCode := MSDSTestLibrary.GetTestLanguageCode();
-        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', LangCode);
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
 

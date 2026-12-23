@@ -292,7 +292,7 @@ codeunit 50553 "MSDS Test Processing"
         MSDSDispatch.FindFirst();
 
         Customer.Get(MSDSDispatch."Customer No.");
-        Customer."MSDS Recipient Email" := 'fixed@example.com';
+        Customer."E-Mail" := 'fixed@example.com';
         Customer.Modify();
 
         MSDSDispatchMgt.RetryDispatch(MSDSDispatch);
