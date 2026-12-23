@@ -261,8 +261,10 @@ codeunit 50564 "MSDS Test Performance"
     end;
 
     local procedure AssertSqlBelowLimit(SqlDelta: BigInteger; MaxExpected: BigInteger)
+    var
+        TooManySqlStatementsErr: Label 'Expected <= %1 SQL statements, got %2.', Comment = '%1 = maximum expected SQL statements, %2 = actual SQL statements', Locked = true;
     begin
-        Assert.IsTrue(SqlDelta <= MaxExpected, StrSubstNo('Expected <= %1 SQL statements, got %2.', MaxExpected, SqlDelta));
+        Assert.IsTrue(SqlDelta <= MaxExpected, StrSubstNo(TooManySqlStatementsErr, MaxExpected, SqlDelta));
     end;
 
     local procedure CreatePostedInvoiceWithItems(CustomerNo: Code[20]; PostingDate: Date; CountryCode: Code[10]; ItemNos: List of [Code[20]]): Code[20]
