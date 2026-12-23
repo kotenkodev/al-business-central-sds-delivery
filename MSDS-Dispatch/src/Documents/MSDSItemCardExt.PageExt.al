@@ -36,8 +36,14 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
                 Caption = 'MSDS Documents';
                 Image = Document;
                 ToolTip = 'Opens the MSDS Document List filtered by the current item.';
-                RunObject = page "MSDS Document List";
-                RunPageLink = "Item No." = field("No.");
+
+                trigger OnAction()
+                var
+                    MSDSDocumentList: Page "MSDS Document List";
+                begin
+                    MSDSDocumentList.SetItemNo(Rec."No.");
+                    MSDSDocumentList.Run();
+                end;
             }
         }
     }

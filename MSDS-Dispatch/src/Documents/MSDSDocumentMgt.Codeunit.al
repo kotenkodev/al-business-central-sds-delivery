@@ -229,6 +229,33 @@ codeunit 50520 "MSDS Document Mgt"
         File.ViewFromStream(InStr, FileName, true);
     end;
 
+    procedure SetLockedItemFilter(var MSDSDocument: Record "MSDS Document"; ItemNo: Code[20])
+    var
+        CurrentFilterGroup: Integer;
+    begin
+        CurrentFilterGroup := MSDSDocument.FilterGroup();
+        MSDSDocument.FilterGroup(LockedItemFilterGroup());
+        MSDSDocument.SetRange("Item No.", ItemNo);
+        MSDSDocument.FilterGroup(CurrentFilterGroup);
+    end;
+
+    procedure GetLockedItemNo(var MSDSDocument: Record "MSDS Document") ItemNo: Code[20]
+    var
+        CurrentFilterGroup: Integer;
+    begin
+        CurrentFilterGroup := MSDSDocument.FilterGroup();
+        MSDSDocument.FilterGroup(LockedItemFilterGroup());
+        if MSDSDocument.GetFilter("Item No.") <> '' then
+            ItemNo := MSDSDocument.GetRangeMin("Item No.");
+        MSDSDocument.FilterGroup(CurrentFilterGroup);
+    end;
+
+    // The filter group of the page's own table view: the user cannot see or remove its filters.
+    local procedure LockedItemFilterGroup(): Integer
+    begin
+        exit(2);
+    end;
+
     local procedure IsValidPdfHeader(var TempBlob: Codeunit "Temp Blob"): Boolean
     var
         HeaderInStr: InStream;

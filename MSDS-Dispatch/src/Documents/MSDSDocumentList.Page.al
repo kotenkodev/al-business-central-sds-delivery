@@ -22,6 +22,7 @@ page 50530 "MSDS Document List"
                 field("Item No."; Rec."Item No.")
                 {
                     ToolTip = 'Specifies the item number.';
+                    Editable = LockedItemNo = '';
                 }
                 field("Item Description"; Rec."Item Description")
                 {
@@ -75,4 +76,29 @@ page 50530 "MSDS Document List"
             }
         }
     }
+
+    var
+        LockedItemNo: Code[20];
+
+    trigger OnOpenPage()
+    var
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+    begin
+        if LockedItemNo <> '' then
+            MSDSDocumentMgt.SetLockedItemFilter(Rec, LockedItemNo);
+    end;
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    begin
+        if LockedItemNo <> '' then
+            Rec.Validate("Item No.", LockedItemNo);
+    end;
+
+    /// <summary>
+    /// Shows only the documents of the item and fixes the item of new documents. Call before the page is run.
+    /// </summary>
+    procedure SetItemNo(ItemNo: Code[20])
+    begin
+        LockedItemNo := ItemNo;
+    end;
 }

@@ -9,6 +9,7 @@ page 50531 "MSDS Document Card"
 
     layout
     {
+
         area(Content)
         {
             group(General)
@@ -23,7 +24,7 @@ page 50531 "MSDS Document Card"
                 field("Item No."; Rec."Item No.")
                 {
                     ToolTip = 'Specifies the item the MSDS belongs to.';
-                    Editable = Rec.Status = Rec.Status::Draft;
+                    Editable = (Rec.Status = Rec.Status::Draft) and (LockedItemNo = '');
                     ShowMandatory = true;
                 }
                 field("Item Description"; Rec."Item Description")
@@ -72,6 +73,7 @@ page 50531 "MSDS Document Card"
             }
         }
     }
+
     actions
     {
         area(Processing)
@@ -143,6 +145,23 @@ page 50531 "MSDS Document Card"
             }
         }
     }
+    var
+        LockedItemNo: Code[20];
+
+    trigger OnOpenPage()
+    var
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+    begin
+        // Opened from a list that the item card fixed to one item.
+        LockedItemNo := MSDSDocumentMgt.GetLockedItemNo(Rec);
+    end;
+
+    trigger OnNewRecord(BelowxRec: Boolean)
+    begin
+        if LockedItemNo <> '' then
+            Rec.Validate("Item No.", LockedItemNo);
+    end;
+
     trigger OnAfterGetCurrRecord()
     begin
         CurrPage.Editable := Rec.Status <> Rec.Status::Superseded;
