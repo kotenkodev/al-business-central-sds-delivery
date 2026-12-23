@@ -42,7 +42,7 @@ codeunit 50520 "MSDS Document Mgt"
         OtherDoc.SetRange("Language Code", MSDSDocument."Language Code");
         OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
         OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
-        OtherDoc.SetLoadFields("Entry No.");
+        OtherDoc.SetLoadFields("Entry No.", Status);
 
         if OtherDoc.FindSet() then
             repeat
@@ -112,7 +112,7 @@ codeunit 50520 "MSDS Document Mgt"
         MSDSDocument.SetRange("Language Code", LanguageCode);
         MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
         MSDSDocument.SetFilter("Item No.", ItemFilter);
-        MSDSDocument.SetLoadFields("Entry No.", "Item No.", "Version No.", "File Name", "Valid Until");
+        MSDSDocument.SetLoadFields("Entry No.", "Item No.", Status, "Version No.", "File Name", "Valid Until");
         if MSDSDocument.FindSet() then
             repeat
                 if not IsExpired(MSDSDocument) then begin

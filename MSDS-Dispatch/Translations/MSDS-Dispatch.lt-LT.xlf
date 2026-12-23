@@ -483,6 +483,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action Retry - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Query 1623616745 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MSDS Invoice MSDS Items</source>
+          <target state="translated">MSDS prekės sąskaitoje faktūroje</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Invoice MSDS Items - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PageExtension 3753362068 - Control 3383640320 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
           <source>Specifies whether MSDS documents are sent to the customer. They are sent to the email on the customer card.</source>
           <target state="translated">Nurodo, ar MSDS dokumentai siunčiami klientui. Jie siunčiami kliento kortelėje nurodytu el. pašto adresu.</target>
@@ -896,6 +902,12 @@
           <target state="translated">Aktyvinti</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action Activate - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Query 4022148742 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MSDS Item Customer History</source>
+          <target state="translated">MSDS prekės klientų istorija</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Item Customer History - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 1412434995 - Action 2765012487 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
           <source>Opens the MSDS Document List filtered by the current item.</source>
