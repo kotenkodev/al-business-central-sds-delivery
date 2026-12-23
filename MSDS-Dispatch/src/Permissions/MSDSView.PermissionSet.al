@@ -42,5 +42,7 @@ permissionset 50541 "MSDS VIEW"
         codeunit "MSDS Storage Azure Blob" = X,
         codeunit "MSDS Storage Blob" = X,
         codeunit "MSDS Storage External" = X,
-        codeunit "MSDS Telemetry" = X;
+        codeunit "MSDS Telemetry" = X,
+        query "MSDS Invoice MSDS Items" = X,
+        query "MSDS Item Customer History" = X;
 }

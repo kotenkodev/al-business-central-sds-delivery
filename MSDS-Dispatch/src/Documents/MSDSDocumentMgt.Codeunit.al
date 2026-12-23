@@ -42,6 +42,7 @@ codeunit 50520 "MSDS Document Mgt"
         OtherDoc.SetRange("Language Code", MSDSDocument."Language Code");
         OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
         OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+        OtherDoc.SetLoadFields("Entry No.");
 
         if OtherDoc.FindSet() then
             repeat
@@ -88,6 +89,46 @@ codeunit 50520 "MSDS Document Mgt"
         exit(false);
     end;
 
+    procedure FindActiveDocuments(ItemNos: List of [Code[20]]; LanguageCode: Code[10]; var TempMSDSDocument: Record "MSDS Document" temporary)
+    var
+        MSDSDocument: Record "MSDS Document";
+        ItemFilter: Text;
+        ItemNoText: Text;
+        ItemNo: Code[20];
+    begin
+        TempMSDSDocument.Reset();
+        TempMSDSDocument.DeleteAll();
+
+        if (LanguageCode = '') or (ItemNos.Count() = 0) then
+            exit;
+
+        foreach ItemNo in ItemNos do begin
+            ItemNoText := ItemNo;
+            if ItemFilter <> '' then
+                ItemFilter += '|';
+            ItemFilter += '''' + ItemNoText.Replace('''', '''''') + '''';
+        end;
+
+        MSDSDocument.SetRange("Language Code", LanguageCode);
+        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
+        MSDSDocument.SetFilter("Item No.", ItemFilter);
+        MSDSDocument.SetLoadFields("Entry No.", "Item No.", "Version No.", "File Name", "Valid Until");
+        if MSDSDocument.FindSet() then
+            repeat
+                if not IsExpired(MSDSDocument) then begin
+                    TempMSDSDocument.Init();
+                    TempMSDSDocument."Entry No." := MSDSDocument."Entry No.";
+                    TempMSDSDocument."Item No." := MSDSDocument."Item No.";
+                    TempMSDSDocument."Language Code" := LanguageCode;
+                    TempMSDSDocument.Status := MSDSDocument.Status;
+                    TempMSDSDocument."Version No." := MSDSDocument."Version No.";
+                    TempMSDSDocument."File Name" := MSDSDocument."File Name";
+                    TempMSDSDocument."Valid Until" := MSDSDocument."Valid Until";
+                    TempMSDSDocument.Insert();
+                end;
+            until MSDSDocument.Next() = 0;
+    end;
+
     procedure SaveFile(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
     var
         MSDSSetup: Record "MSDS Setup";
@@ -131,6 +172,9 @@ codeunit 50520 "MSDS Document Mgt"
     var
         Storage: Interface "MSDS File Storage";
     begin
+        if (MSDSDocument."Storage Type" = MSDSDocument."Storage Type"::Blob) and (not MSDSDocument."File Content".HasValue()) then
+            MSDSDocument.CalcFields("File Content");
+
         Storage := MSDSDocument."Storage Type";
         if not Storage.Exists(MSDSDocument) then
             Error(NoFileAttachedErr);

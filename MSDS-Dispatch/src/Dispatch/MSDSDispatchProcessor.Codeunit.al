@@ -17,10 +17,16 @@ codeunit 50523 "MSDS Dispatch Processor"
     local procedure RunQueue(IgnoreRetryDelay: Boolean)
     var
         Dispatch: Record "MSDS Dispatch";
+        MSDSSetup: Record "MSDS Setup";
     begin
+        MSDSSetup.GetSetup();
+        if not MSDSSetup.Enabled then
+            exit;
+
         Dispatch.SetRange(Status, Dispatch.Status::Queued);
         if not IgnoreRetryDelay then
             Dispatch.SetFilter("Next Retry At", '%1|<=%2', 0DT, CurrentDateTime());
+        Dispatch.SetLoadFields("Entry No.");
 
         if Dispatch.FindSet() then
             repeat

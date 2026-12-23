@@ -24,7 +24,8 @@ codeunit 50538 "MSDS Storage Blob" implements "MSDS File Storage"
         InStr: InStream;
         OutStr: OutStream;
     begin
-        MSDSDocument.CalcFields("File Content");
+        if not MSDSDocument."File Content".HasValue() then
+            MSDSDocument.CalcFields("File Content");
 
         if not MSDSDocument."File Content".HasValue() then
             Error(NoContentErr, MSDSDocument."Entry No.");
@@ -36,7 +37,8 @@ codeunit 50538 "MSDS Storage Blob" implements "MSDS File Storage"
 
     procedure Exists(MSDSDocument: Record "MSDS Document"): Boolean
     begin
-        MSDSDocument.CalcFields("File Content");
+        if not MSDSDocument."File Content".HasValue() then
+            MSDSDocument.CalcFields("File Content");
         exit(MSDSDocument."File Content".HasValue());
     end;
 

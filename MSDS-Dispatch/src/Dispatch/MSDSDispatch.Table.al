@@ -117,6 +117,12 @@ table 50502 "MSDS Dispatch"
         key(InvoiceCustReason; "Sales Invoice No.", "Customer No.", Reason)
         {
         }
+        key(TriggerDocReasonStatus; "Trigger Document Entry No.", Reason, Status)
+        {
+        }
+        key(StatusNextRetry; Status, "Next Retry At")
+        {
+        }
     }
 
     trigger OnInsert()

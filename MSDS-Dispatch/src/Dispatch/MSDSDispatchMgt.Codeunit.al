@@ -28,6 +28,8 @@ codeunit 50521 "MSDS Dispatch Mgt"
         MSDSSetup: Record "MSDS Setup";
         Customer: Record Customer;
         Dispatch: Record "MSDS Dispatch";
+        TempMSDSDocument: Record "MSDS Document" temporary;
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         ItemNos: List of [Code[20]];
         ItemNo: Code[20];
         LineNo: Integer;
@@ -39,6 +41,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if not MSDSSetup.Enabled then
             exit;
 
+        SalesInvoiceHeader.SetLoadFields("No.", "Sell-to Customer No.", "Ship-to Country/Region Code", "Sell-to Country/Region Code", "Order No.", "External Document No.");
         if not SalesInvoiceHeader.Get(SalesInvHdrNo) then
             exit;
 
@@ -46,6 +49,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if IsHandled then
             exit;
 
+        Customer.SetLoadFields("No.", "MSDS Dispatch Enabled", "E-Mail", "Country/Region Code");
         if not Customer.Get(SalesInvoiceHeader."Sell-to Customer No.") then
             exit;
         if not Customer."MSDS Dispatch Enabled" then
@@ -60,10 +64,11 @@ codeunit 50521 "MSDS Dispatch Mgt"
             exit;
 
         CreateInvoiceDispatchHeader(SalesInvoiceHeader, Customer, Dispatch);
+        MSDSDocumentMgt.FindActiveDocuments(ItemNos, Dispatch."Language Code", TempMSDSDocument);
 
         foreach ItemNo in ItemNos do begin
             LineNo += 10000;
-            if not CreateInvoiceDispatchLine(Dispatch, ItemNo, LineNo) then
+            if not CreateInvoiceDispatchLine(Dispatch, ItemNo, LineNo, TempMSDSDocument) then
                 AppendToList(MissingItems, ItemNo);
         end;
 
@@ -80,24 +85,43 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Customer: Record Customer;
         SalesInvoiceHeader: Record "Sales Invoice Header";
         DispatchLine: Record "MSDS Dispatch Line";
+        TempMSDSDocument: Record "MSDS Document" temporary;
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        ItemNos: List of [Code[20]];
+        SeenItems: Dictionary of [Code[20], Boolean];
         MissingItems: Text;
         ErrorText: Text;
     begin
         if Dispatch.Status <> Dispatch.Status::Failed then
             exit;
 
+        Customer.SetLoadFields("E-Mail", "Country/Region Code");
         if Customer.Get(Dispatch."Customer No.") then
             Dispatch."Recipient Email" := Customer."E-Mail";
 
         // The country or its language may have been fixed since the dispatch failed.
-        if Dispatch.Reason = Dispatch.Reason::Invoice then
+        if Dispatch.Reason = Dispatch.Reason::Invoice then begin
+            SalesInvoiceHeader.SetLoadFields("Ship-to Country/Region Code", "Sell-to Country/Region Code", "Sell-to Customer No.");
             if SalesInvoiceHeader.Get(Dispatch."Sales Invoice No.") then
                 SetInvoiceLanguage(Dispatch, SalesInvoiceHeader);
+        end;
 
         DispatchLine.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
+        DispatchLine.SetLoadFields("Item No.");
+        if DispatchLine.FindSet() then
+            repeat
+                if not SeenItems.ContainsKey(DispatchLine."Item No.") then begin
+                    SeenItems.Add(DispatchLine."Item No.", true);
+                    ItemNos.Add(DispatchLine."Item No.");
+                end;
+            until DispatchLine.Next() = 0;
+
+        MSDSDocumentMgt.FindActiveDocuments(ItemNos, Dispatch."Language Code", TempMSDSDocument);
+
+        DispatchLine.SetLoadFields();
         if DispatchLine.FindSet(true) then
             repeat
-                if not ResolveLineDocument(DispatchLine, Dispatch."Language Code") then
+                if not ResolveLineDocumentFromCache(DispatchLine, TempMSDSDocument) then
                     AppendToList(MissingItems, DispatchLine."Item No.");
                 DispatchLine.Modify();
             until DispatchLine.Next() = 0;
@@ -116,13 +140,15 @@ codeunit 50521 "MSDS Dispatch Mgt"
 
     procedure CreateUpdateDispatches(NewDocument: Record "MSDS Document")
     var
-        Customer: Record Customer;
-        SalesInvoiceHeader: Record "Sales Invoice Header";
+        Item: Record Item;
+        CountryRegion: Record "Country/Region";
+        ExistingDispatch: Record "MSDS Dispatch";
         MSDSSetup: Record "MSDS Setup";
-        MSDSCustomerHistory: Codeunit "MSDS Customer History";
+        ItemCustomerHistory: Query "MSDS Item Customer History";
+        MatchingCountries: Dictionary of [Code[10], Boolean];
         RecipientCountries: Dictionary of [Code[20], Code[10]];
-        InvoiceNos: List of [Code[20]];
-        InvoiceNo: Code[20];
+        RecipientEmails: Dictionary of [Code[20], Text[80]];
+        ExistingCustomers: Dictionary of [Code[20], Boolean];
         CustNo: Code[20];
         CountryCode: Code[10];
     begin
@@ -130,22 +156,56 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if not MSDSSetup.Enabled then
             exit;
 
-        // A customer gets the new document if an invoice of the last 12 months went to a country with its language.
-        MSDSCustomerHistory.FindInvoiceNos(NewDocument."Item No.", CalcDate(UpdateLookbackFormulaTok, Today()), InvoiceNos);
-        SalesInvoiceHeader.SetLoadFields("Sell-to Customer No.", "Ship-to Country/Region Code", "Sell-to Country/Region Code");
-        foreach InvoiceNo in InvoiceNos do
-            if SalesInvoiceHeader.Get(InvoiceNo) then
-                if not RecipientCountries.ContainsKey(SalesInvoiceHeader."Sell-to Customer No.") then begin
-                    CountryCode := GetInvoiceCountry(SalesInvoiceHeader);
-                    if GetCountryLanguage(CountryCode) = NewDocument."Language Code" then
-                        RecipientCountries.Add(SalesInvoiceHeader."Sell-to Customer No.", CountryCode);
-                end;
+        Item.SetLoadFields("MSDS Required");
+        if not Item.Get(NewDocument."Item No.") then
+            exit;
+        if not Item."MSDS Required" then
+            exit;
 
-        Customer.SetLoadFields("MSDS Dispatch Enabled", "E-Mail");
+        CountryRegion.SetRange("MSDS Language Code", NewDocument."Language Code");
+        CountryRegion.SetLoadFields(Code);
+        if CountryRegion.FindSet() then
+            repeat
+                MatchingCountries.Add(CountryRegion.Code, true);
+            until CountryRegion.Next() = 0;
+        if MatchingCountries.Count() = 0 then
+            exit;
+
+        // A customer gets the new document if an invoice of the last 12 months went to a country with its language.
+        ItemCustomerHistory.SetRange(ItemNoFilter, NewDocument."Item No.");
+        ItemCustomerHistory.SetFilter(PostingDateFilter, '>=%1', CalcDate(UpdateLookbackFormulaTok, Today()));
+        ItemCustomerHistory.SetFilter(CustomerEmail, '<>%1', '');
+        ItemCustomerHistory.Open();
+        while ItemCustomerHistory.Read() do
+            if not RecipientCountries.ContainsKey(ItemCustomerHistory.SellToCustomerNo) then begin
+                CountryCode := ItemCustomerHistory.ShipToCountryCode;
+                if CountryCode = '' then
+                    CountryCode := ItemCustomerHistory.SellToCountryCode;
+                if CountryCode = '' then
+                    CountryCode := ItemCustomerHistory.CustomerCountryCode;
+
+                if MatchingCountries.ContainsKey(CountryCode) then begin
+                    RecipientCountries.Add(ItemCustomerHistory.SellToCustomerNo, CountryCode);
+                    RecipientEmails.Add(ItemCustomerHistory.SellToCustomerNo, ItemCustomerHistory.CustomerEmail);
+                end;
+            end;
+        ItemCustomerHistory.Close();
+
+        if RecipientCountries.Count() = 0 then
+            exit;
+
+        ExistingDispatch.SetRange(Reason, ExistingDispatch.Reason::Update);
+        ExistingDispatch.SetRange("Trigger Document Entry No.", NewDocument."Entry No.");
+        ExistingDispatch.SetLoadFields("Customer No.");
+        if ExistingDispatch.FindSet() then
+            repeat
+                if not ExistingCustomers.ContainsKey(ExistingDispatch."Customer No.") then
+                    ExistingCustomers.Add(ExistingDispatch."Customer No.", true);
+            until ExistingDispatch.Next() = 0;
+
         foreach CustNo in RecipientCountries.Keys() do
-            if Customer.Get(CustNo) then
-                if Customer."MSDS Dispatch Enabled" and (Customer."E-Mail" <> '') and (not UpdateDispatchExists(CustNo, NewDocument."Entry No.")) then
-                    CreateUpdateDispatch(Customer, NewDocument, RecipientCountries.Get(CustNo));
+            if not ExistingCustomers.ContainsKey(CustNo) then
+                CreateUpdateDispatch(CustNo, RecipientEmails.Get(CustNo), NewDocument, RecipientCountries.Get(CustNo));
     end;
 
     procedure ShowSalesInvoice(Dispatch: Record "MSDS Dispatch")
@@ -165,30 +225,26 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch.SetRange(Reason, Dispatch.Reason::Update);
         Dispatch.SetFilter(Status, '%1|%2', Dispatch.Status::Queued, Dispatch.Status::Failed);
         Dispatch.SetRange("Trigger Document Entry No.", OldDocumentEntryNo);
-        if Dispatch.FindSet(true) then
-            repeat
-                Dispatch.Status := Dispatch.Status::Skipped;
-                Dispatch."Next Retry At" := 0DT;
-                Dispatch.Modify();
-            until Dispatch.Next() = 0;
+        if Dispatch.IsEmpty() then
+            exit;
+        Dispatch.ModifyAll("Next Retry At", 0DT);
+        Dispatch.ModifyAll(Status, Dispatch.Status::Skipped);
     end;
 
     local procedure CollectMSDSItems(SalesInvHdrNo: Code[20]; var ItemNos: List of [Code[20]])
     var
-        SalesInvoiceLine: Record "Sales Invoice Line";
-        Item: Record Item;
+        InvoiceMSDSItems: Query "MSDS Invoice MSDS Items";
+        SeenItems: Dictionary of [Code[20], Boolean];
     begin
-        SalesInvoiceLine.SetRange("Document No.", SalesInvHdrNo);
-        SalesInvoiceLine.SetRange(Type, SalesInvoiceLine.Type::Item);
-        SalesInvoiceLine.SetFilter("No.", '<>%1', '');
-        SalesInvoiceLine.SetLoadFields("No.");
-        Item.SetLoadFields("MSDS Required");
-        if SalesInvoiceLine.FindSet() then
-            repeat
-                if not ItemNos.Contains(SalesInvoiceLine."No.") then
-                    if Item.Get(SalesInvoiceLine."No.") and Item."MSDS Required" then
-                        ItemNos.Add(Item."No.");
-            until SalesInvoiceLine.Next() = 0;
+        InvoiceMSDSItems.SetRange(DocumentNoFilter, SalesInvHdrNo);
+        InvoiceMSDSItems.SetFilter(ItemNo, '<>%1', '');
+        InvoiceMSDSItems.Open();
+        while InvoiceMSDSItems.Read() do
+            if not SeenItems.ContainsKey(InvoiceMSDSItems.ItemNo) then begin
+                SeenItems.Add(InvoiceMSDSItems.ItemNo, true);
+                ItemNos.Add(InvoiceMSDSItems.ItemNo);
+            end;
+        InvoiceMSDSItems.Close();
     end;
 
     local procedure CreateInvoiceDispatchHeader(SalesInvoiceHeader: Record "Sales Invoice Header"; Customer: Record Customer; var Dispatch: Record "MSDS Dispatch")
@@ -244,7 +300,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         exit('');
     end;
 
-    local procedure CreateInvoiceDispatchLine(Dispatch: Record "MSDS Dispatch"; ItemNo: Code[20]; LineNo: Integer) Found: Boolean
+    local procedure CreateInvoiceDispatchLine(Dispatch: Record "MSDS Dispatch"; ItemNo: Code[20]; LineNo: Integer; var TempMSDSDocument: Record "MSDS Document" temporary) Found: Boolean
     var
         DispatchLine: Record "MSDS Dispatch Line";
     begin
@@ -252,16 +308,15 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine."Dispatch Entry No." := Dispatch."Entry No.";
         DispatchLine."Line No." := LineNo;
         DispatchLine."Item No." := ItemNo;
-        Found := ResolveLineDocument(DispatchLine, Dispatch."Language Code");
+        Found := ResolveLineDocumentFromCache(DispatchLine, TempMSDSDocument);
         DispatchLine.Insert(true);
     end;
 
-    local procedure ResolveLineDocument(var DispatchLine: Record "MSDS Dispatch Line"; LanguageCode: Code[10]): Boolean
-    var
-        MSDSDocument: Record "MSDS Document";
-        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+    local procedure ResolveLineDocumentFromCache(var DispatchLine: Record "MSDS Dispatch Line"; var TempMSDSDocument: Record "MSDS Document" temporary): Boolean
     begin
-        if not MSDSDocumentMgt.FindActiveDocument(DispatchLine."Item No.", LanguageCode, MSDSDocument) then begin
+        TempMSDSDocument.Reset();
+        TempMSDSDocument.SetRange("Item No.", DispatchLine."Item No.");
+        if not TempMSDSDocument.FindFirst() then begin
             DispatchLine."MSDS Document Entry No." := 0;
             DispatchLine."Version No." := '';
             DispatchLine."File Name" := '';
@@ -269,7 +324,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
             exit(false);
         end;
 
-        SetLineDocument(DispatchLine, MSDSDocument);
+        SetLineDocument(DispatchLine, TempMSDSDocument);
         exit(true);
     end;
 
@@ -281,17 +336,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine."Line Status" := DispatchLine."Line Status"::Ready;
     end;
 
-    local procedure UpdateDispatchExists(CustomerNo: Code[20]; DocumentEntryNo: Integer): Boolean
-    var
-        Dispatch: Record "MSDS Dispatch";
-    begin
-        Dispatch.SetRange("Customer No.", CustomerNo);
-        Dispatch.SetRange(Reason, Dispatch.Reason::Update);
-        Dispatch.SetRange("Trigger Document Entry No.", DocumentEntryNo);
-        exit(not Dispatch.IsEmpty());
-    end;
-
-    local procedure CreateUpdateDispatch(Customer: Record Customer; NewDocument: Record "MSDS Document"; CountryCode: Code[10])
+    local procedure CreateUpdateDispatch(CustomerNo: Code[20]; RecipientEmail: Text[80]; NewDocument: Record "MSDS Document"; CountryCode: Code[10])
     var
         Dispatch: Record "MSDS Dispatch";
         DispatchLine: Record "MSDS Dispatch Line";
@@ -300,8 +345,8 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch.Reason := Dispatch.Reason::Update;
         Dispatch.Status := Dispatch.Status::Queued;
         Dispatch."Trigger Document Entry No." := NewDocument."Entry No.";
-        Dispatch."Customer No." := Customer."No.";
-        Dispatch."Recipient Email" := Customer."E-Mail";
+        Dispatch."Customer No." := CustomerNo;
+        Dispatch."Recipient Email" := RecipientEmail;
         Dispatch."Country/Region Code" := CountryCode;
         Dispatch."Language Code" := NewDocument."Language Code";
         Dispatch.Insert(true);
