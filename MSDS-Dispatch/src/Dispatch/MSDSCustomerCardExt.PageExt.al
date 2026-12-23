@@ -11,12 +11,7 @@ pageextension 50536 "MSDS Customer Card Ext" extends "Customer Card"
             field("MSDS Dispatch Enabled"; Rec."MSDS Dispatch Enabled")
             {
                 ApplicationArea = All;
-                ToolTip = 'Specifies whether MSDS dispatch is enabled for the customer.';
-            }
-            field("MSDS Recipient Email"; Rec."MSDS Recipient Email")
-            {
-                ApplicationArea = All;
-                ToolTip = 'Specifies the email address of the MSDS recipient.';
+                ToolTip = 'Specifies whether MSDS documents are sent to the customer. They are sent to the email on the customer card.';
             }
         }
     }

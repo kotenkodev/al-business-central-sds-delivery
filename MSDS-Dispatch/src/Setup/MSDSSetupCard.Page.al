@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Setup;
 
+using Microsoft.Foundation.Address;
 using System.Threading;
 
 page 50535 "MSDS Setup Card"
@@ -35,10 +36,6 @@ page 50535 "MSDS Setup Card"
                 field(Enabled; Rec.Enabled)
                 {
                     ToolTip = 'Specifies whether MSDS dispatch is enabled.';
-                }
-                field("Default Language Code"; Rec."Default Language Code")
-                {
-                    ToolTip = 'Specifies the fallback language when the customer language has no MSDS.';
                 }
                 field("Warning Days"; Rec."Warning Days")
                 {
@@ -164,6 +161,17 @@ page 50535 "MSDS Setup Card"
                     MSDSInstall.FilterMSDSJobQueueEntries(JobQueueEntry);
                     Page.Run(Page::"Job Queue Entries", JobQueueEntry);
                 end;
+            }
+        }
+        area(Navigation)
+        {
+            action(CountryLanguages)
+            {
+                ApplicationArea = All;
+                Caption = 'Countries/Regions';
+                Image = CountryRegion;
+                RunObject = page "Countries/Regions";
+                ToolTip = 'Opens the countries and regions to set the MSDS language for each country of delivery.';
             }
         }
     }

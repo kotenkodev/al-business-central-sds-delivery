@@ -74,20 +74,11 @@ codeunit 50520 "MSDS Document Mgt"
     end;
 
     procedure FindActiveDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document"): Boolean
-    var
-        MSDSSetup: Record "MSDS Setup";
     begin
-        if FindByLanguage(ItemNo, LanguageCode, MSDSDocument) then
-            exit(true);
-
-        MSDSSetup.GetSetup();
-        if (MSDSSetup."Default Language Code" = '') or (MSDSSetup."Default Language Code" = LanguageCode) then
+        // No fallback to another language: REACH requires the language of the country of delivery.
+        if LanguageCode = '' then
             exit(false);
-        exit(FindByLanguage(ItemNo, MSDSSetup."Default Language Code", MSDSDocument));
-    end;
 
-    local procedure FindByLanguage(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document"): Boolean
-    begin
         MSDSDocument.Reset();
         MSDSDocument.SetRange("Item No.", ItemNo);
         MSDSDocument.SetRange("Language Code", LanguageCode);

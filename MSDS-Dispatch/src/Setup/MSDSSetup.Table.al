@@ -2,7 +2,6 @@ namespace MsdsDispatch.Setup;
 
 using MsdsDispatch.Senders;
 using MsdsDispatch.Storage;
-using System.Globalization;
 
 table 50500 "MSDS Setup"
 {
@@ -19,11 +18,6 @@ table 50500 "MSDS Setup"
         {
             Caption = 'Enabled';
             InitValue = true;
-        }
-        field(3; "Default Language Code"; Code[10])
-        {
-            Caption = 'Default Language Code';
-            TableRelation = Language;
         }
         field(4; "Warning Days"; Integer)
         {

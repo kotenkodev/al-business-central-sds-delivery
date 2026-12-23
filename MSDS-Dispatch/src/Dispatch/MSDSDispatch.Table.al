@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Dispatch;
 
+using Microsoft.Foundation.Address;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.History;
 
@@ -85,6 +86,12 @@ table 50502 "MSDS Dispatch"
             Caption = 'Next Retry At';
             DataClassification = SystemMetadata;
             Editable = false;
+        }
+        field(15; "Country/Region Code"; Code[10])
+        {
+            Caption = 'Country/Region Code';
+            TableRelation = "Country/Region";
+            DataClassification = CustomerContent;
         }
     }
 

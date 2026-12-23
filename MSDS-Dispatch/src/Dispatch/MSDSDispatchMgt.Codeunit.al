@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Dispatch;
 
+using Microsoft.Foundation.Address;
 using Microsoft.Inventory.Item;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.History;
@@ -16,7 +17,9 @@ codeunit 50521 "MSDS Dispatch Mgt"
 
     var
         UpdateLookbackFormulaTok: Label '<-12M>', Locked = true;
-        NoRecipientEmailErr: Label 'No recipient email', Comment = 'Error text in the dispatch when the customer has no MSDS email';
+        NoRecipientEmailErr: Label 'No recipient email', Comment = 'Error text in the dispatch when the customer has no email';
+        NoCountryErr: Label 'No country of delivery', Comment = 'Error text in the dispatch when neither the invoice nor the customer has a country';
+        NoCountryLanguageErr: Label 'No MSDS language for country %1', Comment = '%1 = Country/Region Code';
         MissingMSDSErr: Label 'Missing MSDS: %1', Comment = '%1 = list of item numbers without an active MSDS';
 
     procedure CreateInvoiceDispatch(SalesInvHdrNo: Code[20])
@@ -64,7 +67,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
                 AppendToList(MissingItems, ItemNo);
         end;
 
-        ErrorText := BuildDispatchErrorText(Dispatch."Recipient Email", MissingItems);
+        ErrorText := BuildDispatchErrorText(Dispatch, MissingItems);
         if ErrorText <> '' then begin
             Dispatch.Status := Dispatch.Status::Failed;
             Dispatch."Error Text" := CopyStr(ErrorText, 1, MaxStrLen(Dispatch."Error Text"));
@@ -75,6 +78,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
     procedure RetryDispatch(var Dispatch: Record "MSDS Dispatch")
     var
         Customer: Record Customer;
+        SalesInvoiceHeader: Record "Sales Invoice Header";
         DispatchLine: Record "MSDS Dispatch Line";
         MissingItems: Text;
         ErrorText: Text;
@@ -83,7 +87,12 @@ codeunit 50521 "MSDS Dispatch Mgt"
             exit;
 
         if Customer.Get(Dispatch."Customer No.") then
-            Dispatch."Recipient Email" := Customer."MSDS Recipient Email";
+            Dispatch."Recipient Email" := Customer."E-Mail";
+
+        // The country or its language may have been fixed since the dispatch failed.
+        if Dispatch.Reason = Dispatch.Reason::Invoice then
+            if SalesInvoiceHeader.Get(Dispatch."Sales Invoice No.") then
+                SetInvoiceLanguage(Dispatch, SalesInvoiceHeader);
 
         DispatchLine.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
         if DispatchLine.FindSet(true) then
@@ -93,7 +102,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
                 DispatchLine.Modify();
             until DispatchLine.Next() = 0;
 
-        ErrorText := BuildDispatchErrorText(Dispatch."Recipient Email", MissingItems);
+        ErrorText := BuildDispatchErrorText(Dispatch, MissingItems);
         if ErrorText = '' then begin
             Dispatch.Status := Dispatch.Status::Queued;
             Dispatch."Next Retry At" := 0DT;
@@ -108,22 +117,35 @@ codeunit 50521 "MSDS Dispatch Mgt"
     procedure CreateUpdateDispatches(NewDocument: Record "MSDS Document")
     var
         Customer: Record Customer;
+        SalesInvoiceHeader: Record "Sales Invoice Header";
         MSDSSetup: Record "MSDS Setup";
         MSDSCustomerHistory: Codeunit "MSDS Customer History";
-        CustomerNos: List of [Code[20]];
+        RecipientCountries: Dictionary of [Code[20], Code[10]];
+        InvoiceNos: List of [Code[20]];
+        InvoiceNo: Code[20];
         CustNo: Code[20];
+        CountryCode: Code[10];
     begin
         MSDSSetup.GetSetup();
         if not MSDSSetup.Enabled then
             exit;
 
-        MSDSCustomerHistory.FindCustomerNos(NewDocument."Item No.", CalcDate(UpdateLookbackFormulaTok, Today()), CustomerNos);
-        Customer.SetLoadFields("MSDS Dispatch Enabled", "MSDS Recipient Email", "Language Code");
+        // A customer gets the new document if an invoice of the last 12 months went to a country with its language.
+        MSDSCustomerHistory.FindInvoiceNos(NewDocument."Item No.", CalcDate(UpdateLookbackFormulaTok, Today()), InvoiceNos);
+        SalesInvoiceHeader.SetLoadFields("Sell-to Customer No.", "Ship-to Country/Region Code", "Sell-to Country/Region Code");
+        foreach InvoiceNo in InvoiceNos do
+            if SalesInvoiceHeader.Get(InvoiceNo) then
+                if not RecipientCountries.ContainsKey(SalesInvoiceHeader."Sell-to Customer No.") then begin
+                    CountryCode := GetInvoiceCountry(SalesInvoiceHeader);
+                    if GetCountryLanguage(CountryCode) = NewDocument."Language Code" then
+                        RecipientCountries.Add(SalesInvoiceHeader."Sell-to Customer No.", CountryCode);
+                end;
 
-        foreach CustNo in CustomerNos do
+        Customer.SetLoadFields("MSDS Dispatch Enabled", "E-Mail");
+        foreach CustNo in RecipientCountries.Keys() do
             if Customer.Get(CustNo) then
-                if IsUpdateRecipient(Customer, NewDocument) and (not UpdateDispatchExists(CustNo, NewDocument."Entry No.")) then
-                    CreateUpdateDispatch(Customer, NewDocument);
+                if Customer."MSDS Dispatch Enabled" and (Customer."E-Mail" <> '') and (not UpdateDispatchExists(CustNo, NewDocument."Entry No.")) then
+                    CreateUpdateDispatch(Customer, NewDocument, RecipientCountries.Get(CustNo));
     end;
 
     procedure SkipQueuedUpdatesForDocument(OldDocumentEntryNo: Integer)
@@ -167,12 +189,47 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch.Status := Dispatch.Status::Queued;
         Dispatch."Sales Invoice No." := SalesInvoiceHeader."No.";
         Dispatch."Customer No." := Customer."No.";
-        Dispatch."Recipient Email" := Customer."MSDS Recipient Email";
-        if SalesInvoiceHeader."Language Code" <> '' then
-            Dispatch."Language Code" := SalesInvoiceHeader."Language Code"
-        else
-            Dispatch."Language Code" := Customer."Language Code";
+        Dispatch."Recipient Email" := Customer."E-Mail";
+        SetInvoiceLanguage(Dispatch, SalesInvoiceHeader);
         Dispatch.Insert(true);
+    end;
+
+    local procedure SetInvoiceLanguage(var Dispatch: Record "MSDS Dispatch"; SalesInvoiceHeader: Record "Sales Invoice Header")
+    begin
+        Dispatch."Country/Region Code" := GetInvoiceCountry(SalesInvoiceHeader);
+        Dispatch."Language Code" := GetCountryLanguage(Dispatch."Country/Region Code");
+    end;
+
+    local procedure GetInvoiceCountry(SalesInvoiceHeader: Record "Sales Invoice Header"): Code[10]
+    begin
+        exit(ResolveCountry(SalesInvoiceHeader."Ship-to Country/Region Code", SalesInvoiceHeader."Sell-to Country/Region Code", SalesInvoiceHeader."Sell-to Customer No."));
+    end;
+
+    local procedure ResolveCountry(ShipToCountryCode: Code[10]; SellToCountryCode: Code[10]; CustomerNo: Code[20]): Code[10]
+    var
+        Customer: Record Customer;
+    begin
+        // REACH: the MSDS must be in the language of the country where the product is placed on the market.
+        if ShipToCountryCode <> '' then
+            exit(ShipToCountryCode);
+        if SellToCountryCode <> '' then
+            exit(SellToCountryCode);
+        Customer.SetLoadFields("Country/Region Code");
+        if Customer.Get(CustomerNo) then
+            exit(Customer."Country/Region Code");
+        exit('');
+    end;
+
+    local procedure GetCountryLanguage(CountryCode: Code[10]): Code[10]
+    var
+        CountryRegion: Record "Country/Region";
+    begin
+        if CountryCode = '' then
+            exit('');
+        CountryRegion.SetLoadFields("MSDS Language Code");
+        if CountryRegion.Get(CountryCode) then
+            exit(CountryRegion."MSDS Language Code");
+        exit('');
     end;
 
     local procedure CreateInvoiceDispatchLine(Dispatch: Record "MSDS Dispatch"; ItemNo: Code[20]; LineNo: Integer) Found: Boolean
@@ -212,20 +269,6 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine."Line Status" := DispatchLine."Line Status"::Ready;
     end;
 
-    local procedure IsUpdateRecipient(Customer: Record Customer; NewDocument: Record "MSDS Document"): Boolean
-    var
-        ResolvedDocument: Record "MSDS Document";
-        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
-    begin
-        if (not Customer."MSDS Dispatch Enabled") or (Customer."MSDS Recipient Email" = '') then
-            exit(false);
-
-        // The customer only gets the new document if it is the one their language resolves to.
-        if not MSDSDocumentMgt.FindActiveDocument(NewDocument."Item No.", Customer."Language Code", ResolvedDocument) then
-            exit(false);
-        exit(ResolvedDocument."Entry No." = NewDocument."Entry No.");
-    end;
-
     local procedure UpdateDispatchExists(CustomerNo: Code[20]; DocumentEntryNo: Integer): Boolean
     var
         Dispatch: Record "MSDS Dispatch";
@@ -236,7 +279,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         exit(not Dispatch.IsEmpty());
     end;
 
-    local procedure CreateUpdateDispatch(Customer: Record Customer; NewDocument: Record "MSDS Document")
+    local procedure CreateUpdateDispatch(Customer: Record Customer; NewDocument: Record "MSDS Document"; CountryCode: Code[10])
     var
         Dispatch: Record "MSDS Dispatch";
         DispatchLine: Record "MSDS Dispatch Line";
@@ -246,8 +289,9 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch.Status := Dispatch.Status::Queued;
         Dispatch."Trigger Document Entry No." := NewDocument."Entry No.";
         Dispatch."Customer No." := Customer."No.";
-        Dispatch."Recipient Email" := Customer."MSDS Recipient Email";
-        Dispatch."Language Code" := Customer."Language Code";
+        Dispatch."Recipient Email" := Customer."E-Mail";
+        Dispatch."Country/Region Code" := CountryCode;
+        Dispatch."Language Code" := NewDocument."Language Code";
         Dispatch.Insert(true);
 
         DispatchLine.Init();
@@ -258,12 +302,20 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine.Insert(true);
     end;
 
-    local procedure BuildDispatchErrorText(RecipientEmail: Text; MissingItems: Text) ErrorText: Text
+    local procedure BuildDispatchErrorText(Dispatch: Record "MSDS Dispatch"; MissingItems: Text) ErrorText: Text
     begin
-        if RecipientEmail = '' then
+        if Dispatch."Recipient Email" = '' then
             ErrorText := NoRecipientEmailErr;
-        if MissingItems <> '' then
-            AppendToList(ErrorText, StrSubstNo(MissingMSDSErr, MissingItems), '; ');
+
+        // Without a language every item is missing, so the language error replaces the item list.
+        if Dispatch."Language Code" = '' then begin
+            if Dispatch."Country/Region Code" = '' then
+                AppendToList(ErrorText, NoCountryErr, '; ')
+            else
+                AppendToList(ErrorText, StrSubstNo(NoCountryLanguageErr, Dispatch."Country/Region Code"), '; ');
+        end else
+            if MissingItems <> '' then
+                AppendToList(ErrorText, StrSubstNo(MissingMSDSErr, MissingItems), '; ');
     end;
 
     local procedure AppendToList(var List: Text; Value: Text)

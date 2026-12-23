@@ -42,6 +42,10 @@ page 50533 "MSDS Dispatch Card"
                 {
                     ToolTip = 'Specifies the recipient email address.';
                 }
+                field("Country/Region Code"; Rec."Country/Region Code")
+                {
+                    ToolTip = 'Specifies the country of delivery that the MSDS language was taken from.';
+                }
                 field("Language Code"; Rec."Language Code")
                 {
                     ToolTip = 'Specifies the language code used to look up MSDS documents.';

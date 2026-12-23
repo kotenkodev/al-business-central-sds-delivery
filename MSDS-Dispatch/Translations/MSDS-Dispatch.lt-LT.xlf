@@ -9,6 +9,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 284764054 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Country/Region Code</source>
+          <target state="translated">Šalies/regiono kodas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Country/Region Code - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4286484243 - Field 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Created At</source>
           <target state="translated">Sukurta</target>
@@ -147,10 +153,22 @@
           <note from="Developer" annotates="general" priority="2">%1 = list of item numbers without an active MSDS</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType MissingMSDSErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 3450027040" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No country of delivery</source>
+          <target state="translated">Nenurodyta pristatymo šalis</target>
+          <note from="Developer" annotates="general" priority="2">Error text in the dispatch when neither the invoice nor the customer has a country</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoCountryErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 1125599106" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No MSDS language for country %1</source>
+          <target state="translated">Šaliai %1 nenurodyta MSDS kalba</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Country/Region Code</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoCountryLanguageErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 4031463621" size-unit="char" translate="yes" xml:space="preserve">
           <source>No recipient email</source>
           <target state="translated">Nėra gavėjo el. pašto</target>
-          <note from="Developer" annotates="general" priority="2">Error text in the dispatch when the customer has no MSDS email</note>
+          <note from="Developer" annotates="general" priority="2">Error text in the dispatch when the customer has no email</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoRecipientEmailErr</note>
         </trans-unit>
         <trans-unit id="Page 3143201031 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
@@ -164,6 +182,12 @@
           <target state="translated">Bendra</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control General - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Control 284764054 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the country of delivery that the MSDS language was taken from.</source>
+          <target state="translated">Nurodo pristatymo šalį, pagal kurią parinkta MSDS kalba.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Country/Region Code - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3143201031 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies when the dispatch was created.</source>
@@ -303,6 +327,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 242776125 - Control 284764054 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the country of delivery that the MSDS language was taken from.</source>
+          <target state="translated">Nurodo pristatymo šalį, pagal kurią parinkta MSDS kalba.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Control Country/Region Code - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 242776125 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies when the dispatch was created.</source>
           <target state="translated">Nurodo, kada sukurtas siuntimas.</target>
@@ -400,28 +430,16 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action Retry - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 3753362068 - Control 3383640320 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
-          <source>Specifies whether MSDS dispatch is enabled for the customer.</source>
-          <target state="translated">Nurodo, ar klientui įjungtas MSDS siuntimas.</target>
+          <source>Specifies whether MSDS documents are sent to the customer. They are sent to the email on the customer card.</source>
+          <target state="translated">Nurodo, ar MSDS dokumentai siunčiami klientui. Jie siunčiami kliento kortelėje nurodytu el. pašto adresu.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Customer Card Ext - Control MSDS Dispatch Enabled - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="PageExtension 3753362068 - Control 2741080762 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
-          <source>Specifies the email address of the MSDS recipient.</source>
-          <target state="translated">Nurodo MSDS gavėjo el. pašto adresą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Customer Card Ext - Control MSDS Recipient Email - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="TableExtension 508626664 - Field 3383640320 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 1994964448">
           <source>MSDS Dispatch Enabled</source>
           <target state="translated">MSDS siuntimas įjungtas</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Customer Ext - Field MSDS Dispatch Enabled - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="TableExtension 508626664 - Field 2741080762 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 1994964448">
-          <source>MSDS Recipient Email</source>
-          <target state="translated">MSDS gavėjo el. paštas</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Customer Ext - Field MSDS Recipient Email - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 3686140191 - EnumValue 821689635 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Invoice</source>
@@ -1065,12 +1083,6 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Setup - Field Azure Storage Account - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 1480717346 - Field 2066782256 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Default Language Code</source>
-          <target state="translated">Numatytasis kalbos kodas</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Setup - Field Default Language Code - Property Caption</note>
-        </trans-unit>
         <trans-unit id="Table 1480717346 - Field 2891538263 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Enabled</source>
           <target state="translated">Įjungta</target>
@@ -1233,12 +1245,6 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Control General - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 3075522022 - Control 2066782256 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the fallback language when the customer language has no MSDS.</source>
-          <target state="translated">Nurodo atsarginę kalbą, kai kliento kalba MSDS nėra.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Control Default Language Code - Property ToolTip</note>
-        </trans-unit>
         <trans-unit id="Page 3075522022 - Control 2891538263 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies whether MSDS dispatch is enabled.</source>
           <target state="translated">Nurodo, ar įjungtas MSDS siuntimas.</target>
@@ -1262,6 +1268,18 @@
           <target state="translated">Nurodo, prieš kiek dienų iki galiojimo pabaigos rodomas įspėjimas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Control Warning Days - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3075522022 - Action 3716292363 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the countries and regions to set the MSDS language for each country of delivery.</source>
+          <target state="translated">Atidaro šalių ir regionų sąrašą, kad kiekvienai pristatymo šaliai būtų nustatyta MSDS kalba.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Action CountryLanguages - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3075522022 - Action 3716292363 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Countries/Regions</source>
+          <target state="translated">Šalys/regionai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Action CountryLanguages - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3075522022 - Action 931622227 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Puts the MSDS background Job Queue entries on hold.</source>
@@ -1298,6 +1316,18 @@
           <target state="translated">Darbų eilės įrašai</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Action OpenJobQueueEntries - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 3499794798 - Control 3039878850 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 105737358">
+          <source>Specifies the language of the MSDS documents sent for deliveries to this country or region. If it is blank, MSDS dispatches for the country fail.</source>
+          <target state="translated">Nurodo MSDS dokumentų, siunčiamų pristatant į šią šalį ar regioną, kalbą. Jei laukas tuščias, MSDS siuntimai į šią šalį nepavyksta.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Countries/Regions Ext - Control MSDS Language Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 2211765409 - Field 3039878850 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 4148176377">
+          <source>MSDS Language Code</source>
+          <target state="translated">MSDS kalbos kodas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Country/Region Ext - Field MSDS Language Code - Property Caption</note>
         </trans-unit>
         <trans-unit id="Codeunit 986847174 - NamedType 2456682063" size-unit="char" translate="yes" xml:space="preserve">
           <source>Document %1 has no content.</source>

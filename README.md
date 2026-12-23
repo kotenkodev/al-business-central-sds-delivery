@@ -41,19 +41,24 @@ al-bc-msds/
    `Superseded`. Only one document per item and language can be `Active`.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
    (reason `Invoice`) with a line per unique item that has `MSDS Required`. Nothing is created when MSDS dispatch is off
-   in the setup or for the customer. A missing recipient email or a missing active MSDS marks the dispatch `Failed`;
-   the invoice is never blocked or rolled back.
+   in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
+   language or a missing active MSDS marks the dispatch `Failed`; the invoice is never blocked or rolled back.
 3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Each `Queued` dispatch is sent in its own
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
-   the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email and documents and queues it again.
+   the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents and
+   queues it again.
 4. **New version.** Activating a document that replaces an earlier one queues an `Update` dispatch for every customer
-   who bought the item in the last 12 months and whose language resolves to the new document. Queued or failed
-   updates for the replaced document are marked `Skipped`.
+   who was invoiced the item in the last 12 months for delivery to a country with the language of the new document.
+   Queued or failed updates for the replaced document are marked `Skipped`.
 5. **Expiry.** A daily job (`MSDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
    Expired documents are not sent.
 
-Language fallback: a dispatch uses the document in the customer's (or invoice's) language, and falls back to
-`Default Language Code` from the setup.
+Language: REACH requires the MSDS in the official language of the country where the product is placed on the market,
+so the language comes from the country of delivery, not from the customer's `Language Code`. The country is the
+invoice's `Ship-to Country/Region Code`, then its `Sell-to Country/Region Code`, then the customer's
+`Country/Region Code`. **Countries/Regions** (opened from the setup) gives each country its `MSDS Language Code`. There
+is no fallback language: without a country, without a language for it or without an active MSDS in it, the dispatch
+is `Failed`.
 
 ## Design decisions
 
@@ -88,6 +93,8 @@ Language fallback: a dispatch uses the document in the customer's (or invoice's)
 | `50509` | Enum | MSDS Line Status | `Dispatch/MSDSLineStatus.Enum.al` |
 | `50510` | Enum | MSDS Sender Type | `Senders/MSDSSenderType.Enum.al` |
 | `50511` | Enum | MSDS Storage Type | `Storage/MSDSStorageType.Enum.al` |
+| `50512` | TableExtension | MSDS Country/Region Ext | `Setup/MSDSCountryRegionExt.TableExt.al` |
+| `50513` | PageExtension | MSDS Countries/Regions Ext | `Setup/MSDSCountriesRegionsExt.PageExt.al` |
 | — | Interface | MSDS Sender | `Senders/MSDSSender.Interface.al` |
 | — | Interface | MSDS File Storage | `Storage/MSDSFileStorage.Interface.al` |
 | `50520` | Codeunit | MSDS Document Mgt | `Documents/MSDSDocumentMgt.Codeunit.al` |
@@ -135,6 +142,7 @@ Language fallback: a dispatch uses the document in the customer's (or invoice's)
 | `50560` | Page | MSDS Demo Data | `Demo/MSDSDemoData.Page.al` |
 | `50561` | Codeunit | MSDS Demo Data | `Demo/MSDSDemoData.Codeunit.al` |
 | `50562` | Codeunit | MSDS Sender Stub | `Doubles/MSDSSenderStub.Codeunit.al` |
+| `50563` | Codeunit (Test) | MSDS Test Language | `Tests/MSDSTestLanguage.Codeunit.al` |
 
 ## Local development
 
@@ -172,8 +180,9 @@ from the **AL Test Tool** page in BC (codeunits `50551`–`50556`, `50559`).
 
 ### Demo data
 
-The page **MSDS Demo Data (Debug)** (`50560`, test app) seeds languages, items `CHEM-001`…`CHEM-004` and
-`NONCHEM-001`, edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-FALLBACK`, `CUST-NO-EMAIL`, `CUST-DISABLED`)
+The page **MSDS Demo Data (Debug)** (`50560`, test app) seeds languages, the MSDS language of `US`, `DE` and `UA`,
+items `CHEM-001`…`CHEM-004` and `NONCHEM-001`, edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-UA-NOMSDS`,
+`CUST-NO-EMAIL`, `CUST-DISABLED`)
 and draft invoices `MSDS-DEMO-INV-1`…`4`. It can also download a sample PDF and clear the demo data again.
 
 ## Translations
