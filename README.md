@@ -24,6 +24,7 @@ al-bc-msds/
 │     ├─ Doubles/          sender stubs, event subscriber mock
 │     └─ Demo/             demo data page and codeunit
 ├─ scripts/                local build, publish and test against the Docker container
+│  └─ agent/               permission set generator and XLIFF sync (Python)
 ├─ .AL-Go/, .github/       AL-Go for GitHub CI/CD
 ├─ docker-compose.yml      Azurite (local Azure Blob emulator) on port 10000
 └─ msds-dispatch.code-workspace
@@ -189,8 +190,26 @@ and draft invoices `MSDS-DEMO-INV-1`…`4`. It can also download a sample PDF an
 
 The main app has the `TranslationFile` feature on: every build regenerates `Translations/MSDS-Dispatch.g.xlf`
 (not in git) with all captions, tooltips and labels. `Translations/MSDS-Dispatch.lt-LT.xlf` holds the Lithuanian
-targets. After adding or changing a caption, tooltip or label, build once and add the new units to the `lt-LT` file,
-for example with the XLIFF Sync extension. Labels with `Locked = true` are not translated.
+targets. After adding or changing a caption, tooltip or label, build once and sync the `lt-LT` file:
+
+```powershell
+python -I scripts/agent/xlf_sync.py                 # keeps targets, adds and drops units, lists untranslated ones
+python -I scripts/agent/xlf_sync.py new-lt.json     # also fills targets from a {"English": "Lietuviškai"} map
+```
+
+It exits with 1 while units are untranslated. Labels with `Locked = true` are not translated.
+
+## Permission sets
+
+`MSDS ADMIN`, `MSDS USER` and `MSDS VIEW` are generated from the objects under `MSDS-Dispatch/src`; after adding or
+renaming a table, page, codeunit, query or report run:
+
+```powershell
+python -I scripts/agent/permissionset.py
+```
+
+The table data of each set is in `TABLE_DATA` in the script. A table missing there gets `RIMD` in ADMIN and `R` in
+USER and VIEW, and the script lists it.
 
 A user switches the language in **My Settings → Language**. The email to the customer is built in the language of
 the session that sends it (the job queue user), not in the customer's language.

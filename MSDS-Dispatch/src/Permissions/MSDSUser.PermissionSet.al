@@ -3,7 +3,9 @@ namespace MsdsDispatch.Permissions;
 using MsdsDispatch.Dispatch;
 using MsdsDispatch.Documents;
 using MsdsDispatch.RoleCenter;
+using MsdsDispatch.Senders;
 using MsdsDispatch.Setup;
+using MsdsDispatch.Storage;
 
 permissionset 50542 "MSDS USER"
 {
@@ -11,14 +13,34 @@ permissionset 50542 "MSDS USER"
     Caption = 'MSDS User';
 
     Permissions =
-        tabledata "MSDS Setup" = R,
-        tabledata "MSDS Document" = R,
+        tabledata "MSDS Activities Cue" = RI,
         tabledata "MSDS Dispatch" = RIM,
         tabledata "MSDS Dispatch Line" = RIM,
-        tabledata "MSDS Activities Cue" = RI,
+        tabledata "MSDS Document" = R,
+        tabledata "MSDS Setup" = R,
         table "MSDS Activities Cue" = X,
-        table "MSDS Setup" = X,
-        table "MSDS Document" = X,
         table "MSDS Dispatch" = X,
-        table "MSDS Dispatch Line" = X;
+        table "MSDS Dispatch Line" = X,
+        table "MSDS Document" = X,
+        table "MSDS Setup" = X,
+        page "MSDS Activities" = X,
+        page "MSDS Dispatch Card" = X,
+        page "MSDS Dispatch Lines" = X,
+        page "MSDS Dispatch List" = X,
+        page "MSDS Document Card" = X,
+        page "MSDS Document List" = X,
+        page "MSDS Setup Card" = X,
+        codeunit "MSDS Customer History" = X,
+        codeunit "MSDS Dispatch Mgt" = X,
+        codeunit "MSDS Dispatch Processor" = X,
+        codeunit "MSDS Document Mgt" = X,
+        codeunit "MSDS Expiry Check" = X,
+        codeunit "MSDS Install" = X,
+        codeunit "MSDS Process Dispatch" = X,
+        codeunit "MSDS Sales Subscribers" = X,
+        codeunit "MSDS Sender Email" = X,
+        codeunit "MSDS Storage Azure Blob" = X,
+        codeunit "MSDS Storage Blob" = X,
+        codeunit "MSDS Storage External" = X,
+        codeunit "MSDS Telemetry" = X;
 }
