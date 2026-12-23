@@ -128,6 +128,31 @@ codeunit 50555 "MSDS Test Update"
     end;
 
     [Test]
+    procedure ItemWithoutMSDSRequiredGetsNoUpdate()
+    var
+        Customer: Record Customer;
+        Item: Record Item;
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocument1: Record "MSDS Document";
+        MSDSDocument2: Record "MSDS Document";
+        LangCode: Code[10];
+    begin
+        MSDSTestLibrary.EnsureMSDSEnabled();
+        LangCode := MSDSTestLibrary.GetTestLanguageCode();
+        MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LangCode));
+        MSDSTestLibrary.CreateMSDSItem(Item, false);
+        MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
+
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V1', MSDSDocument1);
+
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V2', MSDSDocument2);
+
+        MSDSDispatch.SetRange("Customer No.", Customer."No.");
+        MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
+        Assert.RecordIsEmpty(MSDSDispatch);
+    end;
+
+    [Test]
     procedure MultipleCustomersGetUpdateWithoutEntryNoCollision()
     var
         Customer1: Record Customer;

@@ -245,6 +245,40 @@ codeunit 50553 "MSDS Test Processing"
     end;
 
     [Test]
+    procedure DisabledMSDSKeepsQueuedDispatchesUnsent()
+    var
+        Item: Record Item;
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocument: Record "MSDS Document";
+        MSDSSetup: Record "MSDS Setup";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
+        InvNo: Code[20];
+    begin
+        ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
+        MSDSSetup.GetSetup();
+        MSDSSetup.Enabled := false;
+        MSDSSetup.Modify();
+        Commit();
+
+        Codeunit.Run(Codeunit::"MSDS Dispatch Processor");
+        MSDSDispatchProcessor.ProcessAllNow();
+
+        MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(MSDSDispatch.Status::Queued, MSDSDispatch.Status, 'A queued dispatch must not be sent while MSDS is disabled.');
+        Assert.AreEqual(0DT, MSDSDispatch."Sent At", 'Sent At must stay empty while MSDS is disabled.');
+
+        ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
+        MSDSDispatchProcessor.ProcessAllNow();
+
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(MSDSDispatch.Status::Sent, MSDSDispatch.Status, 'The dispatch must be sent once MSDS is enabled again.');
+    end;
+
+    [Test]
     procedure RetryDispatchResetsRetryCountAfterMaxRetries()
     var
         Item: Record Item;
