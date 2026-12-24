@@ -123,7 +123,7 @@ codeunit 50553 "MSDS Test Processing"
     end;
 
     [Test]
-    procedure RetryDispatchReturnsFailedToQueuedWhenFixed()
+    procedure ActivatingMissingMSDSQueuesFailedDispatch()
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
@@ -142,9 +142,8 @@ codeunit 50553 "MSDS Test Processing"
 
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument);
 
-        MSDSDispatchMgt.RetryDispatch(MSDSDispatch);
-
-        Assert.AreEqual(MSDSDispatch.Status::Queued, MSDSDispatch.Status, 'RetryDispatch should return dispatch to Queued.');
+        MSDSDispatch.Get(MSDSDispatch."Entry No.");
+        Assert.AreEqual(MSDSDispatch.Status::Queued, MSDSDispatch.Status, 'Activating the missing MSDS should return the dispatch to Queued.');
         Assert.AreEqual('', MSDSDispatch."Error Text", 'Error Text should be cleared.');
         MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
         MSDSDispatchLine.FindFirst();

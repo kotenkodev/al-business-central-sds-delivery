@@ -49,12 +49,14 @@ al-bc-msds/
    have yet. Nothing is created when no such item is left, or when MSDS dispatch is off in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
    language or a missing active MSDS marks the dispatch `Failed`; the invoice is never blocked or rolled back.
 3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Just before sending, each line is resolved
-   again to the MSDS that is active now. A line the customer has received in the meantime becomes `Already Received` and is
+   again to the MSDS that is active now, and the email address is read again from the customer. A line the customer has received in the meantime becomes `Already Received` and is
    left out of the email; when no line is left, or the document of an update is no longer active, the dispatch is
    `Skipped`. If an MSDS is missing by then, the dispatch is `Failed` at once. Each `Queued` dispatch is sent in its own
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
    the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents
    of all selected failed dispatches and queues them again. **Process Now** sends the queue at once and shows the result.
+   A dispatch that is `Processing` for more than an hour was interrupted. The next run sets it to `Failed`; it is not
+   sent again by itself, because the email may already be out.
    `MSDS Email Builder` writes the email in the language of the dispatch. A delivery email names the order, the order
    reference of the customer and the invoice, and lists each item with its description (from the item translation in
    that language, else the item card), MSDS version and revision date. An update email names the item and the version
@@ -62,8 +64,9 @@ al-bc-msds/
 4. **New version.** Activating a document that replaces an earlier one queues an `Update` dispatch for every customer
    who was invoiced the item in the last 12 months for delivery to a country with the language of the new document.
    Queued or failed updates for the replaced document are marked `Skipped`. **Activate** on the document card and
-   list first asks the user to confirm the number of customers that get the update; cancelling keeps the document as it
-   was. Activation from code or the job queue does not ask.
+   list first asks the user to confirm the number of customers that get the update and of dispatches that are retried;
+   cancelling keeps the document as it was. Activation from code or the job queue does not ask.
+   Activating any document also retries the failed invoice dispatches that wait for its item and language.
 5. **Expiry.** A daily job (`MSDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
    Expired documents are not sent.
 6. **Finding dispatches.** **MSDS Dispatches** on the posted sales invoice (card and list) opens the dispatches of that
@@ -88,7 +91,7 @@ is `Failed`.
    one official language needs a decision on which one to use.
 3. **MSDS documents.** Upload and **Activate** an MSDS in each of those languages for every item with
    `MSDS Required`. A missing MSDS does not block posting: the dispatch is `Failed` with the items listed, and
-   **Retry** sends it once the MSDS is active.
+   activating the MSDS later sends it.
 4. **Customers.** Set `MSDS Dispatch Enabled` and fill in `E-Mail`. Customers without a ship-to or sell-to country on
    their invoices need a country on the customer card.
 5. **Setup and sending.** Turn on `Enabled` in **MSDS Setup**, set `Sender Type` to Email, set up an email account
@@ -200,6 +203,7 @@ their language attached.
 | `50568` | Codeunit (Test) | MSDS Test Activate Confirm | `Tests/MSDSTestActivateConfirm.Codeunit.al` |
 | `50569` | Codeunit (Test) | MSDS Test Received | `Tests/MSDSTestReceived.Codeunit.al` |
 | `50570` | Codeunit (Test) | MSDS Test Dispatch List | `Tests/MSDSTestDispatchList.Codeunit.al` |
+| `50571` | Codeunit (Test) | MSDS Test Recovery | `Tests/MSDSTestRecovery.Codeunit.al` |
 
 ## Local development
 
@@ -235,7 +239,7 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50570`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50571`, see the table above).
 
 ### Demo data
 

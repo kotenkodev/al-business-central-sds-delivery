@@ -58,5 +58,6 @@ table 50503 "MSDS Dispatch Line"
     keys
     {
         key(PK; "Dispatch Entry No.", "Line No.") { Clustered = true; }
+        key(ItemStatus; "Item No.", "Line Status") { }
     }
 }

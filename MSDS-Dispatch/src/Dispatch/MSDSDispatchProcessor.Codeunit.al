@@ -11,6 +11,7 @@ codeunit 50523 "MSDS Dispatch Processor"
         RetryLaterCount: Integer;
         SummaryMsg: Label 'Sent: %1. Failed: %2. Skipped: %3. Will be retried: %4.', Comment = '%1 = number sent, %2 = number failed, %3 = number skipped, %4 = number that will be retried';
         NothingQueuedMsg: Label 'There are no queued dispatches.', Comment = 'Shown after Process Now when the queue is empty';
+        InterruptedErr: Label 'Sending was interrupted. Check Sent Emails before you retry.', Comment = 'Error text of a dispatch whose session ended while it was being sent';
         TurnedOffMsg: Label 'MSDS dispatch is turned off in MSDS Setup. Nothing was sent.', Comment = 'Shown after Process Now when Enabled is off in the setup';
 
     trigger OnRun()
@@ -66,6 +67,8 @@ codeunit 50523 "MSDS Dispatch Processor"
         if not MSDSSetup.Enabled then
             exit;
 
+        FailInterruptedDispatches();
+
         Dispatch.SetRange(Status, Dispatch.Status::Queued);
         if not IgnoreRetryDelay then
             Dispatch.SetFilter("Next Retry At", '%1|<=%2', 0DT, CurrentDateTime());
@@ -75,6 +78,47 @@ codeunit 50523 "MSDS Dispatch Processor"
             repeat
                 ProcessOne(Dispatch."Entry No.", IgnoreRetryDelay);
             until Dispatch.Next() = 0;
+    end;
+
+    // The email may already be out, so the user decides about the retry: a second email would be a duplicate.
+    local procedure FailInterruptedDispatches()
+    var
+        Dispatch: Record "MSDS Dispatch";
+        MSDSTelemetry: Codeunit "MSDS Telemetry";
+        EntryNos: List of [Integer];
+        EntryNo: Integer;
+    begin
+        Dispatch.SetRange(Status, Dispatch.Status::Processing);
+        Dispatch.SetFilter("Processing Since", '<%1', CurrentDateTime() - InterruptedAfterMs());
+        Dispatch.SetLoadFields("Entry No.");
+        if Dispatch.FindSet() then
+            repeat
+                EntryNos.Add(Dispatch."Entry No.");
+            until Dispatch.Next() = 0;
+        if EntryNos.Count() = 0 then
+            exit;
+
+        Dispatch.Reset();
+        Dispatch.SetLoadFields();
+        foreach EntryNo in EntryNos do begin
+            Dispatch.LockTable();
+            Dispatch.Get(EntryNo);
+            if Dispatch.Status = Dispatch.Status::Processing then begin
+                Dispatch.Status := Dispatch.Status::Failed;
+                Dispatch."Error Text" := InterruptedErr;
+                Dispatch."Next Retry At" := 0DT;
+                Dispatch.Modify();
+                CountResult(Dispatch.Status);
+                MSDSTelemetry.LogDispatchFailed(Dispatch."Entry No.", Dispatch."Retry Count", true);
+                OnAfterDispatchFailed(Dispatch, true);
+            end;
+        end;
+        Commit();
+    end;
+
+    local procedure InterruptedAfterMs(): Integer
+    begin
+        exit(60 * 60 * 1000);
     end;
 
     local procedure ProcessOne(EntryNo: Integer; IgnoreRetryDelay: Boolean)
@@ -104,6 +148,7 @@ codeunit 50523 "MSDS Dispatch Processor"
         end;
 
         Dispatch.Status := Dispatch.Status::Processing;
+        Dispatch."Processing Since" := CurrentDateTime();
         Dispatch.Modify();
         Commit();
 

@@ -87,6 +87,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Order No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 4286484243 - Field 2977495051 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Processing Since</source>
+          <target state="translated">Apdorojama nuo</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch - Field Processing Since - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4286484243 - Field 3369789712 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reason</source>
           <target state="translated">Priežastis</target>
@@ -206,6 +212,12 @@
           <target state="translated">Nėra gavėjo el. pašto</target>
           <note from="Developer" annotates="general" priority="2">Error text in the dispatch when the customer has no email</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoRecipientEmailErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 224063929 - NamedType 1927595965" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sending was interrupted. Check Sent Emails before you retry.</source>
+          <target state="translated">Siuntimas buvo nutrauktas. Prieš bandydami dar kartą patikrinkite išsiųstus el. laiškus.</target>
+          <note from="Developer" annotates="general" priority="2">Error text of a dispatch whose session ended while it was being sent</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Processor - NamedType InterruptedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 224063929 - NamedType 1921893027" size-unit="char" translate="yes" xml:space="preserve">
           <source>There are no queued dispatches.</source>
@@ -801,17 +813,29 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Version No. - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Codeunit 984944748 - NamedType 1174809006" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.\\Do you want to continue?</source>
-          <target state="translated">Suaktyvinus šį dokumentą, atnaujintas prekės %1 saugos duomenų lapas bus išsiųstas %2 klientams, gavusiems šią prekę per pastaruosius 12 mėnesių.\\Ar norite tęsti?</target>
+        <trans-unit id="Codeunit 984944748 - NamedType 182271737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Failed dispatches that wait for this document and will be retried: %1.</source>
+          <target state="translated">Nepavykę siuntimai, kurie laukia šio dokumento ir bus bandomi dar kartą: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of dispatches</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateRetriesTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 2377667320" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.</source>
+          <target state="translated">Suaktyvinus šį dokumentą, atnaujintas prekės %1 saugos duomenų lapas bus išsiųstas %2 klientams, gavusiems šią prekę per pastaruosius 12 mėnesių.</target>
           <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = number of customers</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateSendsUpdatesQst</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateSendsUpdatesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 623919206" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cannot activate an expired MSDS document.</source>
           <target state="translated">Negalima aktyvinti nebegaliojančio MSDS dokumento.</target>
           <note from="Developer" annotates="general" priority="2">Error when trying to activate an MSDS document whose Valid Until date is in the past.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType CannotActivateExpiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 3576202793" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1\\Do you want to continue?</source>
+          <target state="translated">%1\\Ar norite tęsti?</target>
+          <note from="Developer" annotates="general" priority="2">%1 = what activating the document does</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ContinueQst</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 928958130" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cannot upload an empty file.</source>

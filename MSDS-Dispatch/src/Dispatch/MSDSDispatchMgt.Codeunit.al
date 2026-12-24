@@ -108,9 +108,48 @@ codeunit 50521 "MSDS Dispatch Mgt"
         end;
     end;
 
+    /// <summary>
+    /// Retries the failed invoice dispatches that wait for the item and language of a document that is now active.
+    /// </summary>
+    procedure RetryDispatchesWaitingForDocument(MSDSDocument: Record "MSDS Document")
+    var
+        Dispatch: Record "MSDS Dispatch";
+        EntryNo: Integer;
+    begin
+        foreach EntryNo in FindDispatchesWaitingForDocument(MSDSDocument) do begin
+            Dispatch.Get(EntryNo);
+            RetryDispatch(Dispatch);
+        end;
+    end;
+
+    procedure CountDispatchesWaitingForDocument(MSDSDocument: Record "MSDS Document"): Integer
+    begin
+        exit(FindDispatchesWaitingForDocument(MSDSDocument).Count());
+    end;
+
+    local procedure FindDispatchesWaitingForDocument(MSDSDocument: Record "MSDS Document") EntryNos: List of [Integer]
+    var
+        Dispatch: Record "MSDS Dispatch";
+        DispatchLine: Record "MSDS Dispatch Line";
+    begin
+        DispatchLine.SetRange("Item No.", MSDSDocument."Item No.");
+        DispatchLine.SetRange("Line Status", DispatchLine."Line Status"::Missing);
+        DispatchLine.SetLoadFields("Dispatch Entry No.");
+        Dispatch.SetLoadFields(Status, Reason, "Language Code");
+        if DispatchLine.FindSet() then
+            repeat
+                if Dispatch.Get(DispatchLine."Dispatch Entry No.") then
+                    if (Dispatch.Status = Dispatch.Status::Failed) and
+                       (Dispatch.Reason = Dispatch.Reason::Invoice) and
+                       (Dispatch."Language Code" = MSDSDocument."Language Code") and
+                       (not EntryNos.Contains(Dispatch."Entry No."))
+                    then
+                        EntryNos.Add(Dispatch."Entry No.");
+            until DispatchLine.Next() = 0;
+    end;
+
     procedure RetryDispatch(var Dispatch: Record "MSDS Dispatch")
     var
-        Customer: Record Customer;
         SalesInvoiceHeader: Record "Sales Invoice Header";
         DispatchLine: Record "MSDS Dispatch Line";
         TempMSDSDocument: Record "MSDS Document" temporary;
@@ -123,9 +162,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if Dispatch.Status <> Dispatch.Status::Failed then
             exit;
 
-        Customer.SetLoadFields("E-Mail", "Country/Region Code");
-        if Customer.Get(Dispatch."Customer No.") then
-            Dispatch."Recipient Email" := Customer."E-Mail";
+        RefreshRecipient(Dispatch);
 
         // The country or its language may have been fixed since the dispatch failed.
         if Dispatch.Reason = Dispatch.Reason::Invoice then begin
@@ -189,6 +226,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
                     ItemNos.Add(DispatchLine."Item No.");
             until DispatchLine.Next() = 0;
 
+        RefreshRecipient(Dispatch);
         MSDSDocumentMgt.FindActiveDocuments(ItemNos, Dispatch."Language Code", TempMSDSDocument);
 
         // An update announces one document. When that document is no longer active, its replacement has its own update.
@@ -216,7 +254,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
                 DispatchLine.Modify();
             until DispatchLine.Next() = 0;
 
-        if MissingItems <> '' then begin
+        if (MissingItems <> '') or (HasReadyLine and (Dispatch."Recipient Email" = '')) then begin
             Dispatch.Status := Dispatch.Status::Failed;
             Dispatch."Error Text" := CopyStr(BuildDispatchErrorText(Dispatch, MissingItems), 1, MaxStrLen(Dispatch."Error Text"));
             Dispatch."Next Retry At" := 0DT;
@@ -227,6 +265,15 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if not HasReadyLine then
             SkipDispatch(Dispatch);
         exit(HasReadyLine);
+    end;
+
+    local procedure RefreshRecipient(var Dispatch: Record "MSDS Dispatch")
+    var
+        Customer: Record Customer;
+    begin
+        Customer.SetLoadFields("E-Mail");
+        if Customer.Get(Dispatch."Customer No.") then
+            Dispatch."Recipient Email" := Customer."E-Mail";
     end;
 
     local procedure SkipDispatch(var Dispatch: Record "MSDS Dispatch")

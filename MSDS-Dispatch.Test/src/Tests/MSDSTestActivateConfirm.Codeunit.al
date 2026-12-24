@@ -69,6 +69,31 @@ codeunit 50568 "MSDS Test Activate Confirm"
     end;
 
     [Test]
+    [HandlerFunctions('ConfirmHandler')]
+    procedure FirstDocumentWithWaitingDispatchAsks()
+    var
+        Item: Record Item;
+        MSDSDocument: Record "MSDS Document";
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        InvNo: Code[20];
+    begin
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, MSDSDocument);
+        MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        ConfirmReply := false;
+
+        ActivateFromCard(MSDSDocument);
+
+        Assert.IsTrue(ConfirmQuestion.Contains('will be retried: 1'), 'The question must show the number of waiting dispatches.');
+        MSDSDocument.Get(MSDSDocument."Entry No.");
+        Assert.AreEqual(MSDSDocument.Status::Draft, MSDSDocument.Status, 'Cancelling must keep the draft.');
+        MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
+        MSDSDispatch.FindFirst();
+        Assert.AreEqual(MSDSDispatch.Status::Failed, MSDSDispatch.Status, 'Cancelling must not retry the dispatch.');
+    end;
+
+    [Test]
     procedure NewVersionWithoutRecipientsActivatesWithoutQuestion()
     var
         Item: Record Item;

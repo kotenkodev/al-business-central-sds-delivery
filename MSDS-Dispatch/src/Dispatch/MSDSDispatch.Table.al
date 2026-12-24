@@ -111,6 +111,12 @@ table 50502 "MSDS Dispatch"
             Caption = 'External Document No.';
             DataClassification = CustomerContent;
         }
+        field(21; "Processing Since"; DateTime)
+        {
+            Caption = 'Processing Since';
+            DataClassification = SystemMetadata;
+            Editable = false;
+        }
         field(18; "Item Filter"; Code[20])
         {
             Caption = 'Item Filter';

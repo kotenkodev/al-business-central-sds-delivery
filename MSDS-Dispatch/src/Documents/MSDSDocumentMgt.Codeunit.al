@@ -20,7 +20,9 @@ codeunit 50520 "MSDS Document Mgt"
         FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
         UploadTitleLbl: Label 'Select MSDS PDF File', Comment = 'Dialog title when uploading an MSDS PDF file.';
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
-        ActivateSendsUpdatesQst: Label 'Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.\\Do you want to continue?', Comment = '%1 = Item No., %2 = number of customers';
+        ActivateSendsUpdatesTxt: Label 'Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.', Comment = '%1 = Item No., %2 = number of customers';
+        ActivateRetriesTxt: Label 'Failed dispatches that wait for this document and will be retried: %1.', Comment = '%1 = number of dispatches';
+        ContinueQst: Label '%1\\Do you want to continue?', Comment = '%1 = what activating the document does';
 
     /// <summary>
     /// Returns false when the user cancels: the document then stays as it was and no update is sent.
@@ -29,11 +31,24 @@ codeunit 50520 "MSDS Document Mgt"
     var
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         RecipientCount: Integer;
+        WaitingCount: Integer;
+        EffectText: Text;
     begin
-        if GuiAllowed() and HasOtherItemDocuments(MSDSDocument) then begin
-            RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument);
+        if GuiAllowed() then begin
+            if HasOtherItemDocuments(MSDSDocument) then
+                RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument);
             if RecipientCount > 0 then
-                if not Confirm(StrSubstNo(ActivateSendsUpdatesQst, MSDSDocument."Item No.", RecipientCount), false) then
+                EffectText := StrSubstNo(ActivateSendsUpdatesTxt, MSDSDocument."Item No.", RecipientCount);
+
+            WaitingCount := MSDSDispatchMgt.CountDispatchesWaitingForDocument(MSDSDocument);
+            if WaitingCount > 0 then begin
+                if EffectText <> '' then
+                    EffectText += '\\';
+                EffectText += StrSubstNo(ActivateRetriesTxt, WaitingCount);
+            end;
+
+            if EffectText <> '' then
+                if not Confirm(StrSubstNo(ContinueQst, EffectText), false) then
                     exit(false);
         end;
         Activate(MSDSDocument);
@@ -79,6 +94,7 @@ codeunit 50520 "MSDS Document Mgt"
 
         if HasExistingItemDocs then
             MSDSDispatchMgt.CreateUpdateDispatches(MSDSDocument);
+        MSDSDispatchMgt.RetryDispatchesWaitingForDocument(MSDSDocument);
     end;
 
     local procedure HasOtherItemDocuments(MSDSDocument: Record "MSDS Document"): Boolean

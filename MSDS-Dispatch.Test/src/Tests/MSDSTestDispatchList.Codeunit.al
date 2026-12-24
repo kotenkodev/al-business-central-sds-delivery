@@ -24,7 +24,6 @@ codeunit 50570 "MSDS Test Dispatch List"
         FixedItem: Record Item;
         MissingItem: Record Item;
         SentItem: Record Item;
-        MSDSDocument: Record "MSDS Document";
         MSDSDispatch: Record "MSDS Dispatch";
         FixedEntryNo: Integer;
         MissingEntryNo: Integer;
@@ -32,13 +31,15 @@ codeunit 50570 "MSDS Test Dispatch List"
         QueuedCount: Integer;
         FailedCount: Integer;
     begin
-        FixedEntryNo := CreateDispatch(FixedItem, false);
+        FixedEntryNo := CreateDispatch(FixedItem, true);
+        MSDSDispatch.Get(FixedEntryNo);
+        MSDSDispatch.Status := MSDSDispatch.Status::Failed;
+        MSDSDispatch.Modify();
         MissingEntryNo := CreateDispatch(MissingItem, false);
         SentEntryNo := CreateDispatch(SentItem, true);
         MSDSDispatch.Get(SentEntryNo);
         MSDSDispatch.Status := MSDSDispatch.Status::Sent;
         MSDSDispatch.Modify();
-        MSDSTestLibrary.CreateActiveDocument(FixedItem."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument);
 
         MSDSDispatch.SetFilter("Entry No.", '%1|%2|%3', FixedEntryNo, MissingEntryNo, SentEntryNo);
         MSDSDispatchMgt.RetryDispatches(MSDSDispatch, QueuedCount, FailedCount);

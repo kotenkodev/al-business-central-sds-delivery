@@ -97,6 +97,7 @@ codeunit 50564 "MSDS Test Performance"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDispatchLine: Record "MSDS Dispatch Line";
         MSDSDocument: Record "MSDS Document";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         ItemNos: List of [Code[20]];
@@ -124,6 +125,11 @@ codeunit 50564 "MSDS Test Performance"
 
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
+        // Activation has already retried the dispatch, so the test puts it back.
+        MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
+        MSDSDispatchLine.ModifyAll("Line Status", MSDSDispatchLine."Line Status"::Missing);
+        MSDSDispatch.Status := MSDSDispatch.Status::Failed;
+        MSDSDispatch.Modify();
 
         SqlBefore := SessionInformation.SqlStatementsExecuted();
         MSDSDispatchMgt.RetryDispatch(MSDSDispatch);
