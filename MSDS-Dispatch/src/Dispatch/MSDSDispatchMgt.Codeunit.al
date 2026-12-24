@@ -63,8 +63,12 @@ codeunit 50521 "MSDS Dispatch Mgt"
         if ItemNos.Count() = 0 then
             exit;
 
-        CreateInvoiceDispatchHeader(SalesInvoiceHeader, Customer, Dispatch);
+        InitInvoiceDispatchHeader(SalesInvoiceHeader, Customer, Dispatch);
         MSDSDocumentMgt.FindActiveDocuments(ItemNos, Dispatch."Language Code", TempMSDSDocument);
+        RemoveReceivedItems(Customer."No.", TempMSDSDocument, ItemNos);
+        if ItemNos.Count() = 0 then
+            exit;
+        Dispatch.Insert(true);
 
         foreach ItemNo in ItemNos do begin
             LineNo += 10000;
@@ -136,6 +140,112 @@ codeunit 50521 "MSDS Dispatch Mgt"
             Dispatch."Error Text" := CopyStr(ErrorText, 1, MaxStrLen(Dispatch."Error Text"));
 
         Dispatch.Modify();
+    end;
+
+    /// <summary>
+    /// Resolves the lines again to the documents that are active now and leaves out those the customer already has: both
+    /// can change while the dispatch waits in the queue. Returns false when there is nothing to send; the dispatch is
+    /// then Skipped or Failed.
+    /// </summary>
+    procedure RefreshBeforeSending(var Dispatch: Record "MSDS Dispatch"): Boolean
+    var
+        DispatchLine: Record "MSDS Dispatch Line";
+        TempMSDSDocument: Record "MSDS Document" temporary;
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        ReceivedDocuments: Dictionary of [Integer, Boolean];
+        ItemNos: List of [Code[20]];
+        MissingItems: Text;
+        HasReadyLine: Boolean;
+    begin
+        DispatchLine.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
+        DispatchLine.SetLoadFields("Item No.");
+        if DispatchLine.FindSet() then
+            repeat
+                if not ItemNos.Contains(DispatchLine."Item No.") then
+                    ItemNos.Add(DispatchLine."Item No.");
+            until DispatchLine.Next() = 0;
+
+        MSDSDocumentMgt.FindActiveDocuments(ItemNos, Dispatch."Language Code", TempMSDSDocument);
+
+        // An update announces one document. When that document is no longer active, its replacement has its own update.
+        if Dispatch.Reason = Dispatch.Reason::Update then begin
+            TempMSDSDocument.SetRange("Entry No.", Dispatch."Trigger Document Entry No.");
+            if TempMSDSDocument.IsEmpty() then begin
+                SkipDispatch(Dispatch);
+                exit(false);
+            end;
+            TempMSDSDocument.Reset();
+        end;
+
+        FindReceivedDocuments(Dispatch."Customer No.", TempMSDSDocument, ReceivedDocuments);
+
+        DispatchLine.SetLoadFields();
+        if DispatchLine.FindSet(true) then
+            repeat
+                if not ResolveLineDocumentFromCache(DispatchLine, TempMSDSDocument) then
+                    AppendToList(MissingItems, DispatchLine."Item No.")
+                else
+                    if ReceivedDocuments.ContainsKey(DispatchLine."MSDS Document Entry No.") then
+                        DispatchLine."Line Status" := DispatchLine."Line Status"::"Already Received"
+                    else
+                        HasReadyLine := true;
+                DispatchLine.Modify();
+            until DispatchLine.Next() = 0;
+
+        if MissingItems <> '' then begin
+            Dispatch.Status := Dispatch.Status::Failed;
+            Dispatch."Error Text" := CopyStr(BuildDispatchErrorText(Dispatch, MissingItems), 1, MaxStrLen(Dispatch."Error Text"));
+            Dispatch."Next Retry At" := 0DT;
+            Dispatch.Modify();
+            exit(false);
+        end;
+
+        if not HasReadyLine then
+            SkipDispatch(Dispatch);
+        exit(HasReadyLine);
+    end;
+
+    local procedure SkipDispatch(var Dispatch: Record "MSDS Dispatch")
+    begin
+        Dispatch.Status := Dispatch.Status::Skipped;
+        Dispatch."Error Text" := '';
+        Dispatch."Next Retry At" := 0DT;
+        Dispatch.Modify();
+    end;
+
+    local procedure RemoveReceivedItems(CustomerNo: Code[20]; var TempMSDSDocument: Record "MSDS Document" temporary; var ItemNos: List of [Code[20]])
+    var
+        ReceivedDocuments: Dictionary of [Integer, Boolean];
+    begin
+        FindReceivedDocuments(CustomerNo, TempMSDSDocument, ReceivedDocuments);
+        if ReceivedDocuments.Count() = 0 then
+            exit;
+
+        if TempMSDSDocument.FindSet() then
+            repeat
+                if ReceivedDocuments.ContainsKey(TempMSDSDocument."Entry No.") then
+                    ItemNos.Remove(TempMSDSDocument."Item No.");
+            until TempMSDSDocument.Next() = 0;
+    end;
+
+    local procedure FindReceivedDocuments(CustomerNo: Code[20]; var TempMSDSDocument: Record "MSDS Document" temporary; var ReceivedDocuments: Dictionary of [Integer, Boolean])
+    var
+        MSDSReceivedDocuments: Query "MSDS Received Documents";
+        DocumentFilter: Text;
+    begin
+        if TempMSDSDocument.FindSet() then
+            repeat
+                AppendToList(DocumentFilter, Format(TempMSDSDocument."Entry No.", 0, 9), '|');
+            until TempMSDSDocument.Next() = 0;
+        if DocumentFilter = '' then
+            exit;
+
+        MSDSReceivedDocuments.SetRange(CustomerNoFilter, CustomerNo);
+        MSDSReceivedDocuments.SetFilter(DocumentEntryNo, DocumentFilter);
+        MSDSReceivedDocuments.Open();
+        while MSDSReceivedDocuments.Read() do
+            ReceivedDocuments.Add(MSDSReceivedDocuments.DocumentEntryNo, true);
+        MSDSReceivedDocuments.Close();
     end;
 
     procedure CreateUpdateDispatches(NewDocument: Record "MSDS Document")
@@ -295,7 +405,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         InvoiceMSDSItems.Close();
     end;
 
-    local procedure CreateInvoiceDispatchHeader(SalesInvoiceHeader: Record "Sales Invoice Header"; Customer: Record Customer; var Dispatch: Record "MSDS Dispatch")
+    local procedure InitInvoiceDispatchHeader(SalesInvoiceHeader: Record "Sales Invoice Header"; Customer: Record Customer; var Dispatch: Record "MSDS Dispatch")
     begin
         Dispatch.Reset();
         Dispatch.Init();
@@ -307,7 +417,6 @@ codeunit 50521 "MSDS Dispatch Mgt"
         Dispatch."Customer No." := Customer."No.";
         Dispatch."Recipient Email" := Customer."E-Mail";
         SetInvoiceLanguage(Dispatch, SalesInvoiceHeader);
-        Dispatch.Insert(true);
     end;
 
     local procedure SetInvoiceLanguage(var Dispatch: Record "MSDS Dispatch"; SalesInvoiceHeader: Record "Sales Invoice Header")

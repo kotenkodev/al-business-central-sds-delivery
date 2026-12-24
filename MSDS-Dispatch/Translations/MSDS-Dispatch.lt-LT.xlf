@@ -513,6 +513,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Invoice MSDS Items - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Query 1649267974 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MSDS Received Documents</source>
+          <target state="translated">Gauti MSDS dokumentai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Received Documents - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PageExtension 3753362068 - Control 3383640320 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
           <source>Specifies whether MSDS documents are sent to the customer. They are sent to the email on the customer card.</source>
           <target state="translated">Nurodo, ar MSDS dokumentai siunčiami klientui. Jie siunčiami kliento kortelėje nurodytu el. pašto adresu.</target>
@@ -590,6 +596,12 @@
           <target state="translated">Praleista</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum MSDS Dispatch Status - EnumValue Skipped - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1155179485 - EnumValue 3903066675 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Already Received</source>
+          <target state="translated">Jau gauta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum MSDS Line Status - EnumValue Already Received - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1155179485 - EnumValue 3681931928 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Missing</source>

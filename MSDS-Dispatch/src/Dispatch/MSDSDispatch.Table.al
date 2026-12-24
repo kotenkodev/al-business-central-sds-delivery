@@ -137,6 +137,9 @@ table 50502 "MSDS Dispatch"
         key(StatusNextRetry; Status, "Next Retry At")
         {
         }
+        key(CustomerStatus; "Customer No.", Status)
+        {
+        }
     }
 
     trigger OnInsert()

@@ -46,5 +46,6 @@ permissionset 50541 "MSDS VIEW"
         codeunit "MSDS Storage External" = X,
         codeunit "MSDS Telemetry" = X,
         query "MSDS Invoice MSDS Items" = X,
-        query "MSDS Item Customer History" = X;
+        query "MSDS Item Customer History" = X,
+        query "MSDS Received Documents" = X;
 }

@@ -45,10 +45,13 @@ al-bc-msds/
    The list hides `Superseded` versions unless it is opened with a status filter; the card lists them under
    **Previous Versions**. Both show who created and who activated each version, and when.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
-   (reason `Invoice`) with a line per unique item that has `MSDS Required`. Nothing is created when MSDS dispatch is off
-   in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
+   (reason `Invoice`) with a line per unique item that has `MSDS Required` and whose active MSDS the customer does not
+   have yet. Nothing is created when no such item is left, or when MSDS dispatch is off in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
    language or a missing active MSDS marks the dispatch `Failed`; the invoice is never blocked or rolled back.
-3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Each `Queued` dispatch is sent in its own
+3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Just before sending, each line is resolved
+   again to the MSDS that is active now. A line the customer has received in the meantime becomes `Already Received` and is
+   left out of the email; when no line is left, or the document of an update is no longer active, the dispatch is
+   `Skipped`. If an MSDS is missing by then, the dispatch is `Failed` at once. Each `Queued` dispatch is sent in its own
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
    the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents and
    queues it again.
@@ -102,8 +105,11 @@ their language attached.
 - **Interfaces for transport and storage.** `MSDS Sender Type` and `MSDS Storage Type` are extensible enums that
   implement `MSDS Sender` and `MSDS File Storage`. Each document keeps its own storage type, so existing files stay
   readable after the setup changes.
-- **Dispatch lines are snapshots.** A line stores the document entry, version and file name it was created with (and,
-  for an update, the version it replaces), so the dispatch log stays accurate after newer versions are activated.
+- **Dispatch lines are snapshots.** A line stores the document entry, version and file name that were sent (and, for an
+  update, the version it replaces), so the dispatch log stays accurate after newer versions are activated.
+- **Each version is sent once.** REACH does not require sending the same MSDS again with every order. The dispatch log is
+  the record of what a customer has: a `Ready` line of a `Sent` dispatch. `Sent` means that the mail server accepted the
+  email, not that it was delivered.
 - **The email text is separate from the transport.** `MSDS Email Builder` builds the subject, body and attachment
   names; `MSDS Sender Email` only sends them. Another sender can reuse the builder.
 - **Integration events.** `OnBeforeCreateInvoiceDispatch` (can skip creation), `OnAfterDispatchSent` and
@@ -137,6 +143,7 @@ their language attached.
 | `50514` | PageExtension | MSDS Posted Sales Inv. Ext | `Dispatch/MSDSPostedSalesInvExt.PageExt.al` |
 | `50515` | PageExtension | MSDS Posted Sales Invs. Ext | `Dispatch/MSDSPostedSalesInvsExt.PageExt.al` |
 | `50516` | Codeunit | MSDS Email Builder | `Senders/MSDSEmailBuilder.Codeunit.al` |
+| `50518` | Query | MSDS Received Documents | `Dispatch/MSDSReceivedDocuments.Query.al` |
 | `50520` | Codeunit | MSDS Document Mgt | `Documents/MSDSDocumentMgt.Codeunit.al` |
 | `50521` | Codeunit | MSDS Dispatch Mgt | `Dispatch/MSDSDispatchMgt.Codeunit.al` |
 | `50522` | Codeunit | MSDS Sales Subscribers | `Dispatch/MSDSSalesSubscribers.Codeunit.al` |
@@ -191,6 +198,7 @@ their language attached.
 | `50566` | Codeunit (Test) | MSDS Test Dispatch Links | `Tests/MSDSTestDispatchLinks.Codeunit.al` |
 | `50567` | Codeunit (Test) | MSDS Test Email Builder | `Tests/MSDSTestEmailBuilder.Codeunit.al` |
 | `50568` | Codeunit (Test) | MSDS Test Activate Confirm | `Tests/MSDSTestActivateConfirm.Codeunit.al` |
+| `50569` | Codeunit (Test) | MSDS Test Received | `Tests/MSDSTestReceived.Codeunit.al` |
 
 ## Local development
 
@@ -226,7 +234,7 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50567`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50569`, see the table above).
 
 ### Demo data
 

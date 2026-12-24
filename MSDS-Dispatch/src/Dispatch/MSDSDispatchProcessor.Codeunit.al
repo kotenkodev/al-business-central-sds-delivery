@@ -38,6 +38,7 @@ codeunit 50523 "MSDS Dispatch Processor"
     var
         Dispatch: Record "MSDS Dispatch";
         MSDSSetup: Record "MSDS Setup";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSTelemetry: Codeunit "MSDS Telemetry";
         IsPermanentFailure: Boolean;
     begin
@@ -48,6 +49,15 @@ codeunit 50523 "MSDS Dispatch Processor"
             exit;
         if (not IgnoreRetryDelay) and (Dispatch."Next Retry At" > CurrentDateTime()) then
             exit;
+
+        if not MSDSDispatchMgt.RefreshBeforeSending(Dispatch) then begin
+            if Dispatch.Status = Dispatch.Status::Failed then begin
+                MSDSTelemetry.LogDispatchFailed(Dispatch."Entry No.", Dispatch."Retry Count", true);
+                OnAfterDispatchFailed(Dispatch, true);
+            end;
+            Commit();
+            exit;
+        end;
 
         Dispatch.Status := Dispatch.Status::Processing;
         Dispatch.Modify();

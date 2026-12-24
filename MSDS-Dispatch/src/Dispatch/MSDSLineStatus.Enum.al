@@ -10,4 +10,8 @@ enum 50509 "MSDS Line Status"
     {
         Caption = 'Missing';
     }
+    value(2; "Already Received")
+    {
+        Caption = 'Already Received';
+    }
 }
