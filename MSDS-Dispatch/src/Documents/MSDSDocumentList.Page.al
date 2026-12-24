@@ -52,6 +52,23 @@ page 50530 "MSDS Document List"
                 {
                     ToolTip = 'Specifies the version number.';
                 }
+                field("Created By"; Rec."Created By")
+                {
+                    ToolTip = 'Specifies the user who created the document.';
+                }
+                field("Created At"; Rec.SystemCreatedAt)
+                {
+                    Caption = 'Created At';
+                    ToolTip = 'Specifies when the document was created.';
+                }
+                field("Activated By"; Rec."Activated By")
+                {
+                    ToolTip = 'Specifies the user who activated the document. Activation sends a new version to customers.';
+                }
+                field("Activated At"; Rec."Activated At")
+                {
+                    ToolTip = 'Specifies when the document was activated.';
+                }
             }
         }
     }
@@ -86,6 +103,10 @@ page 50530 "MSDS Document List"
     begin
         if LockedItemNo <> '' then
             MSDSDocumentMgt.SetLockedItemFilter(Rec, LockedItemNo);
+
+        // Superseded versions are on the card of the current document. The user can clear the filter to see all.
+        if Rec.GetFilter(Status) = '' then
+            Rec.SetFilter(Status, '<>%1', Rec.Status::Superseded);
     end;
 
     trigger OnNewRecord(BelowxRec: Boolean)

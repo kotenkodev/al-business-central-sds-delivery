@@ -29,6 +29,7 @@ permissionset 50542 "MSDS USER"
         page "MSDS Dispatch List" = X,
         page "MSDS Document Card" = X,
         page "MSDS Document List" = X,
+        page "MSDS Previous Versions" = X,
         page "MSDS Setup Card" = X,
         codeunit "MSDS Customer History" = X,
         codeunit "MSDS Dispatch Mgt" = X,

@@ -71,6 +71,32 @@ page 50531 "MSDS Document Card"
                     ToolTip = 'Specifies the internal review date of the MSDS.';
                 }
             }
+            group(History)
+            {
+                Caption = 'History';
+
+                field("Created By"; Rec."Created By")
+                {
+                    ToolTip = 'Specifies the user who created the document.';
+                }
+                field("Created At"; Rec.SystemCreatedAt)
+                {
+                    Caption = 'Created At';
+                    ToolTip = 'Specifies when the document was created.';
+                }
+                field("Activated By"; Rec."Activated By")
+                {
+                    ToolTip = 'Specifies the user who activated the document. Activation sends a new version to customers.';
+                }
+                field("Activated At"; Rec."Activated At")
+                {
+                    ToolTip = 'Specifies when the document was activated.';
+                }
+            }
+            part(PreviousVersions; "MSDS Previous Versions")
+            {
+                SubPageLink = "Item No." = field("Item No."), "Language Code" = field("Language Code");
+            }
         }
     }
 

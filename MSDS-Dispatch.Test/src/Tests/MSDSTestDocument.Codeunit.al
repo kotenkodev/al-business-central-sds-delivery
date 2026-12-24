@@ -78,6 +78,106 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
+    procedure DocumentShowsWhoCreatedAndActivatedIt()
+    var
+        Item: Record Item;
+        MSDSDocument: Record "MSDS Document";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        MSDSDocumentCard: TestPage "MSDS Document Card";
+        BeforeActivation: DateTime;
+    begin
+        MSDSTestLibrary.CreateItem(Item);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        Assert.AreEqual('', MSDSDocument."Activated By", 'A draft has no activating user.');
+        Assert.AreEqual(0DT, MSDSDocument."Activated At", 'A draft has no activation time.');
+
+        BeforeActivation := CurrentDateTime();
+        MSDSDocumentMgt.Activate(MSDSDocument);
+
+        MSDSDocument.Get(MSDSDocument."Entry No.");
+        MSDSDocument.CalcFields("Created By");
+        Assert.AreEqual(UserId(), MSDSDocument."Created By", 'Created By must be the current user.');
+        Assert.AreEqual(UserId(), MSDSDocument."Activated By", 'Activated By must be the current user.');
+        Assert.IsTrue(MSDSDocument."Activated At" >= BeforeActivation - 1000, 'Activated At must be the time of activation.');
+
+        MSDSDocumentCard.OpenView();
+        MSDSDocumentCard.GoToRecord(MSDSDocument);
+        MSDSDocumentCard."Created By".AssertEquals(MSDSDocument."Created By");
+        MSDSDocumentCard."Activated By".AssertEquals(MSDSDocument."Activated By");
+    end;
+
+    [Test]
+    procedure SupersededDocumentKeepsItsActivation()
+    var
+        Item: Record Item;
+        OldDocument: Record "MSDS Document";
+        NewDocument: Record "MSDS Document";
+        ActivatedAt: DateTime;
+    begin
+        MSDSTestLibrary.CreateItem(Item);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', OldDocument);
+        OldDocument.Get(OldDocument."Entry No.");
+        ActivatedAt := OldDocument."Activated At";
+
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V2', NewDocument);
+
+        OldDocument.Get(OldDocument."Entry No.");
+        Assert.AreEqual(OldDocument.Status::Superseded, OldDocument.Status, 'The old version must be Superseded.');
+        Assert.AreEqual(UserId(), OldDocument."Activated By", 'The old version must keep the user who activated it.');
+        Assert.AreEqual(ActivatedAt, OldDocument."Activated At", 'The old version must keep its activation time.');
+    end;
+
+    [Test]
+    procedure ListHidesSupersededVersionsAndCardShowsThem()
+    var
+        Item: Record Item;
+        OldDocument: Record "MSDS Document";
+        ActiveDocument: Record "MSDS Document";
+        DraftDocument: Record "MSDS Document";
+        MSDSDocumentList: TestPage "MSDS Document List";
+        MSDSDocumentCard: TestPage "MSDS Document Card";
+        LanguageCode: Code[10];
+    begin
+        MSDSTestLibrary.CreateItem(Item);
+        LanguageCode := MSDSTestLibrary.GetTestLanguageCode();
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', OldDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V2', ActiveDocument);
+        MSDSTestLibrary.CreateDocument(Item."No.", LanguageCode, DraftDocument);
+
+        MSDSDocumentList.OpenView();
+        Assert.IsFalse(MSDSDocumentList.GoToRecord(OldDocument), 'The list must hide the superseded version.');
+        Assert.IsTrue(MSDSDocumentList.GoToRecord(ActiveDocument), 'The list must show the active version.');
+        Assert.IsTrue(MSDSDocumentList.GoToRecord(DraftDocument), 'The list must show the draft.');
+
+        MSDSDocumentCard.OpenView();
+        MSDSDocumentCard.GoToRecord(ActiveDocument);
+        Assert.IsTrue(MSDSDocumentCard.PreviousVersions.First(), 'The card must list the previous version.');
+        MSDSDocumentCard.PreviousVersions."Version No.".AssertEquals('V1');
+        Assert.IsFalse(MSDSDocumentCard.PreviousVersions.Next(), 'The card must list only superseded versions.');
+    end;
+
+    [Test]
+    procedure ListKeepsStatusFilterOfCaller()
+    var
+        Item: Record Item;
+        OldDocument: Record "MSDS Document";
+        ActiveDocument: Record "MSDS Document";
+        MSDSDocument: Record "MSDS Document";
+        MSDSDocumentList: TestPage "MSDS Document List";
+    begin
+        MSDSTestLibrary.CreateItem(Item);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', OldDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V2', ActiveDocument);
+
+        MSDSDocument.SetRange(Status, MSDSDocument.Status::Superseded);
+        MSDSDocumentList.Trap();
+        Page.Run(Page::"MSDS Document List", MSDSDocument);
+
+        Assert.IsTrue(MSDSDocumentList.GoToRecord(OldDocument), 'The status filter of the caller must stay.');
+        Assert.IsFalse(MSDSDocumentList.GoToRecord(ActiveDocument), 'The status filter of the caller must stay.');
+    end;
+
+    [Test]
     procedure OnlyDraftCanBeDeleted()
     var
         Item: Record Item;

@@ -3,6 +3,7 @@ namespace MsdsDispatch.Documents;
 using Microsoft.Inventory.Item;
 using MsdsDispatch.Storage;
 using System.Globalization;
+using System.Security.AccessControl;
 
 table 50501 "MSDS Document"
 {
@@ -101,6 +102,24 @@ table 50501 "MSDS Document"
         field(12; "External File Path"; Text[250])
         {
             Caption = 'External File Path';
+            Editable = false;
+        }
+        field(13; "Created By"; Code[50])
+        {
+            Caption = 'Created By';
+            FieldClass = FlowField;
+            CalcFormula = lookup(User."User Name" where("User Security ID" = field(SystemCreatedBy)));
+            Editable = false;
+        }
+        field(14; "Activated By"; Code[50])
+        {
+            Caption = 'Activated By';
+            DataClassification = EndUserIdentifiableInformation;
+            Editable = false;
+        }
+        field(15; "Activated At"; DateTime)
+        {
+            Caption = 'Activated At';
             Editable = false;
         }
     }

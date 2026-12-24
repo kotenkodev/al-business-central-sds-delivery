@@ -73,6 +73,8 @@ codeunit 50520 "MSDS Document Mgt"
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
 
         MSDSDocument.Status := MSDSDocument.Status::Active;
+        MSDSDocument."Activated By" := CopyStr(UserId(), 1, MaxStrLen(MSDSDocument."Activated By"));
+        MSDSDocument."Activated At" := CurrentDateTime();
         MSDSDocument.Modify();
 
         if HasExistingItemDocs then

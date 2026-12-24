@@ -103,7 +103,7 @@ These rules apply to all code: AL, PowerShell and Python.
 
 ## Git
 
-- Commit the main app and the tests in separate commits. Use conventional prefixes:
+- Use conventional prefixes:
   `feat:`, `fix:`, `perf:`, `refactor:`, `test:`, `chore:`, `docs:`.
 - Do not add a `Co-Authored-By` line.
 - Do not push unless asked.

@@ -42,6 +42,8 @@ al-bc-msds/
    **Activate** makes it `Active`. The previous `Active` or `Expired` document for the same item and language becomes
    `Superseded`. Only one document per item and language can be `Active`. **MSDS Documents** on the item card opens
    the documents of that item only; there the item of a new or draft document is fixed and cannot be changed.
+   The list hides `Superseded` versions unless it is opened with a status filter; the card lists them under
+   **Previous Versions**. Both show who created and who activated each version, and when.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
    (reason `Invoice`) with a line per unique item that has `MSDS Required`. Nothing is created when MSDS dispatch is off
    in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
@@ -160,6 +162,7 @@ their language attached.
 | `50542` | PermissionSet | MSDS USER | `Permissions/MSDSUser.PermissionSet.al` |
 | `50543` | Page | MSDS Activities | `RoleCenter/MSDSActivities.Page.al` |
 | `50544` | PageExtension | MSDS Business Mgr RC Ext | `RoleCenter/MSDSBusinessMgrRCExt.PageExt.al` |
+| `50545` | Page | MSDS Previous Versions | `Documents/MSDSPreviousVersions.Page.al` |
 | `50546` | Codeunit | MSDS Storage Azure Blob | `Storage/MSDSStorageAzureBlob.Codeunit.al` |
 | `50547` | Codeunit | MSDS Telemetry | `Setup/MSDSTelemetry.Codeunit.al` |
 | `50548` | Query | MSDS Invoice MSDS Items | `Dispatch/MSDSInvoiceMSDSItems.Query.al` |

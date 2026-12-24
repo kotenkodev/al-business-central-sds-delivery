@@ -639,6 +639,24 @@
           <note from="Developer" annotates="general" priority="2">Error when the valid until date is earlier than the revision date.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType ValidUntilBeforeRevisionDateErr</note>
         </trans-unit>
+        <trans-unit id="Table 3052059834 - Field 3681468396 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activated At</source>
+          <target state="translated">Aktyvinta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Activated At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3052059834 - Field 128183738 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activated By</source>
+          <target state="translated">Aktyvino</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Activated By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 3052059834 - Field 2369664869 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created By</source>
+          <target state="translated">Sukūrė</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Created By - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3052059834 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Entry No.</source>
           <target state="translated">Įrašo Nr.</target>
@@ -819,6 +837,42 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Version No. - Property ToolTip</note>
         </trans-unit>
+        <trans-unit id="Page 124375646 - Control 4201773078 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>History</source>
+          <target state="translated">Istorija</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control History - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was activated.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Activated At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
+          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Activated By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was created.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target state="translated">Sukurta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who created the document.</source>
+          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created By - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 124375646 - Control 901461814 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Validity</source>
           <target state="translated">Galiojimas</target>
@@ -891,6 +945,36 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 91714904 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was activated.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Activated At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
+          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Activated By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was created.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target state="translated">Sukurta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who created the document.</source>
+          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created By - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 91714904 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the entry number.</source>
           <target state="translated">Nurodo įrašo numerį.</target>
@@ -956,6 +1040,72 @@
           <target state="translated">Aktyvinti</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action Activate - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Previous Versions</source>
+          <target state="translated">Ankstesnės versijos</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was activated.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Activated At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
+          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Activated By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was created.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target state="translated">Sukurta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who created the document.</source>
+          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the uploaded file.</source>
+          <target state="translated">Nurodo įkelto failo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control File Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the revision date.</source>
+          <target state="translated">Nurodo redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Revision Date - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the version number.</source>
+          <target state="translated">Nurodo versijos numerį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Version No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Action 2896800868 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the MSDS PDF directly in the browser without downloading.</source>
+          <target state="translated">Atidaro MSDS PDF tiesiai naršyklėje, neatsisiunčiant.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Action PreviewPDF - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 591010235 - Action 2896800868 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview PDF</source>
+          <target state="translated">Peržiūrėti PDF</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Action PreviewPDF - Property Caption</note>
         </trans-unit>
         <trans-unit id="Query 4022148742 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Item Customer History</source>
