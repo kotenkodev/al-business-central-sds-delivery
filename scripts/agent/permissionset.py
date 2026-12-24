@@ -2,7 +2,7 @@
 report under MSDS-Dispatch/src.
 
 ADMIN changes everything. USER works with dispatches (posting creates them, Retry and Process Now change them) but only
-reads the setup and the documents. VIEW only reads. Every set may run all objects of the app. A table that is not in
+reads the setup and the documents. VIEW only reads. Every set may run all objects of the app, except NOT_IN_VIEW. A table that is not in
 TABLE_DATA gets RIMD in ADMIN and R in USER and VIEW, so a new table is never writable by mistake. Temporary tables
 need no permissions and are left out.
 
@@ -25,6 +25,8 @@ TABLE_DATA = {
     # The role center inserts its cue record on first open.
     "MSDS Activities Cue": ("RIMD", "RI", "RI"),
 }
+# Without the dialog a user of VIEW cannot start sending by hand.
+NOT_IN_VIEW = {"MSDS Send Dialog"}
 DEFAULT_TABLE_DATA = ("RIMD", "R", "R")
 SETS = [
     (50540, "MSDS ADMIN", "MSDS Admin", "MSDSAdmin.PermissionSet.al"),
@@ -61,6 +63,8 @@ def build_lines(objects, set_index):
         if object_type == "table":
             lines.append('        tabledata "%s" = %s,' % (name, TABLE_DATA.get(name, DEFAULT_TABLE_DATA)[set_index]))
     for object_type, name in objects:
+        if name in NOT_IN_VIEW and SETS[set_index][1] == "MSDS VIEW":
+            continue
         lines.append('        %s "%s" = X,' % (object_type, name))
     lines[-1] = lines[-1].rstrip(",") + ";"
     return lines

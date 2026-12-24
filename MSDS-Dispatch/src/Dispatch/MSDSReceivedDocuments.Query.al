@@ -6,6 +6,8 @@ namespace MsdsDispatch.Dispatch;
 /// </summary>
 query 50518 "MSDS Received Documents"
 {
+    InherentPermissions = X;
+    InherentEntitlements = X;
     Caption = 'MSDS Received Documents';
     QueryType = Normal;
 

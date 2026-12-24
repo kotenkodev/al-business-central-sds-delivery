@@ -160,7 +160,8 @@ codeunit 50570 "MSDS Test Dispatch List"
     var
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        MSDSDispatch.SetRange(Status, MSDSDispatch.Status::Queued);
+        // An interrupted dispatch of the demo data would count as failed in the next run.
+        MSDSDispatch.SetFilter(Status, '%1|%2', MSDSDispatch.Status::Queued, MSDSDispatch.Status::Processing);
         MSDSDispatch.DeleteAll();
     end;
 

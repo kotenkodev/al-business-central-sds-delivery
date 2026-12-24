@@ -7,6 +7,8 @@ using System.Utilities;
 
 codeunit 50520 "MSDS Document Mgt"
 {
+    InherentPermissions = X;
+    InherentEntitlements = X;
     Permissions =
         tabledata "MSDS Setup" = RM,
         tabledata "MSDS Document" = RIM;

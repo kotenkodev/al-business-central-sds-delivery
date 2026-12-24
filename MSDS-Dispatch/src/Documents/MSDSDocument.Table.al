@@ -7,6 +7,9 @@ using System.Security.AccessControl;
 
 table 50501 "MSDS Document"
 {
+    // Posting an invoice creates the dispatch, so a user without an MSDS permission set needs these through our code only.
+    InherentPermissions = rX;
+    InherentEntitlements = rX;
     Caption = 'MSDS Document';
     DataClassification = CustomerContent;
 

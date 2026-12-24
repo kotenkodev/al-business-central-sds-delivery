@@ -7,6 +7,9 @@ using Microsoft.Sales.History;
 
 table 50502 "MSDS Dispatch"
 {
+    // Posting an invoice creates the dispatch, so a user without an MSDS permission set needs these through our code only.
+    InherentPermissions = rimX;
+    InherentEntitlements = rimX;
     Caption = 'MSDS Dispatch';
 
     fields
@@ -168,5 +171,18 @@ table 50502 "MSDS Dispatch"
         MSDSDispatchLine.SetRange("Dispatch Entry No.", "Entry No.");
         if not MSDSDispatchLine.IsEmpty() then
             MSDSDispatchLine.DeleteAll(true);
+    end;
+
+    /// <summary>
+    /// Stops a user who may only read the dispatches. MSDS Dispatch Mgt may write them for every user because of posting,
+    /// but this table has no Permissions property, so here the write needs the direct permission of the user.
+    /// WritePermission is not used: it also asks for Delete, which MSDS USER does not have.
+    /// </summary>
+    procedure CheckUserCanChange()
+    var
+        Dispatch: Record "MSDS Dispatch";
+    begin
+        Dispatch.SetRange("Entry No.", 0);
+        Dispatch.ModifyAll("Retry Count", 0);
     end;
 }

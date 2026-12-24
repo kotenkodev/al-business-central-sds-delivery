@@ -34,7 +34,7 @@ al-bc-msds/
 | App | ID | ID range | Target | Depends on |
 | --- | --- | --- | --- | --- |
 | MSDS-Dispatch | `b9d0ac96-b939-485d-b7f8-cff87471cb2a` | `50500`–`50549` | Cloud | — |
-| MSDS-Dispatch-Test | `0106d1ce-115e-4a27-93ea-035ed1ac4b84` | `50550`–`50599` | OnPrem | MSDS-Dispatch, Library Assert, Application Test Library |
+| MSDS-Dispatch-Test | `0106d1ce-115e-4a27-93ea-035ed1ac4b84` | `50550`–`50599` | OnPrem | MSDS-Dispatch, Library Assert, Application Test Library, Permissions Mock |
 
 ## Business flow
 
@@ -103,7 +103,8 @@ is `Failed`.
    their invoices need a country on the customer card.
 5. **Setup and sending.** Turn on `Enabled` in **MSDS Setup**, set `Sender Type` to Email, set up an email account
    for the Default scenario and check that the job queue entries for `MSDS Dispatch Processor` and
-   `MSDS Expiry Check` are ready.
+   `MSDS Expiry Check` are ready. A licensed user with `MSDS ADMIN` starts them with **Enable Background Processing**:
+   Business Central does not run scheduled jobs of a partner user with delegated access (GDAP).
 
 The email text is translated into English and Lithuanian only; other languages get the English text with the MSDS in
 their language attached.
@@ -220,6 +221,7 @@ their language attached.
 | `50578` | Codeunit (Test) | MSDS Test Demo Data | `Tests/MSDSTestDemoData.Codeunit.al` |
 | `50579` | PermissionSet | MSDS DEMO | `Demo/MSDSDemo.PermissionSet.al` |
 | `50580` | Codeunit (Test) | MSDS Test Manual Send | `Tests/MSDSTestManualSend.Codeunit.al` |
+| `50581` | PermissionSet | MSDS TEST RUN | `Tests/MSDSTestRun.PermissionSet.al` |
 
 ## Local development
 
@@ -305,6 +307,15 @@ python -I scripts/agent/permissionset.py
 
 The table data of each set is in `TABLE_DATA` in the script. A table missing there gets `RIMD` in ADMIN and `R` in
 USER and VIEW, and the script lists it.
+
+A user who posts invoices needs none of these sets. The inherent permissions of the tables let the posting code create
+the dispatch, but the user cannot open the dispatches or documents. The inherent entitlements are set for the same
+reason, for users with any license, such as partner users with delegated access (GDAP). Posting as a real GDAP user is
+not tested yet: it needs a cloud sandbox. Who needs a set:
+
+- `MSDS USER`: retries dispatches or sends documents by hand.
+- `MSDS ADMIN`: uploads and activates documents, or changes the setup.
+- `MSDS VIEW`: only reads. Retry and sending are refused.
 
 ## CI
 

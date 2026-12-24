@@ -5,6 +5,8 @@ using Microsoft.Sales.History;
 
 query 50548 "MSDS Invoice MSDS Items"
 {
+    InherentPermissions = X;
+    InherentEntitlements = X;
     Caption = 'MSDS Invoice MSDS Items';
     QueryType = Normal;
     DataAccessIntent = ReadOnly;

@@ -9,6 +9,8 @@ using MsdsDispatch.Setup;
 
 codeunit 50521 "MSDS Dispatch Mgt"
 {
+    InherentPermissions = X;
+    InherentEntitlements = X;
     Permissions =
         tabledata "MSDS Setup" = RIM,
         tabledata "MSDS Document" = R,
@@ -144,6 +146,7 @@ codeunit 50521 "MSDS Dispatch Mgt"
         DispatchLine: Record "MSDS Dispatch Line";
     begin
         CheckEnabled();
+        Dispatch.CheckUserCanChange();
         Dispatch.Init();
         Dispatch.Reason := Dispatch.Reason::Manual;
         Dispatch.Status := Dispatch.Status::Queued;
@@ -217,6 +220,8 @@ codeunit 50521 "MSDS Dispatch Mgt"
         EntryNos: List of [Integer];
         EntryNo: Integer;
     begin
+        Dispatch.CheckUserCanChange();
+
         // Retry changes the status, so the filtered records are collected first.
         SelectedDispatch.SetRange(Status, SelectedDispatch.Status::Failed);
         SelectedDispatch.SetLoadFields("Entry No.");

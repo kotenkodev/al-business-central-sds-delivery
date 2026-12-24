@@ -5,6 +5,9 @@ using MsdsDispatch.Documents;
 
 table 50503 "MSDS Dispatch Line"
 {
+    // Posting an invoice creates the dispatch, so a user without an MSDS permission set needs these through our code only.
+    InherentPermissions = riX;
+    InherentEntitlements = riX;
     Caption = 'MSDS Dispatch Line';
 
     fields

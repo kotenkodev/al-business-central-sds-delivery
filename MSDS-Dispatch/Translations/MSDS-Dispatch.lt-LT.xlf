@@ -1803,6 +1803,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Setup - Field Warning Days - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2362721268 - NamedType 3749986529" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A partner user with delegated access (GDAP) cannot start background jobs. Ask a licensed user of the company to choose Enable Background Processing.</source>
+          <target state="translated">Partnerio naudotojas su deleguota prieiga (GDAP) negali paleisti foninių užduočių. Paprašykite licencijuoto įmonės naudotojo pasirinkti „Įjungti foninį apdorojimą“.</target>
+          <note from="Developer" annotates="general" priority="2">Error on MSDS Setup. Enable Background Processing is the caption of the action.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Install - NamedType DelegatedUserErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2362721268 - NamedType 3362754944" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Dispatch Processor</source>
           <target state="translated">MSDS siuntimų apdorojimas</target>

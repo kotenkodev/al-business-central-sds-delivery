@@ -2,6 +2,7 @@ namespace MsdsDispatch.Setup;
 
 using MsdsDispatch.Dispatch;
 using MsdsDispatch.Documents;
+using System.Azure.Identity;
 using System.Threading;
 
 codeunit 50528 "MSDS Install"
@@ -15,6 +16,7 @@ codeunit 50528 "MSDS Install"
         JobsErrorLbl: Label 'Error', Comment = 'Job queue status: at least one MSDS background job is in error';
         JobsEnabledLbl: Label 'Enabled', Comment = 'Job queue status: all MSDS background jobs are ready or running';
         JobsDisabledLbl: Label 'Disabled', Comment = 'Job queue status: at least one MSDS background job is on hold';
+        DelegatedUserErr: Label 'A partner user with delegated access (GDAP) cannot start background jobs. Ask a licensed user of the company to choose Enable Background Processing.', Comment = 'Error on MSDS Setup. Enable Background Processing is the caption of the action.';
 
     trigger OnInstallAppPerCompany()
     begin
@@ -44,11 +46,13 @@ codeunit 50528 "MSDS Install"
     procedure SetBackgroundJobsEnabled(Enable: Boolean)
     var
         JobQueueEntry: Record "Job Queue Entry";
+        AzureADGraphUser: Codeunit "Azure AD Graph User";
         TargetStatus: Option;
     begin
-        if Enable then
-            TargetStatus := JobQueueEntry.Status::Ready
-        else
+        if Enable then begin
+            CheckCanStartJobs(AzureADGraphUser.IsUserDelegated());
+            TargetStatus := JobQueueEntry.Status::Ready;
+        end else
             TargetStatus := JobQueueEntry.Status::"On Hold";
 
         EnsureJobQueueEntries();
@@ -58,6 +62,12 @@ codeunit 50528 "MSDS Install"
                 if JobQueueEntry.Status <> TargetStatus then
                     JobQueueEntry.SetStatus(TargetStatus);
             until JobQueueEntry.Next() = 0;
+    end;
+
+    procedure CheckCanStartJobs(IsDelegatedUser: Boolean)
+    begin
+        if IsDelegatedUser then
+            Error(DelegatedUserErr);
     end;
 
     procedure GetBackgroundJobsStatus(var StatusStyle: Text): Text

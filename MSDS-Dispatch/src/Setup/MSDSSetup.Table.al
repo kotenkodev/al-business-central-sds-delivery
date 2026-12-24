@@ -5,6 +5,10 @@ using MsdsDispatch.Storage;
 
 table 50500 "MSDS Setup"
 {
+    // Posting an invoice creates the dispatch, so a user without an MSDS permission set needs these through our code only.
+    InherentPermissions = rimX;
+    InherentEntitlements = rimX;
+    Permissions = tabledata "MSDS Setup" = ri;
     Caption = 'MSDS Setup';
     DataClassification = CustomerContent;
 
