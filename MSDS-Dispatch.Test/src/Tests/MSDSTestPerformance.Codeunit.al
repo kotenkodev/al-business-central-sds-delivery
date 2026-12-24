@@ -297,6 +297,7 @@ codeunit 50564 "MSDS Test Performance"
             SalesInvoiceLine."Posting Date" := PostingDate;
             SalesInvoiceLine.Type := SalesInvoiceLine.Type::Item;
             SalesInvoiceLine."No." := ItemNo;
+            SalesInvoiceLine.Quantity := 1;
             SalesInvoiceLine.Insert();
         end;
 

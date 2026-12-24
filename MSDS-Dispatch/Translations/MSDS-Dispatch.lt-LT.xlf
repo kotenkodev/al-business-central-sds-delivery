@@ -831,6 +831,12 @@
           <note from="Developer" annotates="general" priority="2">Error when trying to activate an MSDS document whose Valid Until date is in the past.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType CannotActivateExpiredErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 2793627555" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A document with status %1 cannot be activated. Only Draft and Expired documents can.</source>
+          <target state="translated">Dokumento, kurio būsena %1, aktyvinti negalima. Aktyvinti galima tik juodraščius ir nebegaliojančius dokumentus.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Status</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType CannotActivateStatusErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 3576202793" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1\\Do you want to continue?</source>
           <target state="translated">%1\\Ar norite tęsti?</target>
@@ -866,6 +872,12 @@
           <target state="translated">Negalima aktyvinti MSDS dokumento be pridėto PDF failo.</target>
           <note from="Developer" annotates="general" priority="2">Error when trying to activate an MSDS document that has no stored file.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType NoFileAttachedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 3366393538" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The revision date %1 is earlier than %2, the revision date of version %3 that this document would replace.</source>
+          <target state="translated">Redakcijos data %1 yra ankstesnė nei %2, versijos %3, kurią šis dokumentas pakeistų, redakcijos data.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Revision Date of the document, %2 = Revision Date of the replaced document, %3 = Version No. of the replaced document</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType OlderRevisionErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 1254356211" size-unit="char" translate="yes" xml:space="preserve">
           <source>Select MSDS PDF File</source>
@@ -976,8 +988,8 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Validity - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 124375646 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the date of the MSDS revision.</source>
-          <target state="translated">Nurodo MSDS redakcijos datą.</target>
+          <source>Specifies the date of the MSDS revision. It is required for activation.</source>
+          <target state="translated">Nurodo MSDS redakcijos datą. Ji būtina norint aktyvinti.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Revision Date - Property ToolTip</note>
         </trans-unit>

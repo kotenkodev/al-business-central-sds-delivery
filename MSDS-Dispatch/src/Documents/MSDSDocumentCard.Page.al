@@ -64,7 +64,8 @@ page 50531 "MSDS Document Card"
 
                 field("Revision Date"; Rec."Revision Date")
                 {
-                    ToolTip = 'Specifies the date of the MSDS revision.';
+                    ToolTip = 'Specifies the date of the MSDS revision. It is required for activation.';
+                    ShowMandatory = true;
                 }
                 field("Valid Until"; Rec."Valid Until")
                 {
@@ -110,7 +111,7 @@ page 50531 "MSDS Document Card"
                 Caption = 'Activate';
                 Image = Approve;
                 ToolTip = 'Activates this MSDS document and supersedes any previous active version.';
-                Enabled = Rec.Status <> Rec.Status::Active;
+                Enabled = (Rec.Status = Rec.Status::Draft) or (Rec.Status = Rec.Status::Expired);
                 trigger OnAction()
                 var
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";

@@ -11,60 +11,121 @@ using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Setup;
 using Microsoft.Sales.Customer;
 using Microsoft.Sales.Document;
+using Microsoft.Sales.Posting;
 using Microsoft.Sales.Receivables;
 using Microsoft.Sales.Setup;
+using MsdsDispatch.Dispatch;
 using MsdsDispatch.Documents;
-using MsdsDispatch.Setup;
 using System.Globalization;
 using System.Utilities;
 
+/// <summary>
+/// Creates and removes the records of the demo scenarios. Every number starts with the demo prefix, so nothing else in the
+/// company is changed.
+/// </summary>
 codeunit 50561 "MSDS Demo Data"
 {
     var
         DemoCodeTok: Label 'MSDS-DEMO', Locked = true;
+        DemoPrefixTok: Label 'MSDSDEMO-', Locked = true;
         PiecesUoMTok: Label 'PCS', Locked = true;
-        DownloadTitleLbl: Label 'Download Sample MSDS PDF';
+        EnglishTok: Label 'ENU', Locked = true;
+        GermanTok: Label 'DEU', Locked = true;
+        UkrainianTok: Label 'UKR', Locked = true;
+        EnglishCountryTok: Label 'DEMO-EN', Locked = true;
+        GermanCountryTok: Label 'DEMO-DE', Locked = true;
+        UkrainianCountryTok: Label 'DEMO-UA', Locked = true;
+        NoLanguageCountryTok: Label 'DEMO-NO', Locked = true;
+        DownloadTitleLbl: Label 'Download Sample MSDS PDF', Comment = 'Dialog title when downloading the sample PDF';
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
-        DemoSeededMsg: Label 'Demo data seeded: %1 languages, %2 items, %3 customers, %4 MSDS docs, %5 draft invoices.', Comment = '%1=Languages, %2=Items, %3=Customers, %4=MSDS Documents, %5=Invoices';
-        DemoClearedMsg: Label 'Demo data cleared.';
 
-    procedure SeedAll(): Text
-    var
-        LangCount: Integer;
-        ItemCount: Integer;
-        CustCount: Integer;
-        DocCount: Integer;
-        InvCount: Integer;
+    procedure EnsureBaseData()
     begin
         EnsureUnitOfMeasure(PiecesUoMTok, 'Pieces');
         EnsurePostingSetup();
-        EnsureMSDSSetup();
-        LangCount := SeedLanguages();
-        ItemCount := SeedItems();
-        CustCount := SeedCustomers();
-        DocCount := SeedMSDSDocuments();
-        InvCount := SeedDraftInvoices();
-        exit(StrSubstNo(DemoSeededMsg, LangCount, ItemCount, CustCount, DocCount, InvCount));
+        EnsureLanguage(EnglishTok, 'English (United States)');
+        EnsureLanguage(GermanTok, 'German');
+        EnsureLanguage(UkrainianTok, 'Ukrainian');
+        SetCountry(EnglishCountryTok, 'MSDS Demo: English', EnglishTok);
+        SetCountry(GermanCountryTok, 'MSDS Demo: German', GermanTok);
+        SetCountry(UkrainianCountryTok, 'MSDS Demo: Ukrainian', UkrainianTok);
+        SetCountry(NoLanguageCountryTok, 'MSDS Demo: no language', '');
     end;
 
-    procedure ClearDemoData(): Text
+    procedure English(): Code[10]
+    begin
+        exit(EnglishTok);
+    end;
+
+    procedure German(): Code[10]
+    begin
+        exit(GermanTok);
+    end;
+
+    procedure EnglishCountry(): Code[10]
+    begin
+        exit(EnglishCountryTok);
+    end;
+
+    procedure GermanCountry(): Code[10]
+    begin
+        exit(GermanCountryTok);
+    end;
+
+    procedure UkrainianCountry(): Code[10]
+    begin
+        exit(UkrainianCountryTok);
+    end;
+
+    procedure NoLanguageCountry(): Code[10]
+    begin
+        exit(NoLanguageCountryTok);
+    end;
+
+    procedure DemoNo(ScenarioCode: Code[10]; Suffix: Code[5]): Code[20]
+    begin
+        exit(CopyStr(DemoPrefixTok + ScenarioCode + '-' + Suffix, 1, 20));
+    end;
+
+    procedure DemoFilter(ScenarioCode: Code[10]): Text
+    begin
+        exit(DemoPrefixTok + ScenarioCode + '-*');
+    end;
+
+    procedure AllDemoFilter(): Text
+    begin
+        exit(DemoPrefixTok + '*');
+    end;
+
+    /// <summary>
+    /// Deletes the MSDS documents, dispatches and unposted sales documents. Posted invoices cannot be deleted, so items and
+    /// customers stay when they have ledger entries.
+    /// </summary>
+    procedure DeleteTransactions(NoFilter: Text)
+    var
+        SalesHeader: Record "Sales Header";
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocument: Record "MSDS Document";
+    begin
+        SalesHeader.SetFilter("No.", NoFilter);
+        SalesHeader.DeleteAll(true);
+
+        MSDSDispatch.SetFilter("Customer No.", NoFilter);
+        MSDSDispatch.DeleteAll(true);
+
+        MSDSDocument.SetFilter("Item No.", NoFilter);
+        MSDSDocument.ModifyAll(Status, MSDSDocument.Status::Draft);
+        MSDSDocument.DeleteAll(true);
+    end;
+
+    procedure DeleteItemsAndCustomers(NoFilter: Text)
     var
         CustLedgerEntry: Record "Cust. Ledger Entry";
         Customer: Record Customer;
         Item: Record Item;
         ItemLedgerEntry: Record "Item Ledger Entry";
-        SalesHeader: Record "Sales Header";
-        MSDSDocument: Record "MSDS Document";
     begin
-        SalesHeader.SetRange("Document Type", SalesHeader."Document Type"::Invoice);
-        SalesHeader.SetFilter("No.", 'MSDS-DEMO-*');
-        SalesHeader.DeleteAll(true);
-
-        MSDSDocument.SetFilter("Item No.", 'CHEM-*|NONCHEM-*');
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Draft);
-        MSDSDocument.DeleteAll(true);
-
-        Item.SetFilter("No.", 'CHEM-*|NONCHEM-*');
+        Item.SetFilter("No.", NoFilter);
         if Item.FindSet(true) then
             repeat
                 ItemLedgerEntry.SetRange("Item No.", Item."No.");
@@ -72,15 +133,13 @@ codeunit 50561 "MSDS Demo Data"
                     Item.Delete(true);
             until Item.Next() = 0;
 
-        Customer.SetFilter("No.", 'CUST-*');
+        Customer.SetFilter("No.", NoFilter);
         if Customer.FindSet(true) then
             repeat
                 CustLedgerEntry.SetRange("Customer No.", Customer."No.");
                 if CustLedgerEntry.IsEmpty() then
                     Customer.Delete(true);
             until Customer.Next() = 0;
-
-        exit(DemoClearedMsg);
     end;
 
     procedure DownloadSamplePdf(Title: Text; VersionNo: Code[20])
@@ -126,13 +185,6 @@ codeunit 50561 "MSDS Demo Data"
     local procedure SanitizePdfText(Input: Text): Text
     begin
         exit(Input.Replace('(', '[').Replace(')', ']').Replace('\', '/'));
-    end;
-
-    local procedure EnsureMSDSSetup()
-    var
-        MSDSSetup: Record "MSDS Setup";
-    begin
-        MSDSSetup.GetSetup();
     end;
 
     local procedure EnsurePostingSetup()
@@ -182,19 +234,25 @@ codeunit 50561 "MSDS Demo Data"
             GeneralPostingSetup.Init();
             GeneralPostingSetup."Gen. Bus. Posting Group" := DemoCodeTok;
             GeneralPostingSetup."Gen. Prod. Posting Group" := DemoCodeTok;
-            GeneralPostingSetup."Sales Account" := GLAccNo;
-            GeneralPostingSetup."COGS Account" := GLAccNo;
-            GeneralPostingSetup."Inventory Adjmt. Account" := GLAccNo;
             GeneralPostingSetup.Insert(true);
         end;
+        SetIfBlank(GeneralPostingSetup."Sales Account", GLAccNo);
+        SetIfBlank(GeneralPostingSetup."Sales Credit Memo Account", GLAccNo);
+        SetIfBlank(GeneralPostingSetup."Sales Line Disc. Account", GLAccNo);
+        SetIfBlank(GeneralPostingSetup."Sales Inv. Disc. Account", GLAccNo);
+        SetIfBlank(GeneralPostingSetup."COGS Account", GLAccNo);
+        SetIfBlank(GeneralPostingSetup."Inventory Adjmt. Account", GLAccNo);
+        GeneralPostingSetup.Modify(true);
 
         if not CustPostingGroup.Get(DemoCodeTok) then begin
             CustPostingGroup.Init();
             CustPostingGroup.Code := DemoCodeTok;
             CustPostingGroup.Description := 'MSDS Demo Customer Posting';
-            CustPostingGroup."Receivables Account" := GLAccNo;
             CustPostingGroup.Insert(true);
         end;
+        SetIfBlank(CustPostingGroup."Receivables Account", GLAccNo);
+        SetIfBlank(CustPostingGroup."Invoice Rounding Account", GLAccNo);
+        CustPostingGroup.Modify(true);
 
         if not InvPostingGroup.Get(DemoCodeTok) then begin
             InvPostingGroup.Init();
@@ -225,6 +283,9 @@ codeunit 50561 "MSDS Demo Data"
             VATPostingSetup."VAT Calculation Type" := VATPostingSetup."VAT Calculation Type"::"Normal VAT";
             VATPostingSetup.Insert(true);
         end;
+        SetIfBlank(VATPostingSetup."Sales VAT Account", GLAccNo);
+        SetIfBlank(VATPostingSetup."Purchase VAT Account", GLAccNo);
+        VATPostingSetup.Modify(true);
 
         if not NoSeries.Get(DemoCodeTok) then begin
             NoSeries.Init();
@@ -246,11 +307,21 @@ codeunit 50561 "MSDS Demo Data"
             SalesReceivablesSetup.Init();
             SalesReceivablesSetup.Insert(true);
         end;
-        if SalesReceivablesSetup."Posted Invoice Nos." = '' then begin
+        if SalesReceivablesSetup."Posted Invoice Nos." = '' then
             SalesReceivablesSetup."Posted Invoice Nos." := DemoCodeTok;
+        if SalesReceivablesSetup."Invoice Nos." = '' then
             SalesReceivablesSetup."Invoice Nos." := DemoCodeTok;
-            SalesReceivablesSetup.Modify(true);
-        end;
+        if SalesReceivablesSetup."Posted Shipment Nos." = '' then
+            SalesReceivablesSetup."Posted Shipment Nos." := DemoCodeTok;
+        if SalesReceivablesSetup."Order Nos." = '' then
+            SalesReceivablesSetup."Order Nos." := DemoCodeTok;
+        SalesReceivablesSetup.Modify(true);
+    end;
+
+    local procedure SetIfBlank(var AccountNo: Code[20]; NewAccountNo: Code[20])
+    begin
+        if AccountNo = '' then
+            AccountNo := NewAccountNo;
     end;
 
     local procedure EnsureGLAccount(AccNo: Code[20]; AccName: Text[100]): Code[20]
@@ -280,25 +351,7 @@ codeunit 50561 "MSDS Demo Data"
         UnitOfMeasure.Insert(true);
     end;
 
-    local procedure SeedLanguages(): Integer
-    var
-        Created: Integer;
-    begin
-        if EnsureLanguage('ENU', 'English (United States)') then
-            Created += 1;
-        if EnsureLanguage('DEU', 'German') then
-            Created += 1;
-        if EnsureLanguage('FRA', 'French') then
-            Created += 1;
-        if EnsureLanguage('UKR', 'Ukrainian') then
-            Created += 1;
-        EnsureCountry('US', 'United States', 'ENU');
-        EnsureCountry('DE', 'Germany', 'DEU');
-        EnsureCountry('UA', 'Ukraine', 'UKR');
-        exit(Created);
-    end;
-
-    local procedure EnsureCountry(CountryCode: Code[10]; CountryName: Text[50]; LangCode: Code[10])
+    local procedure SetCountry(CountryCode: Code[10]; CountryName: Text[50]; LangCode: Code[10])
     var
         CountryRegion: Record "Country/Region";
     begin
@@ -308,70 +361,41 @@ codeunit 50561 "MSDS Demo Data"
             CountryRegion.Name := CountryName;
             CountryRegion.Insert(true);
         end;
-        if CountryRegion."MSDS Language Code" = '' then begin
-            CountryRegion."MSDS Language Code" := LangCode;
-            CountryRegion.Modify(true);
-        end;
+        CountryRegion."MSDS Language Code" := LangCode;
+        CountryRegion.Modify(true);
     end;
 
-    local procedure EnsureLanguage(LangCode: Code[10]; LangName: Text[50]): Boolean
+    local procedure EnsureLanguage(LangCode: Code[10]; LangName: Text[50])
     var
         Language: Record Language;
     begin
         if Language.Get(LangCode) then
-            exit(false);
+            exit;
         Language.Init();
         Language.Code := LangCode;
         Language.Name := LangName;
         Language.Insert(true);
-        exit(true);
     end;
 
-    local procedure SeedItems(): Integer
-    var
-        Created: Integer;
-    begin
-        if EnsureItem('CHEM-001', 'Sulfuric Acid 98%', true) then
-            Created += 1;
-        if EnsureItem('CHEM-002', 'Sodium Hydroxide Pellets', true) then
-            Created += 1;
-        if EnsureItem('CHEM-003', 'Acetone Technical Grade', true) then
-            Created += 1;
-        if EnsureItem('CHEM-004', 'Hydrochloric Acid 37%', true) then
-            Created += 1;
-        if EnsureItem('NONCHEM-001', 'Safety Goggles', false) then
-            Created += 1;
-        exit(Created);
-    end;
-
-    local procedure EnsureItem(ItemNo: Code[20]; DescriptionText: Text[100]; MSDSRequired: Boolean): Boolean
+    procedure SetItem(ItemNo: Code[20]; DescriptionText: Text[100]; MSDSRequired: Boolean)
     var
         Item: Record Item;
-        IsNew: Boolean;
     begin
-        IsNew := not Item.Get(ItemNo);
-        if IsNew then begin
+        if not Item.Get(ItemNo) then begin
             Item.Init();
             Item."No." := ItemNo;
-            Item.Description := DescriptionText;
-            Item.Type := Item.Type::"Non-Inventory";
-            Item."Base Unit of Measure" := PiecesUoMTok;
-            Item."MSDS Required" := MSDSRequired;
-            Item."Gen. Prod. Posting Group" := DemoCodeTok;
-            Item."VAT Prod. Posting Group" := DemoCodeTok;
-            Item."Inventory Posting Group" := DemoCodeTok;
-            Item."Unit Price" := 100;
             Item.Insert(true);
-        end else begin
-            if Item."Gen. Prod. Posting Group" = '' then
-                Item."Gen. Prod. Posting Group" := DemoCodeTok;
-            if Item."VAT Prod. Posting Group" = '' then
-                Item."VAT Prod. Posting Group" := DemoCodeTok;
-            Item."MSDS Required" := MSDSRequired;
-            Item.Modify(true);
+            EnsureItemUnitOfMeasure(ItemNo, PiecesUoMTok);
         end;
-        EnsureItemUnitOfMeasure(ItemNo, PiecesUoMTok);
-        exit(IsNew);
+        Item.Description := DescriptionText;
+        Item.Type := Item.Type::"Non-Inventory";
+        Item."Base Unit of Measure" := PiecesUoMTok;
+        Item."Sales Unit of Measure" := PiecesUoMTok;
+        Item."Gen. Prod. Posting Group" := DemoCodeTok;
+        Item."VAT Prod. Posting Group" := DemoCodeTok;
+        Item."Unit Price" := 100;
+        Item."MSDS Required" := MSDSRequired;
+        Item.Modify(true);
     end;
 
     local procedure EnsureItemUnitOfMeasure(ItemNo: Code[20]; UOMCode: Code[10])
@@ -387,166 +411,103 @@ codeunit 50561 "MSDS Demo Data"
         ItemUnitOfMeasure.Insert(true);
     end;
 
-    local procedure SeedCustomers(): Integer
-    var
-        Created: Integer;
-    begin
-        if EnsureCustomer('CUST-EN-OK', 'Acme Chemicals Ltd (US)', 'US', 'acme-en@example.com', true) then
-            Created += 1;
-        if EnsureCustomer('CUST-DE-OK', 'Rhein Chemie GmbH (DE)', 'DE', 'rhein-de@example.com', true) then
-            Created += 1;
-        if EnsureCustomer('CUST-UA-NOMSDS', 'Kyiv Lab Supply (UA, no UKR MSDS)', 'UA', 'kyiv-lab@example.com', true) then
-            Created += 1;
-        if EnsureCustomer('CUST-NO-EMAIL', 'No Email Industrial', 'US', '', true) then
-            Created += 1;
-        if EnsureCustomer('CUST-DISABLED', 'Opt-Out Chemicals', 'US', 'optout@example.com', false) then
-            Created += 1;
-        exit(Created);
-    end;
-
-    local procedure EnsureCustomer(CustNo: Code[20]; CustName: Text[100]; CountryCode: Code[10]; EmailText: Text[80]; DispatchEnabled: Boolean): Boolean
+    procedure SetCustomer(CustNo: Code[20]; CustName: Text[100]; CountryCode: Code[10]; EmailText: Text[80]; DispatchEnabled: Boolean)
     var
         Customer: Record Customer;
-        IsNew: Boolean;
     begin
-        IsNew := not Customer.Get(CustNo);
-        if IsNew then begin
+        if not Customer.Get(CustNo) then begin
             Customer.Init();
             Customer."No." := CustNo;
-            Customer.Name := CustName;
-            Customer."Country/Region Code" := CountryCode;
-            Customer."E-Mail" := EmailText;
-            Customer."MSDS Dispatch Enabled" := DispatchEnabled;
-            Customer."Customer Posting Group" := DemoCodeTok;
-            Customer."Gen. Bus. Posting Group" := DemoCodeTok;
-            Customer."VAT Bus. Posting Group" := DemoCodeTok;
             Customer.Insert(true);
-        end else begin
-            if Customer."Customer Posting Group" = '' then
-                Customer."Customer Posting Group" := DemoCodeTok;
-            if Customer."Gen. Bus. Posting Group" = '' then
-                Customer."Gen. Bus. Posting Group" := DemoCodeTok;
-            if Customer."VAT Bus. Posting Group" = '' then
-                Customer."VAT Bus. Posting Group" := DemoCodeTok;
-            Customer."MSDS Dispatch Enabled" := DispatchEnabled;
-            if Customer."Country/Region Code" = '' then
-                Customer."Country/Region Code" := CountryCode;
-            if (Customer."E-Mail" = '') and (EmailText <> '') then
-                Customer."E-Mail" := EmailText;
-            Customer.Modify(true);
         end;
-        exit(IsNew);
+        Customer.Name := CustName;
+        Customer."Country/Region Code" := CountryCode;
+        Customer."E-Mail" := EmailText;
+        Customer."MSDS Dispatch Enabled" := DispatchEnabled;
+        Customer."Customer Posting Group" := DemoCodeTok;
+        Customer."Gen. Bus. Posting Group" := DemoCodeTok;
+        Customer."VAT Bus. Posting Group" := DemoCodeTok;
+        Customer.Modify(true);
     end;
 
-    local procedure SeedMSDSDocuments(): Integer
+    procedure CreateDraftDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; WithFile: Boolean; var MSDSDocument: Record "MSDS Document")
     var
-        Created: Integer;
-    begin
-        if EnsureMSDSDocument('CHEM-001', 'ENU', '1.0', Today() - 30, CalcDate('<+1Y>', Today()), true) then
-            Created += 1;
-        if EnsureMSDSDocument('CHEM-001', 'DEU', '1.0', Today() - 30, CalcDate('<+1Y>', Today()), true) then
-            Created += 1;
-        if EnsureMSDSDocument('CHEM-002', 'ENU', '1.0', Today() - 60, Today() + 10, true) then
-            Created += 1;
-        if EnsureMSDSDocument('CHEM-003', 'ENU', '1.0', Today() - 5, CalcDate('<+1Y>', Today()), false) then
-            Created += 1;
-        if EnsureMSDSDocument('CHEM-004', 'ENU', '1.0', Today() - 90, CalcDate('<+1Y>', Today()), true) then
-            Created += 1;
-        if EnsureMSDSDocument('CHEM-004', 'ENU', '2.0', Today() - 1, CalcDate('<+1Y>', Today()), true) then
-            Created += 1;
-        exit(Created);
-    end;
-
-    local procedure EnsureMSDSDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevDate: Date; ValidUntilDate: Date; ActivateDoc: Boolean): Boolean
-    var
-        MSDSDocument: Record "MSDS Document";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
     begin
-        MSDSDocument.SetRange("Item No.", ItemNo);
-        MSDSDocument.SetRange("Language Code", LangCode);
-        MSDSDocument.SetRange("Version No.", VersionNo);
-        if not MSDSDocument.IsEmpty() then
-            exit(false);
-
-        MSDSDocument.Init();
+        Clear(MSDSDocument);
         MSDSDocument.Validate("Item No.", ItemNo);
         MSDSDocument.Validate("Language Code", LangCode);
         MSDSDocument.Validate("Version No.", VersionNo);
-        MSDSDocument.Validate("Revision Date", RevDate);
-        MSDSDocument.Validate("Valid Until", ValidUntilDate);
+        MSDSDocument.Validate("Revision Date", RevisionDate);
+        MSDSDocument.Validate("Valid Until", CalcDate('<+1Y>', Today()));
         MSDSDocument.Insert(true);
+        if not WithFile then
+            exit;
 
         BuildMinimalPdf(ItemNo + '_' + LangCode, VersionNo, TempBlob);
         TempBlob.CreateInStream(InStr);
         MSDSDocumentMgt.SaveFile(MSDSDocument, ItemNo + '_' + LangCode + '_v' + VersionNo + '.pdf', InStr);
-
-        if ActivateDoc then
-            MSDSDocumentMgt.Activate(MSDSDocument);
-        exit(true);
     end;
 
-    local procedure SeedDraftInvoices(): Integer
+    procedure CreateActiveDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; var MSDSDocument: Record "MSDS Document")
     var
-        Created: Integer;
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
-        if EnsureDraftInvoice('MSDS-DEMO-INV-1', 'CUST-EN-OK') then begin
-            AddInvoiceLine('MSDS-DEMO-INV-1', 10000, 'CHEM-001', 2);
-            AddInvoiceLine('MSDS-DEMO-INV-1', 20000, 'NONCHEM-001', 5);
-            AddInvoiceLine('MSDS-DEMO-INV-1', 30000, 'CHEM-001', 1);
-            Created += 1;
-        end;
+        CreateDraftDocument(ItemNo, LangCode, VersionNo, RevisionDate, true, MSDSDocument);
+        MSDSDocumentMgt.Activate(MSDSDocument);
 
-        if EnsureDraftInvoice('MSDS-DEMO-INV-2', 'CUST-DE-OK') then begin
-            AddInvoiceLine('MSDS-DEMO-INV-2', 10000, 'CHEM-001', 1);
-            AddInvoiceLine('MSDS-DEMO-INV-2', 20000, 'CHEM-003', 1);
-            Created += 1;
-        end;
-
-        if EnsureDraftInvoice('MSDS-DEMO-INV-3', 'CUST-NO-EMAIL') then begin
-            AddInvoiceLine('MSDS-DEMO-INV-3', 10000, 'CHEM-001', 1);
-            Created += 1;
-        end;
-
-        if EnsureDraftInvoice('MSDS-DEMO-INV-4', 'CUST-UA-NOMSDS') then begin
-            AddInvoiceLine('MSDS-DEMO-INV-4', 10000, 'CHEM-004', 3);
-            Created += 1;
-        end;
-
-        exit(Created);
+        // Invoices posted in an earlier run of the scenario would start an update that the scenario does not expect.
+        MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
+        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument."Entry No.");
+        MSDSDispatch.DeleteAll(true);
     end;
 
-    local procedure EnsureDraftInvoice(InvNo: Code[20]; CustNo: Code[20]): Boolean
-    var
-        SalesHeader: Record "Sales Header";
+    procedure CreateSalesDocument(DocumentType: Enum "Sales Document Type"; DocNo: Code[20]; CustNo: Code[20]; var SalesHeader: Record "Sales Header")
     begin
-        if SalesHeader.Get(SalesHeader."Document Type"::Invoice, InvNo) then
-            exit(false);
-        SalesHeader.Init();
-        SalesHeader."Document Type" := SalesHeader."Document Type"::Invoice;
-        SalesHeader."No." := InvNo;
+        Clear(SalesHeader);
+        SalesHeader.SetHideValidationDialog(true);
+        SalesHeader."Document Type" := DocumentType;
+        SalesHeader."No." := DocNo;
         SalesHeader.Insert(true);
         SalesHeader.Validate("Sell-to Customer No.", CustNo);
         SalesHeader.Validate("Posting Date", Today());
         SalesHeader.Validate("Document Date", Today());
+        SalesHeader."External Document No." := DocNo;
         SalesHeader.Modify(true);
-        exit(true);
     end;
 
-    local procedure AddInvoiceLine(InvNo: Code[20]; LineNo: Integer; ItemNo: Code[20]; Qty: Decimal)
+    procedure AddSalesLine(SalesHeader: Record "Sales Header"; ItemNo: Code[20]; Qty: Decimal; QtyToInvoice: Decimal)
     var
         SalesLine: Record "Sales Line";
+        LineNo: Integer;
     begin
-        if SalesLine.Get(SalesLine."Document Type"::Invoice, InvNo, LineNo) then
-            exit;
-        SalesLine.Init();
-        SalesLine."Document Type" := SalesLine."Document Type"::Invoice;
-        SalesLine."Document No." := InvNo;
-        SalesLine."Line No." := LineNo;
-        SalesLine.Type := SalesLine.Type::Item;
+        SalesLine.SetRange("Document Type", SalesHeader."Document Type");
+        SalesLine.SetRange("Document No.", SalesHeader."No.");
+        SalesLine.SetLoadFields("Line No.");
+        if SalesLine.FindLast() then
+            LineNo := SalesLine."Line No.";
+
+        Clear(SalesLine);
+        SalesLine."Document Type" := SalesHeader."Document Type";
+        SalesLine."Document No." := SalesHeader."No.";
+        SalesLine."Line No." := LineNo + 10000;
+        SalesLine.Validate(Type, SalesLine.Type::Item);
         SalesLine.Validate("No.", ItemNo);
         SalesLine.Validate(Quantity, Qty);
+        if SalesHeader."Document Type" = SalesHeader."Document Type"::Order then begin
+            SalesLine.Validate("Qty. to Ship", QtyToInvoice);
+            SalesLine.Validate("Qty. to Invoice", QtyToInvoice);
+        end;
         SalesLine.Insert(true);
+    end;
+
+    procedure PostSalesDocument(var SalesHeader: Record "Sales Header")
+    begin
+        SalesHeader.Ship := true;
+        SalesHeader.Invoice := true;
+        Codeunit.Run(Codeunit::"Sales-Post", SalesHeader);
     end;
 }

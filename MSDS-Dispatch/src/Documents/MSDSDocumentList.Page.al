@@ -84,7 +84,7 @@ page 50530 "MSDS Document List"
                 Caption = 'Activate';
                 Image = Approve;
                 ToolTip = 'Activates this MSDS document and supersedes any previous active version.';
-                Enabled = Rec.Status <> Rec.Status::Active;
+                Enabled = (Rec.Status = Rec.Status::Draft) or (Rec.Status = Rec.Status::Expired);
                 trigger OnAction()
                 var
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";

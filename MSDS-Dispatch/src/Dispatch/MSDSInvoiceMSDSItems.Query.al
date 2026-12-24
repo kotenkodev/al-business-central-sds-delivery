@@ -13,7 +13,8 @@ query 50548 "MSDS Invoice MSDS Items"
     {
         dataitem(SalesInvoiceLine; "Sales Invoice Line")
         {
-            DataItemTableFilter = Type = const(Item);
+            // Posting also writes the order lines that are not invoiced, with quantity 0.
+            DataItemTableFilter = Type = const(Item), Quantity = filter(> 0);
 
             filter(DocumentNoFilter; "Document No.")
             {

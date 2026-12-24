@@ -13,6 +13,8 @@ codeunit 50520 "MSDS Document Mgt"
 
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired MSDS document.', Comment = 'Error when trying to activate an MSDS document whose Valid Until date is in the past.';
+        CannotActivateStatusErr: Label 'A document with status %1 cannot be activated. Only Draft and Expired documents can.', Comment = '%1 = Status';
+        OlderRevisionErr: Label 'The revision date %1 is earlier than %2, the revision date of version %3 that this document would replace.', Comment = '%1 = Revision Date of the document, %2 = Revision Date of the replaced document, %3 = Version No. of the replaced document';
         NoFileAttachedErr: Label 'Cannot activate an MSDS document without an attached PDF file.', Comment = 'Error when trying to activate an MSDS document that has no stored file.';
         InvalidFileTypeErr: Label 'Only PDF files (.pdf) are allowed.', Comment = 'Error when uploading a file that does not have a .pdf extension.';
         EmptyFileErr: Label 'Cannot upload an empty file.', Comment = 'Error when uploading a 0-byte file.';
@@ -34,6 +36,7 @@ codeunit 50520 "MSDS Document Mgt"
         WaitingCount: Integer;
         EffectText: Text;
     begin
+        CheckCanActivate(MSDSDocument);
         if GuiAllowed() then begin
             if HasOtherItemDocuments(MSDSDocument) then
                 RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument);
@@ -59,18 +62,9 @@ codeunit 50520 "MSDS Document Mgt"
     var
         OtherDoc: Record "MSDS Document";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
-        Storage: Interface "MSDS File Storage";
         HasExistingItemDocs: Boolean;
     begin
-        MSDSDocument.TestField("Item No.");
-        MSDSDocument.TestField("Language Code");
-        MSDSDocument.TestField("Version No.");
-        if IsExpired(MSDSDocument) then
-            Error(CannotActivateExpiredErr);
-
-        Storage := MSDSDocument."Storage Type";
-        if not Storage.Exists(MSDSDocument) then
-            Error(NoFileAttachedErr);
+        CheckCanActivate(MSDSDocument);
 
         // The first document of an item replaces nothing, so it sends no updates.
         HasExistingItemDocs := HasOtherItemDocuments(MSDSDocument);
@@ -95,6 +89,34 @@ codeunit 50520 "MSDS Document Mgt"
         if HasExistingItemDocs then
             MSDSDispatchMgt.CreateUpdateDispatches(MSDSDocument);
         MSDSDispatchMgt.RetryDispatchesWaitingForDocument(MSDSDocument);
+    end;
+
+    local procedure CheckCanActivate(MSDSDocument: Record "MSDS Document")
+    var
+        ReplacedDocument: Record "MSDS Document";
+        Storage: Interface "MSDS File Storage";
+    begin
+        if not (MSDSDocument.Status in [MSDSDocument.Status::Draft, MSDSDocument.Status::Expired]) then
+            Error(CannotActivateStatusErr, MSDSDocument.Status);
+        MSDSDocument.TestField("Item No.");
+        MSDSDocument.TestField("Language Code");
+        MSDSDocument.TestField("Version No.");
+        MSDSDocument.TestField("Revision Date");
+        if IsExpired(MSDSDocument) then
+            Error(CannotActivateExpiredErr);
+
+        ReplacedDocument.SetRange("Item No.", MSDSDocument."Item No.");
+        ReplacedDocument.SetRange("Language Code", MSDSDocument."Language Code");
+        ReplacedDocument.SetFilter(Status, '%1|%2', ReplacedDocument.Status::Active, ReplacedDocument.Status::Expired);
+        ReplacedDocument.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+        ReplacedDocument.SetFilter("Revision Date", '>%1', MSDSDocument."Revision Date");
+        ReplacedDocument.SetLoadFields("Revision Date", "Version No.");
+        if ReplacedDocument.FindFirst() then
+            Error(OlderRevisionErr, MSDSDocument."Revision Date", ReplacedDocument."Revision Date", ReplacedDocument."Version No.");
+
+        Storage := MSDSDocument."Storage Type";
+        if not Storage.Exists(MSDSDocument) then
+            Error(NoFileAttachedErr);
     end;
 
     local procedure HasOtherItemDocuments(MSDSDocument: Record "MSDS Document"): Boolean

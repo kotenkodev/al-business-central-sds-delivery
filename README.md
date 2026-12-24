@@ -22,7 +22,7 @@ al-bc-msds/
 │  └─ src/
 │     ├─ Tests/            test codeunits and the test library
 │     ├─ Doubles/          sender stubs, event subscriber mock
-│     └─ Demo/             demo data page and codeunit
+│     └─ Demo/             demo scenarios for manual checks
 ├─ MSDS-Dispatch.E2E/      browser tests with BC Replay (Node.js), see its README.md
 ├─ scripts/                local build, publish and test against the Docker container
 │  └─ agent/               permission set generator and XLIFF sync (Python)
@@ -40,12 +40,13 @@ al-bc-msds/
 
 1. **MSDS documents.** A document belongs to one item and one language. It starts as `Draft`; the PDF is uploaded and
    **Activate** makes it `Active`. The previous `Active` or `Expired` document for the same item and language becomes
-   `Superseded`. Only one document per item and language can be `Active`. **MSDS Documents** on the item card opens
+   `Superseded`. Only one document per item and language can be `Active`. Only a `Draft` or `Expired` document can be
+   activated; it needs a `Revision Date` that is not earlier than that of the document it replaces. **MSDS Documents** on the item card opens
    the documents of that item only; there the item of a new or draft document is fixed and cannot be changed.
    The list hides `Superseded` versions unless it is opened with a status filter; the card lists them under
    **Previous Versions**. Both show who created and who activated each version, and when.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
-   (reason `Invoice`) with a line per unique item that has `MSDS Required` and whose active MSDS the customer does not
+   (reason `Invoice`) with a line per unique invoiced item (quantity above 0) that has `MSDS Required` and whose active MSDS the customer does not
    have yet. Nothing is created when no such item is left, or when MSDS dispatch is off in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
    language or a missing active MSDS marks the dispatch `Failed`; the invoice is never blocked or rolled back.
 3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Just before sending, each line is resolved
@@ -156,7 +157,6 @@ their language attached.
 | `50526` | Codeunit | MSDS Sender Email | `Senders/MSDSSenderEmail.Codeunit.al` |
 | `50527` | Codeunit | MSDS Expiry Check | `Documents/MSDSExpiryCheck.Codeunit.al` |
 | `50528` | Codeunit | MSDS Install | `Setup/MSDSInstall.Codeunit.al` |
-| `50529` | Codeunit | MSDS Customer History | `Documents/MSDSCustomerHistory.Codeunit.al` |
 | `50530` | Page | MSDS Document List | `Documents/MSDSDocumentList.Page.al` |
 | `50531` | Page | MSDS Document Card | `Documents/MSDSDocumentCard.Page.al` |
 | `50532` | Page | MSDS Dispatch List | `Dispatch/MSDSDispatchList.Page.al` |
@@ -204,6 +204,14 @@ their language attached.
 | `50569` | Codeunit (Test) | MSDS Test Received | `Tests/MSDSTestReceived.Codeunit.al` |
 | `50570` | Codeunit (Test) | MSDS Test Dispatch List | `Tests/MSDSTestDispatchList.Codeunit.al` |
 | `50571` | Codeunit (Test) | MSDS Test Recovery | `Tests/MSDSTestRecovery.Codeunit.al` |
+| `50572` | Codeunit (Test) | MSDS Test Safeguards | `Tests/MSDSTestSafeguards.Codeunit.al` |
+| `50573` | Table | MSDS Demo Scenario | `Demo/MSDSDemoScenario.Table.al` |
+| `50574` | Codeunit | MSDS Demo Scenarios | `Demo/MSDSDemoScenarios.Codeunit.al` |
+| `50575` | Enum | MSDS Demo Result | `Demo/MSDSDemoResult.Enum.al` |
+| `50576` | Codeunit | MSDS Demo Prepare | `Demo/MSDSDemoPrepare.Codeunit.al` |
+| `50577` | Codeunit | MSDS Demo State | `Demo/MSDSDemoState.Codeunit.al` |
+| `50578` | Codeunit (Test) | MSDS Test Demo Data | `Tests/MSDSTestDemoData.Codeunit.al` |
+| `50579` | PermissionSet | MSDS DEMO | `Demo/MSDSDemo.PermissionSet.al` |
 
 ## Local development
 
@@ -239,14 +247,27 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50571`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50578`, see the table above).
 
 ### Demo data
 
-The page **MSDS Demo Data (Debug)** (`50560`, test app) seeds languages, the MSDS language of `US`, `DE` and `UA`,
-items `CHEM-001`…`CHEM-004` and `NONCHEM-001`, edge-case customers (`CUST-EN-OK`, `CUST-DE-OK`, `CUST-UA-NOMSDS`,
-`CUST-NO-EMAIL`, `CUST-DISABLED`)
-and draft invoices `MSDS-DEMO-INV-1`…`4`. It can also download a sample PDF and clear the demo data again.
+The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 25 scenarios for manual checks: posting,
+documents, queue and sending. The selected scenario shows what is prepared, the steps and the expected result below the list.
+
+1. Choose **Use Test Sender**, so that no email leaves BC.
+2. Choose **Prepare** for one scenario, or **Prepare All**. **Prepare** also puts a scenario back to its start.
+3. Follow the steps. **Sales Document**, **Dispatches** and **MSDS Documents** in the row are links that open the records
+   of the scenario, and they show the effect of a step.
+4. Enter **Passed** or **Problem** and a note. **Clear Results** starts a new round.
+
+Every scenario has its own items and customers, numbered `MSDSDEMO-<scenario>-…`, in the countries `DEMO-EN`, `DEMO-DE`,
+`DEMO-UA` and `DEMO-NO`. Their emails are `@example.com`. **Process Now** processes the whole queue, so it asks first
+when the queue has other dispatches or when real emails would be sent. **Clear Test
+Queue** deletes the queued dispatches to `@example.com`, also those left by the automated tests. **Delete Demo Data**
+removes everything, also the older `CHEM-…` and `CUST-…` demo data, except posted invoices and their items and customers.
+
+A new scenario needs its texts in `MSDS Demo Scenarios`, its data in `MSDS Demo Prepare` and its start state in
+`MSDS Test Demo Data`.
 
 ## Translations
 

@@ -102,6 +102,7 @@ codeunit 50550 "MSDS Test Library"
         MSDSDocument.Validate("Item No.", ItemNo);
         MSDSDocument.Validate("Language Code", LanguageCode);
         MSDSDocument.Validate("Version No.", 'V1');
+        MSDSDocument.Validate("Revision Date", Today());
         MSDSDocument.Insert(true);
     end;
 
@@ -169,6 +170,7 @@ codeunit 50550 "MSDS Test Library"
             SalesInvoiceLine."Posting Date" := PostingDate;
             SalesInvoiceLine.Type := SalesInvoiceLine.Type::Item;
             SalesInvoiceLine."No." := ItemNo;
+            SalesInvoiceLine.Quantity := 1;
             SalesInvoiceLine.Insert();
         end;
 
