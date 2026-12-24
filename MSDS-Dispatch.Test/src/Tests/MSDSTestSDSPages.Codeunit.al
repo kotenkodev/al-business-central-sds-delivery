@@ -16,6 +16,7 @@ codeunit 50565 "MSDS Test SDS Pages"
         SuggestedLanguageCode: Text;
         SuggestedName: Text;
         SuggestedVersionNo: Text;
+        TwoLanguagesTok: Label '%1, %2', Locked = true;
 
     [Test]
     [HandlerFunctions('LinkInItemSDSHandler,SDSListHandler')]
@@ -103,6 +104,62 @@ codeunit 50565 "MSDS Test SDS Pages"
         SDSCard.AddFile.Invoke();
 
         Assert.AreEqual('V2', SuggestedVersionNo, 'The dialog must suggest the next version of the language.');
+    end;
+
+    [Test]
+    procedure SDSListShowsLanguagesAndStatus()
+    var
+        Item: Record Item;
+        SDSVersion: Record "MSDS SDS Version";
+        SDSList: TestPage "MSDS SDS List";
+        FirstLanguageCode: Code[10];
+        SecondLanguageCode: Code[10];
+        DraftSDSNo: Code[20];
+        EmptySDSNo: Code[20];
+        SDSNo: Code[20];
+    begin
+        FirstLanguageCode := MSDSTestLibrary.GetTestLanguageCode();
+        SecondLanguageCode := MSDSTestLibrary.GetTestLanguageCode('MSDSU');
+        SDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, SecondLanguageCode, 'V1', SDSVersion);
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, FirstLanguageCode, 'V1', SDSVersion);
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, FirstLanguageCode, 'V2', SDSVersion);
+        MSDSTestLibrary.CreateMSDSItem(Item, true);
+        MSDSTestLibrary.CreateDocument(Item."No.", FirstLanguageCode, SDSVersion);
+        DraftSDSNo := SDSVersion."SDS No.";
+        EmptySDSNo := MSDSTestLibrary.CreateSDS();
+
+        SDSList.OpenView();
+
+        SDSList.GoToKey(SDSNo);
+        Assert.AreEqual(StrSubstNo(TwoLanguagesTok, FirstLanguageCode, SecondLanguageCode), SDSList.LanguagesField.Value(), 'Each language must be listed once.');
+        SDSList.StatusField.AssertEquals(SDSVersion.Status::Active);
+        SDSList.GoToKey(DraftSDSNo);
+        SDSList.LanguagesField.AssertEquals('');
+        SDSList.StatusField.AssertEquals(SDSVersion.Status::Draft);
+        SDSList."Draft Versions".AssertEquals(1);
+        SDSList.GoToKey(EmptySDSNo);
+        SDSList.StatusField.AssertEquals('No Versions');
+    end;
+
+    [Test]
+    procedure SDSListShowsExpiredBeforeActive()
+    var
+        SDSVersion: Record "MSDS SDS Version";
+        SDSList: TestPage "MSDS SDS List";
+        SDSNo: Code[20];
+    begin
+        SDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, MSDSTestLibrary.GetTestLanguageCode('MSDSU'), 'V1', SDSVersion);
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        SDSVersion.Status := SDSVersion.Status::Expired;
+        SDSVersion.Modify();
+
+        SDSList.OpenView();
+        SDSList.GoToKey(SDSNo);
+
+        SDSList.StatusField.AssertEquals(SDSVersion.Status::Expired);
+        SDSList.LanguagesField.AssertEquals('MSDSU');
     end;
 
     [Test]

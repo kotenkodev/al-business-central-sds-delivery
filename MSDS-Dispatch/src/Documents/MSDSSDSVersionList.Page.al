@@ -7,7 +7,6 @@ page 50530 "MSDS SDS Version List"
     Caption = 'SDS Versions';
     PageType = List;
     CardPageID = "MSDS SDS Version Card";
-    UsageCategory = Lists;
     ApplicationArea = All;
     SourceTable = "MSDS SDS Version";
 

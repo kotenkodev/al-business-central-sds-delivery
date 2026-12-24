@@ -48,7 +48,9 @@ al-bc-msds/
    when **Activate** is off, when the user answers No to the question about customers, or when it cannot be activated. The previous `Active` or `Expired` version of the same SDS and language becomes
    `Superseded`. Only one version per SDS and language can be `Active`. Only a `Draft` or `Expired` version can be
    activated; it needs a `Revision Date` that is not earlier than that of the version it replaces.
-   The list **SDS Versions** hides `Superseded` versions unless it is opened with a status filter; the SDS card does the
+   The list **Safety Data Sheets** shows the languages with an active version, the status and the drafts of each SDS, with
+   views for drafts, expired versions, SDS without an active version and SDS without items. The list **SDS Versions** is not
+   in the search: the role center tiles and manual sending open it. It hides `Superseded` versions unless it is opened with a status filter; the SDS card does the
    same until **Show History**. On the card, the actions of a version row activate it, send it to a customer or add the next
    version in its language, and the file name opens the PDF. Both show who created and who activated each version, and when.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`

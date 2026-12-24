@@ -34,6 +34,20 @@ table 50517 "MSDS SDS"
             CalcFormula = count("MSDS SDS Version" where("SDS No." = field("No."), Status = const(Active)));
             Editable = false;
         }
+        field(5; "Draft Versions"; Integer)
+        {
+            Caption = 'Drafts';
+            FieldClass = FlowField;
+            CalcFormula = count("MSDS SDS Version" where("SDS No." = field("No."), Status = const(Draft)));
+            Editable = false;
+        }
+        field(6; "Expired Versions"; Integer)
+        {
+            Caption = 'Expired Versions';
+            FieldClass = FlowField;
+            CalcFormula = count("MSDS SDS Version" where("SDS No." = field("No."), Status = const(Expired)));
+            Editable = false;
+        }
     }
 
     keys
@@ -71,6 +85,25 @@ table 50517 "MSDS SDS"
         SDSVersion.DeleteAll(true);
         ItemSDS.SetRange("SDS No.", "No.");
         ItemSDS.DeleteAll(true);
+    end;
+
+    /// <summary>
+    /// Returns the languages that have an active version, for example "ENU, LTH".
+    /// </summary>
+    procedure GetActiveLanguages() Languages: Text
+    var
+        SDSVersion: Record "MSDS SDS Version";
+    begin
+        SDSVersion.SetCurrentKey("SDS No.", "Language Code", Status);
+        SDSVersion.SetRange("SDS No.", "No.");
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.SetLoadFields("Language Code");
+        if SDSVersion.FindSet() then
+            repeat
+                if Languages <> '' then
+                    Languages += ', ';
+                Languages += SDSVersion."Language Code";
+            until SDSVersion.Next() = 0;
     end;
 
     local procedure FindNextNo() NextNo: Code[20]
