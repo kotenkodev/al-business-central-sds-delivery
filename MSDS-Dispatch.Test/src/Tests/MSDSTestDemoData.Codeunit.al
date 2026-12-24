@@ -126,6 +126,46 @@ codeunit 50578 "MSDS Test Demo Data"
     end;
 
     [Test]
+    procedure SDSCreatedFromDemoItemIsDemoData()
+    var
+        Item: Record Item;
+        SDS: Record "MSDS SDS";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        OwnSDSNo: Code[20];
+        SharedSDSNo: Code[20];
+    begin
+        MSDSTestLibrary.EnsureMSDSEnabled();
+        MSDSDemoPrepare.Prepare('30');
+        OwnSDSNo := MSDSDocumentMgt.CreateSDSForItem(MSDSDemoData.DemoNo('30', 'A'), 'UV ink yellow');
+        SharedSDSNo := MSDSDocumentMgt.CreateSDSForItem(MSDSDemoData.DemoNo('30', 'A'), 'UV ink red');
+        MSDSTestLibrary.CreateItemOfSDS(Item, SharedSDSNo);
+
+        MSDSDemoPrepare.Prepare('30');
+
+        Assert.IsFalse(SDS.Get(OwnSDSNo), 'An SDS that only covers a demo item must be deleted with the demo data.');
+        Assert.IsTrue(SDS.Get(SharedSDSNo), 'An SDS that also covers another item must stay.');
+    end;
+
+    [Test]
+    procedure OnlySDSOfScenarioOpensAsCard()
+    var
+        MSDSDemoDataPage: TestPage "MSDS Demo Data";
+        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        MSDSTestLibrary.EnsureMSDSEnabled();
+        MSDSDemoPrepare.Prepare('12');
+        MSDSDemoDataPage.OpenEdit();
+        MSDSDemoDataPage.GoToKey('12');
+        SDSCard.Trap();
+
+        MSDSDemoDataPage.SafetyDataSheets.Drilldown();
+
+        SDSCard."No.".AssertEquals(MSDSDemoData.DemoNo('12', 'A'));
+        SDSCard.Close();
+        MSDSDemoDataPage.Close();
+    end;
+
+    [Test]
     procedure PageShowsTheSelectedScenario()
     var
         MSDSDemoDataPage: TestPage "MSDS Demo Data";
@@ -137,7 +177,7 @@ codeunit 50578 "MSDS Test Demo Data"
         MSDSDemoDataPage.Prepare.Invoke();
 
         Assert.AreEqual('Queued 2', MSDSDemoDataPage.Dispatches.Value(), 'The dispatches must be up to date.');
-        Assert.AreEqual('Active 1', MSDSDemoDataPage.MSDSDocuments.Value(), 'The documents must be up to date.');
+        Assert.AreEqual('Active 1', MSDSDemoDataPage.SafetyDataSheets.Value(), 'The documents must be up to date.');
         Assert.AreNotEqual('', MSDSDemoDataPage.Steps.Value(), 'The steps must be shown.');
         MSDSDemoDataPage.Close();
     end;
@@ -227,5 +267,7 @@ codeunit 50578 "MSDS Test Demo Data"
         ExpectedStates.Add('26', 'Dispatches: Sent 1. Documents: Active 2.');
         ExpectedStates.Add('27', 'Dispatches: Sent 1. Documents: Draft 1, Active 1.');
         ExpectedStates.Add('28', 'Dispatches: Failed 1. Documents: Active 2.');
+        ExpectedStates.Add('29', 'Dispatches: Sent 1. Documents: Active 1.');
+        ExpectedStates.Add('30', 'Dispatches: Failed 1.');
     end;
 }

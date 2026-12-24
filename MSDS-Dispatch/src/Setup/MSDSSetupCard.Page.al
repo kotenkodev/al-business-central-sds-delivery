@@ -73,7 +73,7 @@ page 50535 "MSDS Setup Card"
 
                 field("Azure Blob Endpoint"; Rec."Azure Blob Endpoint")
                 {
-                    ToolTip = 'Specifies the Azure Blob endpoint URL (e.g. http://host.docker.internal:10000/%1 for Azurite, blank for Azure Cloud).';
+                    ToolTip = 'Specifies the endpoint URL of a storage that is not in the Azure cloud, such as a local emulator. Leave it empty for the Azure cloud.';
                 }
                 field("Azure Blob Container"; Rec."Azure Blob Container")
                 {

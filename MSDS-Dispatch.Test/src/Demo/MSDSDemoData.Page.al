@@ -83,19 +83,23 @@ page 50560 "MSDS Demo Data"
                         Page.Run(Page::"MSDS Dispatch List", MSDSDispatch);
                     end;
                 }
-                field(MSDSDocuments; DocumentText)
+                field(SafetyDataSheets; VersionText)
                 {
-                    Caption = 'MSDS Documents';
-                    ToolTip = 'Specifies the MSDS documents of the scenario by status. Choose it to open them.';
+                    Caption = 'Safety Data Sheets';
+                    ToolTip = 'Specifies the versions of the Safety Data Sheets of the scenario by status. Choose it to open the Safety Data Sheet, or the list when there are several.';
                     Editable = false;
                     DrillDown = true;
 
                     trigger OnDrillDown()
                     var
-                        SDSVersion: Record "MSDS SDS Version";
+                        SDS: Record "MSDS SDS";
+                        MSDSDemoData: Codeunit "MSDS Demo Data";
                     begin
-                        SDSVersion.SetFilter("SDS No.", ScenarioFilter());
-                        Page.Run(Page::"MSDS SDS Version List", SDSVersion);
+                        SDS.SetFilter("No.", MSDSDemoData.GetSDSFilter(ScenarioFilter()));
+                        if SDS.Count() = 1 then
+                            Page.Run(Page::"MSDS SDS Card", SDS)
+                        else
+                            Page.Run(Page::"MSDS SDS List", SDS);
                     end;
                 }
                 field(Result; Rec.Result)
@@ -287,7 +291,7 @@ page 50560 "MSDS Demo Data"
             action(DeleteDemoData)
             {
                 Caption = 'Delete Demo Data';
-                ToolTip = 'Deletes the documents, dispatches, unposted sales documents, items and customers of all scenarios and of the older demo data. Posted invoices stay, with their items and customers.';
+                ToolTip = 'Deletes the Safety Data Sheets, dispatches, unposted sales documents, items and customers of all scenarios. Posted invoices stay, with their items and customers.';
                 Image = Delete;
 
                 trigger OnAction()
@@ -390,12 +394,12 @@ page 50560 "MSDS Demo Data"
 
     var
         DemoCountryFilterTok: Label 'DEMO-*', Locked = true;
-        PrepareAllQst: Label 'Prepare all scenarios? This posts about 30 demo invoices and deletes the demo documents and dispatches of earlier runs.', Comment = 'Question before the data of all demo scenarios is created';
+        PrepareAllQst: Label 'Prepare all scenarios? This posts about 30 demo invoices and deletes the demo Safety Data Sheets and dispatches of earlier runs.', Comment = 'Question before the data of all demo scenarios is created';
         UseEmailQst: Label 'Process Now will then send real emails for the whole queue, and so will the background job if it is on. Do you want to continue?', Comment = 'Question before the sender is set to Email';
         ClearTestQueueQst: Label 'Delete all queued dispatches to example.com addresses?', Comment = 'Question before the test dispatches in the queue are deleted';
         QueueClearedMsg: Label 'Deleted from the queue: %1.', Comment = '%1 = number of dispatches';
         ClearResultsQst: Label 'Clear the results and notes of all scenarios?', Comment = 'Question before the results are cleared';
-        DeleteDemoDataQst: Label 'Delete the demo data of all scenarios, and the older demo data (CHEM-..., CUST-...) with its documents and dispatches? Results and notes stay.', Comment = 'Question before the demo data is deleted';
+        DeleteDemoDataQst: Label 'Delete the demo data of all scenarios? Results and notes stay.', Comment = 'Question before the demo data is deleted';
         ProcessOthersQst: Label 'The queue has %1 dispatches that are not demo data. They will be processed too, with sender %2. Do you want to continue?', Comment = '%1 = number of dispatches, %2 = sender type';
         ProcessEmailQst: Label 'Real emails will be sent for %1 dispatches in the queue. Do you want to continue?', Comment = '%1 = number of dispatches';
         NoSalesDocumentMsg: Label 'Scenario %1 has no unposted sales document. Choose Prepare to create its data again.', Comment = '%1 = scenario code';
@@ -408,8 +412,8 @@ page 50560 "MSDS Demo Data"
         SenderStyle: Text;
         SenderText: Text;
         DispatchText: Text;
-        DocumentText: Text;
         SalesDocumentText: Text;
+        VersionText: Text;
 
     trigger OnOpenPage()
     var
@@ -425,7 +429,7 @@ page 50560 "MSDS Demo Data"
     begin
         SalesDocumentText := MSDSDemoState.GetSalesDocumentNo(Rec.Code);
         DispatchText := MSDSDemoState.GetDispatches(Rec.Code);
-        DocumentText := MSDSDemoState.GetDocuments(Rec.Code);
+        VersionText := MSDSDemoState.GetDocuments(Rec.Code);
         case Rec.Result of
             Rec.Result::Passed:
                 ResultStyle := Format(PageStyle::Favorable);

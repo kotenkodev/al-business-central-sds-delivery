@@ -127,6 +127,56 @@ codeunit 50559 "MSDS Test Storage"
     end;
 
     [Test]
+    procedure NewSetupStoresFilesWithoutAzureSettings()
+    var
+        Item: Record Item;
+        MSDSSetup: Record "MSDS Setup";
+        SDSVersion: Record "MSDS SDS Version";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        MSDSSetup.DeleteAll();
+        MSDSSetup.GetSetup();
+        Assert.AreEqual(MSDSSetup."Storage Type"::Blob, MSDSSetup."Storage Type", 'Files must be stored in Business Central by default.');
+        Assert.AreEqual('', MSDSSetup."Azure Blob Endpoint", 'A new setup must not point to a local emulator.');
+        Assert.AreEqual('', MSDSSetup."Azure Storage Account", 'A new setup must have no Azure account.');
+        MSDSTestLibrary.CreateItem(Item);
+        MSDSTestLibrary.CreateDocumentWithoutFile(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        MSDSTestLibrary.BuildTextStream('%PDF-1.4 hello', TempBlob, InStr);
+
+        MSDSDocumentMgt.SaveFile(SDSVersion, 'blob.pdf', InStr);
+        MSDSDocumentMgt.Activate(SDSVersion);
+
+        Clear(TempBlob);
+        MSDSDocumentMgt.LoadFileToTempBlob(SDSVersion, TempBlob);
+        Assert.IsTrue(TempBlob.HasValue(), 'The file must be readable without Azure settings.');
+    end;
+
+    [Test]
+    procedure AzureStorageWithoutAccountIsRefused()
+    var
+        Item: Record Item;
+        MSDSSetup: Record "MSDS Setup";
+        SDSVersion: Record "MSDS SDS Version";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        ConfigureStorage(Enum::"MSDS Storage Type"::AzureBlob, 10);
+        MSDSSetup.GetSetup();
+        MSDSSetup."Azure Storage Account" := '';
+        MSDSSetup.Modify();
+        MSDSTestLibrary.CreateItem(Item);
+        MSDSTestLibrary.CreateDocumentWithoutFile(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        MSDSTestLibrary.BuildTextStream('%PDF-1.4 hello', TempBlob, InStr);
+
+        asserterror MSDSDocumentMgt.SaveFile(SDSVersion, 'blob.pdf', InStr);
+
+        Assert.ExpectedError(MSDSSetup.FieldCaption("Azure Storage Account"));
+    end;
+
+    [Test]
     procedure ExternalStorageStubReturnsError()
     var
         Item: Record Item;

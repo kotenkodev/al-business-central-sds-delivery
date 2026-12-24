@@ -40,11 +40,11 @@ codeunit 50574 "MSDS Demo Scenarios"
             'There is no dispatch.');
         SetScenario('05', PostingAreaTok, 'SDS is missing and activated later',
             'The item needs an SDS, but it only has a draft.',
-            '1. Open Sales Document and post the invoice.|2. Open Dispatches: look at the error.|3. Open MSDS Documents and activate the draft.|4. Open Dispatches again, then Process Now.',
+            '1. Open Sales Document and post the invoice.|2. Open Dispatches: look at the error.|3. Open Safety Data Sheets, select the draft and choose Activate.|4. Open Dispatches again, then Process Now.',
             'After step 1 the dispatch is Failed with Missing MSDS. Activate says that 1 failed dispatch will be retried. After Yes the dispatch is Queued without a manual Retry, then Sent.');
         SetScenario('06', PostingAreaTok, 'One of two SDS is missing',
             'The posted invoice has item A with an active SDS and item B with a draft.',
-            '1. Open Dispatches and look at the lines.|2. Open MSDS Documents and activate the draft of item B.|3. Open Dispatches again.',
+            '1. Open Dispatches and look at the lines.|2. Open Safety Data Sheets, open the one of item B and activate its draft.|3. Open Dispatches again.',
             'First the whole dispatch is Failed: line A is Ready, line B is Missing, and nothing is sent. After step 2 it is Queued and both lines are Ready.');
         SetScenario('07', PostingAreaTok, 'Customer without email',
             'The posted invoice is for a customer whose card has no email.',
@@ -52,7 +52,7 @@ codeunit 50574 "MSDS Demo Scenarios"
             'First the dispatch is Failed with No recipient email. After Retry it is Queued with the new email.');
         SetScenario('08', PostingAreaTok, 'No email and no SDS',
             'The posted invoice has both problems.',
-            '1. Open Dispatches: look at the error.|2. Open MSDS Documents and activate the draft.|3. Open Dispatches: look at the error again.|4. Enter an email on the customer card and choose Retry.',
+            '1. Open Dispatches: look at the error.|2. Open Safety Data Sheets and activate the draft.|3. Open Dispatches: look at the error again.|4. Enter an email on the customer card and choose Retry.',
             'The first error names both problems. After step 2 the dispatch is still Failed, now only because of the email. After step 4 it is Queued.');
         SetScenario('09', PostingAreaTok, 'Language of the country of delivery',
             'The item has an English and a German SDS. Customer C1 is in the German country, customer C2 is in the Ukrainian country.',
@@ -66,26 +66,26 @@ codeunit 50574 "MSDS Demo Scenarios"
 
     local procedure LoadDocumentScenarios()
     begin
-        SetScenario('11', DocumentAreaTok, 'Document list: colours and views',
+        SetScenario('11', DocumentAreaTok, 'Safety Data Sheets: status and views',
             'Six items: A active, B active and valid for 10 more days, C active but past its date, D expired, E draft, F with version 1.0 superseded by 2.0.',
-            '1. Open MSDS Documents.|2. Look at the colours and at item F.|3. Try the views Drafts, Active and Expired.|4. Close the list, choose Run Expiry Check here and open the list again.',
-            'Active is green, Expired is red, Draft has no colour. Item F has one row with version 2.0. After step 4 item C is Expired, item B is still Active.');
+            '1. Open Safety Data Sheets.|2. Look at Languages, Status and Drafts. Open F.|3. Close the list, choose Run Expiry Check here and open the list again.|4. Search for Safety Data Sheets and try the views With Drafts, Expired, Without Active Version and Without Items.',
+            'A, B, C and F are Active in green with ENU. D is Expired in red and E is Draft, both without a language. The card of F shows only version 2.0. After step 3 C is Expired, B is still Active. Each view shows only what its name says.');
         SetScenario('12', DocumentAreaTok, 'Version history',
             'The item has versions 1.0 and 2.0 (superseded) and 3.0 (active).',
-            '1. Open MSDS Documents: one row. Open the card.|2. Look at History and at the previous versions.|3. Open version 1.0.|4. Open Items and choose Safety Data Sheets on the item card.',
-            'The card shows who created and activated the document and when. Versions 1.0 and 2.0 are listed. Activate is grey for them and for 3.0. From the item card only the SDS of this item is shown, and Open SDS shows all its versions.');
+            '1. Open Safety Data Sheets: the card has one version.|2. Choose Show History.|3. Choose the file name of version 1.0, then its version number.|4. Open Items, open the card and choose the text in Safety Data Sheets.',
+            'First only 3.0 is shown, after step 2 also 1.0 and 2.0, with who created and activated them and when. Activate is grey for all three. The file name opens the PDF, the version number opens the version. The item card shows ENU and opens only the SDS of this item.');
         SetScenario('13', DocumentAreaTok, 'Revision Date when activating',
             'Version 2.0 is active, its revision date is 10 days ago. Drafts: 3.0 without a date, 4.0 older, 5.0 with the same date, 6.0 newer.',
-            '1. Open MSDS Documents.|2. Activate 3.0, 4.0, 5.0 and 6.0, in this order.',
-            '3.0: error, Revision Date must have a value. 4.0: error, earlier than the date of 2.0. 5.0 and 6.0: activated, and each one supersedes the version before it.');
+            '1. Open Safety Data Sheets.|2. Activate 3.0, 4.0, 5.0 and 6.0, in this order.',
+            '3.0: error, Revision Date must have a value. 4.0: error, earlier than the date of 2.0. 5.0 and 6.0: activated, and each one replaces the version before it, which is then only in Show History.');
         SetScenario('14', DocumentAreaTok, 'New version for earlier buyers',
             'C1 and C2 bought the item and received the English 1.0. C3 received the German one. C4 bought it too but has no email now. English 2.0 is a draft.',
-            '1. Open MSDS Documents and activate 2.0.|2. Read the question, choose No, look at the status.|3. Activate again and choose Yes.|4. Open Dispatches, then Process Now.',
+            '1. Open Safety Data Sheets and activate 2.0.|2. Read the question, choose No, look at the status.|3. Activate again and choose Yes.|4. Open Dispatches, then Process Now.',
             'The question says 2 customers. After No nothing changes. After Yes there are 2 new dispatches with reason Update, for C1 and C2 only. Process Now sends them.');
-        SetScenario('15', DocumentAreaTok, 'PDF file of a document',
+        SetScenario('15', DocumentAreaTok, 'PDF file of a draft',
             'The draft has no file.',
-            '1. Open MSDS Documents, open the card and choose Activate.|2. Choose Download Sample PDF here, then Upload PDF on the card.|3. Rename any text file to .pdf and upload it.|4. Preview, download, then Activate.',
-            'Step 1: error about the missing file. Step 3: error, not a valid PDF, and the first file stays. Step 4: the file opens and the document becomes Active.');
+            '1. Open Safety Data Sheets and activate the draft.|2. Choose Download Sample PDF here. Choose the version number of the draft, then Upload PDF.|3. Rename any text file to .pdf and upload it.|4. Preview, download, then Activate.',
+            'Step 1: error about the missing file. Step 3: error, not a valid PDF, and the first file stays. Step 4: the file opens and the version becomes Active.');
     end;
 
     local procedure LoadQueueScenarios()
@@ -96,12 +96,12 @@ codeunit 50574 "MSDS Demo Scenarios"
             'The first dispatch is Sent, the second is Skipped and its line is Already Received.');
         SetScenario('17', QueueAreaTok, 'New version while a dispatch waits',
             'An invoice dispatch is Queued with version 1.0. Version 2.0 is a draft.',
-            '1. Open MSDS Documents, activate 2.0 and choose Yes.|2. Process Now.|3. Open Dispatches and look at the lines.',
+            '1. Open Safety Data Sheets, activate 2.0 and choose Yes.|2. Process Now.|3. Open Dispatches and look at the lines.',
             'The invoice dispatch is Sent with version 2.0. The Update dispatch is Skipped, because the customer has just received 2.0.');
-        SetScenario('18', QueueAreaTok, 'Document expires while a dispatch waits',
-            'The dispatch is Queued. The document was valid until yesterday.',
+        SetScenario('18', QueueAreaTok, 'SDS expires while a dispatch waits',
+            'The dispatch is Queued. The version was valid until yesterday.',
             '1. Process Now.|2. Open Dispatches.',
-            'The dispatch is Failed with Missing MSDS. An expired document is not sent.');
+            'The dispatch is Failed with Missing MSDS. An expired version is not sent.');
         SetScenario('19', QueueAreaTok, 'Email changes while a dispatch waits',
             'The dispatch is Queued with the old email.',
             '1. Open Customers and change the email.|2. Process Now.|3. Open Dispatches.',
@@ -132,16 +132,24 @@ codeunit 50574 "MSDS Demo Scenarios"
             'One email with two PDF files. The text names the invoice, both items and their versions.');
         SetScenario('26', QueueAreaTok, 'Send by hand',
             'The customer already received the SDS of item A with an invoice. Item B was never sold to this customer.',
-            '1. Choose Use Test Sender.|2. Open Customers, open the card and choose Send MSDS.|3. Change the email, choose OK, select both documents and choose OK.|4. Open Dispatches.|5. Open MSDS Documents, choose Send to Customer and select the same customer.',
+            '1. Choose Use Test Sender.|2. Open Customers, open the card and choose Send MSDS.|3. Change the email, choose OK, select both documents and choose OK.|4. Open Dispatches.|5. Open Safety Data Sheets, open the one of item A, choose Send to Customer and select the same customer.',
             'The email and the language are filled in from the customer. After step 3 there is a new Sent dispatch with reason Manual, both items and the changed email. Step 5 adds one more. The email on the customer card stays the same.');
         SetScenario('27', QueueAreaTok, 'One SDS for three items',
             'Items A, B and C share one SDS. The customer bought all three and received version 1.0. Version 2.0 is a draft.',
-            '1. Open Dispatches and look at the lines.|2. Search for Safety Data Sheets and open MSDSDEMO-27-S.|3. Open version 2.0 and choose Activate, then Yes.|4. Open Dispatches, then Process Now.',
+            '1. Open Dispatches and look at the lines.|2. Open Safety Data Sheets: one card with three items.|3. Select version 2.0 and choose Activate, then Yes.|4. Open Dispatches, then Process Now.',
             'The Sent dispatch has three lines with the same SDS No., the email had one PDF. The question says 1 customer. After Yes there is one Update dispatch with three lines, not three dispatches.');
         SetScenario('28', QueueAreaTok, 'Item without an SDS, then with two',
             'The posted invoice has an item that is linked to no SDS. The SDS MSDSDEMO-28-S1 and MSDSDEMO-28-S2 are active.',
-            '1. Open Dispatches: look at the error.|2. Open Items, open the card and choose Safety Data Sheets.|3. Add MSDSDEMO-28-S1 and MSDSDEMO-28-S2.|4. Process Now.|5. Open Dispatches and look at the lines.',
-            'First the dispatch is Failed with Items without an SDS. After step 3 it is Queued without a manual Retry. After step 4 it is Sent with two lines for the item, one for each SDS.');
+            '1. Open Dispatches: look at the error.|2. Open Items, open the card and choose No SDS in Safety Data Sheets.|3. Choose Add Existing SDS and select MSDSDEMO-28-S1 and MSDSDEMO-28-S2.|4. Process Now.|5. Open Dispatches and look at the lines.',
+            'First the dispatch is Failed with Items without an SDS. After step 3 the item card shows ENU and the dispatch is Queued without a manual Retry. After step 4 it is Sent with two lines for the item, one for each SDS.');
+        SetScenario('29', DocumentAreaTok, 'New version in one window',
+            'Version 1.0 is active and the customer received it.',
+            '1. Choose Download Sample PDF here.|2. Open Safety Data Sheets, select 1.0 and choose New Version.|3. Choose OK without a file.|4. Choose the PDF, enter today as Revision Date, choose OK and answer No.|5. Select the draft, choose Activate and answer Yes.|6. Open Dispatches, then Process Now.',
+            'The window has the language ENU and the next version number. Step 3: an error, and the window stays open. After No the version is kept as a draft. After Yes it is Active, 1.0 is only in Show History, and there is one Update dispatch, then Sent.');
+        SetScenario('30', DocumentAreaTok, 'New SDS from the item card',
+            'The item needs an SDS and has none. An invoice for it is posted.',
+            '1. Choose Download Sample PDF here.|2. Open Dispatches: look at the error.|3. Open Items, open the card and choose No SDS in Safety Data Sheets.|4. Choose New SDS, choose the PDF, the language ENU and today as Revision Date, then OK and Yes.|5. Close the window, look at the item card, then Open Dispatches.',
+            'The name of the SDS is filled in from the item, and it gets the next free number. The question says that 1 failed dispatch will be retried. The item card shows ENU in green and the dispatch is Queued.');
     end;
 
     local procedure SetScenario(ScenarioCode: Code[10]; AreaText: Text[50]; NameText: Text[100]; DescriptionText: Text[500]; StepsText: Text; ExpectedText: Text[2048])

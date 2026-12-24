@@ -51,7 +51,6 @@ table 50500 "MSDS Setup"
         field(10; "Azure Blob Endpoint"; Text[250])
         {
             Caption = 'Azure Blob Endpoint';
-            InitValue = 'http://host.docker.internal:10000/%1';
         }
         field(11; "Azure Blob Container"; Text[100])
         {
@@ -61,7 +60,6 @@ table 50500 "MSDS Setup"
         field(12; "Azure Storage Account"; Text[100])
         {
             Caption = 'Azure Storage Account';
-            InitValue = 'devstoreaccount1';
         }
     }
 

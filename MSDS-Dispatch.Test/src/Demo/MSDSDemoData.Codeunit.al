@@ -107,6 +107,7 @@ codeunit 50561 "MSDS Demo Data"
         MSDSDispatch: Record "MSDS Dispatch";
         SDS: Record "MSDS SDS";
         SDSVersion: Record "MSDS SDS Version";
+        SDSFilter: Text;
     begin
         SalesHeader.SetFilter("No.", NoFilter);
         SalesHeader.DeleteAll(true);
@@ -114,11 +115,33 @@ codeunit 50561 "MSDS Demo Data"
         MSDSDispatch.SetFilter("Customer No.", NoFilter);
         MSDSDispatch.DeleteAll(true);
 
-        SDSVersion.SetFilter("SDS No.", NoFilter);
+        SDSFilter := GetSDSFilter(NoFilter);
+        SDSVersion.SetFilter("SDS No.", SDSFilter);
         SDSVersion.ModifyAll(Status, SDSVersion.Status::Draft);
         SDSVersion.DeleteAll(true);
-        SDS.SetFilter("No.", NoFilter);
+        SDS.SetFilter("No.", SDSFilter);
         SDS.DeleteAll(true);
+    end;
+
+    /// <summary>
+    /// Returns the filter for the SDS of the demo data. An SDS that the tester creates from a demo item gets a number like
+    /// SDS-0001, so it is found by its items. An SDS that also covers another item is not demo data.
+    /// </summary>
+    procedure GetSDSFilter(NoFilter: Text) SDSFilter: Text
+    var
+        ItemSDS: Record "MSDS Item SDS";
+        OtherItemSDS: Record "MSDS Item SDS";
+    begin
+        SDSFilter := NoFilter;
+        ItemSDS.SetFilter("Item No.", NoFilter);
+        ItemSDS.SetFilter("SDS No.", '<>' + AllDemoFilter());
+        OtherItemSDS.SetFilter("Item No.", '<>' + AllDemoFilter());
+        if ItemSDS.FindSet() then
+            repeat
+                OtherItemSDS.SetRange("SDS No.", ItemSDS."SDS No.");
+                if OtherItemSDS.IsEmpty() then
+                    SDSFilter += '|' + ItemSDS."SDS No.";
+            until ItemSDS.Next() = 0;
     end;
 
     procedure DeleteItemsAndCustomers(NoFilter: Text)

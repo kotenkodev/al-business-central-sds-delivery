@@ -14,7 +14,6 @@ codeunit 50576 "MSDS Demo Prepare"
     var
         MSDSDemoData: Codeunit "MSDS Demo Data";
         CurrentCode: Code[10];
-        LegacyFilterTok: Label 'CHEM-001|CHEM-002|CHEM-003|CHEM-004|NONCHEM-001|CUST-EN-OK|CUST-DE-OK|CUST-UA-NOMSDS|CUST-NO-EMAIL|CUST-DISABLED|MSDS-DEMO-INV-*', Locked = true;
         TestEmailFilterTok: Label '*@example.com', Locked = true;
         TurnedOffErr: Label 'MSDS dispatch is turned off in MSDS Setup. Turn it on before you prepare a scenario.', Comment = 'Error when a demo scenario is prepared while Enabled is off';
         UnknownScenarioErr: Label 'There is no data for scenario %1.', Comment = '%1 = scenario code';
@@ -99,6 +98,10 @@ codeunit 50576 "MSDS Demo Prepare"
                 PrepareSharedSDS();
             '28':
                 PrepareItemWithoutSDS();
+            '29':
+                PrepareReceivedVersion();
+            '30':
+                PrepareItemForNewSDS();
             else
                 Error(UnknownScenarioErr, ScenarioCode);
         end;
@@ -108,9 +111,6 @@ codeunit 50576 "MSDS Demo Prepare"
     begin
         MSDSDemoData.DeleteTransactions(MSDSDemoData.AllDemoFilter());
         MSDSDemoData.DeleteItemsAndCustomers(MSDSDemoData.AllDemoFilter());
-        // The demo data that this page created before it had scenarios.
-        MSDSDemoData.DeleteTransactions(LegacyFilterTok);
-        MSDSDemoData.DeleteItemsAndCustomers(LegacyFilterTok);
     end;
 
     /// <summary>
@@ -419,6 +419,20 @@ codeunit 50576 "MSDS Demo Prepare"
         MSDSDemoData.CreateActiveDocument(No('S1'), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
         MSDSDemoData.CreateSDS(No('S2'), 'MSDS Demo: component 2');
         MSDSDemoData.CreateActiveDocument(No('S2'), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
+        SetCustomer('C1');
+        PostInvoice('INV1', 'C1', 'A');
+    end;
+
+    local procedure PrepareReceivedVersion()
+    begin
+        ItemWithActiveDocument('A');
+        SetCustomer('C1');
+        PostSentInvoice('INV1', 'C1', 'A');
+    end;
+
+    local procedure PrepareItemForNewSDS()
+    begin
+        SetItemOnly('A', true);
         SetCustomer('C1');
         PostInvoice('INV1', 'C1', 'A');
     end;

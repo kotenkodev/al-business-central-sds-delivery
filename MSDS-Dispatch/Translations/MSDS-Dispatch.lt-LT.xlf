@@ -2434,8 +2434,8 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Control Azure Blob Container - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3075522022 - Control 2788903003 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the Azure Blob endpoint URL (e.g. http://host.docker.internal:10000/%1 for Azurite, blank for Azure Cloud).</source>
-          <target state="translated">Nurodo Azure Blob galinio taško URL (pvz., http://host.docker.internal:10000/%1 – Azurite; tuščias – Azure debesijai).</target>
+          <source>Specifies the endpoint URL of a storage that is not in the Azure cloud, such as a local emulator. Leave it empty for the Azure cloud.</source>
+          <target state="translated">Nurodo saugyklos, kuri nėra „Azure“ debesyje, pvz., vietinio emuliatoriaus, galinio punkto URL. „Azure“ debesiui palikite tuščią.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Setup Card - Control Azure Blob Endpoint - Property ToolTip</note>
         </trans-unit>

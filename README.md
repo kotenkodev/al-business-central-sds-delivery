@@ -118,6 +118,8 @@ is `Failed`.
    for the Default scenario and check that the job queue entries for `MSDS Dispatch Processor` and
    `MSDS Expiry Check` are ready. A licensed user with `MSDS ADMIN` starts them with **Enable Background Processing**:
    Business Central does not run scheduled jobs of a partner user with delegated access (GDAP).
+   Azure is optional: with `Storage Type` Blob, the default, the PDF files are in the Business Central database and no
+   Azure setting is needed.
 
 The email text is translated into English and Lithuanian only; other languages get the English text with the MSDS in
 their language attached.
@@ -258,7 +260,9 @@ their language attached.
 - The local BC container `test` (tenant `default`, user name and password authentication), see `.vscode/launch.json`.
 - PowerShell 5.1 with the `BcContainerHelper` module.
 - Symbols in `MSDS-Dispatch/.alpackages` and `MSDS-Dispatch.Test/.alpackages` (**AL: Download Symbols** in each project).
-- Optional: `docker compose up -d` starts Azurite for the Azure Blob storage type.
+- Optional: `docker compose up -d` starts Azurite for the Azure Blob storage type. In **MSDS Setup** set
+  `Azure Blob Endpoint` to `http://host.docker.internal:10000/%1`, `Azure Storage Account` to `devstoreaccount1` and the
+  key to the public Azurite key.
 
 ### Build, publish and test with the scripts
 
@@ -284,16 +288,16 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50583`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50584`, see the table above).
 
 ### Demo data
 
-The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 28 scenarios for manual checks: posting,
+The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 30 scenarios for manual checks: posting,
 documents, queue and sending. The selected scenario shows what is prepared, the steps and the expected result below the list.
 
 1. Choose **Use Test Sender**, so that no email leaves BC.
 2. Choose **Prepare** for one scenario, or **Prepare All**. **Prepare** also puts a scenario back to its start.
-3. Follow the steps. **Sales Document**, **Dispatches** and **MSDS Documents** in the row are links that open the records
+3. Follow the steps. **Sales Document**, **Dispatches** and **Safety Data Sheets** in the row are links that open the records
    of the scenario, and they show the effect of a step.
 4. Enter **Passed** or **Problem** and a note. **Clear Results** starts a new round.
 
@@ -301,7 +305,7 @@ Every scenario has its own items and customers, numbered `MSDSDEMO-<scenario>-�
 `DEMO-UA` and `DEMO-NO`. Their emails are `@example.com`. **Process Now** processes the whole queue, so it asks first
 when the queue has other dispatches or when real emails would be sent. **Clear Test
 Queue** deletes the queued dispatches to `@example.com`, also those left by the automated tests. **Delete Demo Data**
-removes everything, also the older `CHEM-…` and `CUST-…` demo data, except posted invoices and their items and customers.
+removes everything, also the SDS that you created from a demo item, except posted invoices and their items and customers.
 
 A new scenario needs its texts in `MSDS Demo Scenarios`, its data in `MSDS Demo Prepare` and its start state in
 `MSDS Test Demo Data`.
