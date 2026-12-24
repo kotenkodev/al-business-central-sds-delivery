@@ -28,8 +28,8 @@ TABLE_DATA = {
     # The role center inserts its cue record on first open.
     "MSDS Activities Cue": ("RIMD", "RI", "RI"),
 }
-# Without the dialog a user of VIEW cannot start sending by hand.
-NOT_IN_VIEW = {"MSDS Send Dialog"}
+# Without the dialogs a user of VIEW cannot start sending by hand or adding a file.
+NOT_IN_VIEW = {"MSDS Send Dialog", "MSDS Add File Dialog"}
 DEFAULT_TABLE_DATA = ("RIMD", "R", "R")
 SETS = [
     (50540, "MSDS ADMIN", "MSDS Admin", "MSDSAdmin.PermissionSet.al"),

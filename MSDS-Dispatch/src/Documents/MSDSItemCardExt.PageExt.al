@@ -70,6 +70,7 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
         MSDSItemSDS: Page "MSDS Item SDS";
     begin
         MSDSItemSDS.SetItemNo(Rec."No.");
-        MSDSItemSDS.Run();
+        MSDSItemSDS.RunModal();
+        CurrPage.Update(false);
     end;
 }

@@ -28,6 +28,7 @@ permissionset 50542 "MSDS USER"
         table "MSDS SDS Version" = X,
         table "MSDS Setup" = X,
         page "MSDS Activities" = X,
+        page "MSDS Add File Dialog" = X,
         page "MSDS Dispatch Card" = X,
         page "MSDS Dispatch Lines" = X,
         page "MSDS Dispatch List" = X,

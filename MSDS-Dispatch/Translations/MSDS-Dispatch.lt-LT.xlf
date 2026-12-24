@@ -1137,6 +1137,126 @@
           <note from="Developer" annotates="general" priority="2">Dialog title when uploading an MSDS PDF file.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType UploadTitleLbl</note>
         </trans-unit>
+        <trans-unit id="Page 403269018 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add File</source>
+          <target state="translated">Pridėti failą</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - NamedType 1723827963" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a PDF file</source>
+          <target state="translated">Pasirinkite PDF failą</target>
+          <note from="Developer" annotates="general" priority="2">Text of the link that opens the file selection</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - NamedType ChooseFileLbl</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - NamedType 3578138118" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a PDF file.</source>
+          <target state="translated">Pasirinkite PDF failą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when the user closes the dialog with OK without a file</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - NamedType NoFileErr</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - NamedType 4245834866" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose the language of the PDF.</source>
+          <target state="translated">Pasirinkite PDF kalbą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when the user closes the dialog with OK without a language</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - NamedType NoLanguageErr</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - NamedType 701191565" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the name of the Safety Data Sheet.</source>
+          <target state="translated">Įveskite saugos duomenų lapo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when a new SDS has no name</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - NamedType NoNameErr</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - NamedType 2415360085" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the revision date that is printed in the PDF.</source>
+          <target state="translated">Įveskite PDF faile įrašytą redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when the user closes the dialog with OK without a revision date</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - NamedType NoRevisionDateErr</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 3488214595 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File</source>
+          <target state="translated">Failas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control FileGroup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 88140309 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies whether the version becomes active at once. If customers must get it, you are asked first. Turn it off to save a draft.</source>
+          <target state="translated">Nurodo, ar versija iš karto tampa aktyvi. Jei ją turi gauti klientai, pirmiausia paklausiama jūsų. Išjunkite, jei norite išsaugoti juodraštį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control ActivateField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 88140309 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activate</source>
+          <target state="translated">Aktyvinti</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control ActivateField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 2073962493 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the PDF of the Safety Data Sheet. Choose the text to select a file.</source>
+          <target state="translated">Nurodo saugos duomenų lapo PDF. Spustelėkite tekstą, kad pasirinktumėte failą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control FileNameField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 2073962493 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>PDF File</source>
+          <target state="translated">PDF failas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control FileNameField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 1099406031 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the language of the PDF. The lookup shows the languages of the countries that you deliver to.</source>
+          <target state="translated">Nurodo PDF kalbą. Sąraše rodomos šalių, į kurias pristatote, kalbos.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control LanguageCodeField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 1099406031 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Language Code</source>
+          <target state="translated">Kalbos kodas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control LanguageCodeField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 2565068895 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the revision date that is printed in the PDF.</source>
+          <target state="translated">Nurodo PDF faile įrašytą redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control RevisionDateField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 2565068895 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Revision Date</source>
+          <target state="translated">Redakcijos data</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control RevisionDateField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 4079380923 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the version. It is filled in when you choose the language, and you can change it to the version that is printed in the PDF.</source>
+          <target state="translated">Nurodo versiją. Ji užpildoma pasirinkus kalbą, ir ją galite pakeisti į PDF faile įrašytą versiją.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control VersionNoField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 4079380923 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Version No.</source>
+          <target state="translated">Versijos Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control VersionNoField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 3795452733 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New Safety Data Sheet</source>
+          <target state="translated">Naujas saugos duomenų lapas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control NewSheet - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 1459871223 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the new Safety Data Sheet. It is filled in from the item.</source>
+          <target state="translated">Nurodo naujo saugos duomenų lapo pavadinimą. Jis užpildomas pagal prekę.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control NameField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 403269018 - Control 1459871223 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name</source>
+          <target state="translated">Pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Add File Dialog - Control NameField - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1321475124 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Safety Data Sheets of Item</source>
           <target state="translated">Prekės saugos duomenų lapai</target>
@@ -1173,15 +1293,39 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action OpenSDS - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 1044252129 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Adds a PDF to the selected Safety Data Sheet as a new version, for example in another language.</source>
+          <target state="translated">Prideda PDF prie pasirinkto saugos duomenų lapo kaip naują versiją, pavyzdžiui, kita kalba.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action AddFile - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 1044252129 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add File</source>
+          <target state="translated">Pridėti failą</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action AddFile - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 3490524088 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Links Safety Data Sheets that you select from the list to this item. It does not send anything to customers who bought the item before.</source>
+          <target state="translated">Susieja iš sąrašo pasirinktus saugos duomenų lapus su šia preke. Klientams, kurie prekę pirko anksčiau, niekas nesiunčiama.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action LinkSDS - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 3490524088 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add Existing SDS</source>
+          <target state="translated">Pridėti esamą MSDS</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action LinkSDS - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 1321475124 - Action 1640818516 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates a Safety Data Sheet with the next number and the name of this item, links it to the item and opens it.</source>
-          <target state="translated">Sukuria saugos duomenų lapą su kitu numeriu ir šios prekės pavadinimu, susieja jį su preke ir atidaro.</target>
+          <source>Creates a Safety Data Sheet for this item from a PDF. The number and the name are filled in.</source>
+          <target state="translated">Sukuria šios prekės saugos duomenų lapą iš PDF. Numeris ir pavadinimas užpildomi.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action NewSDS - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 1321475124 - Action 1640818516 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>New SDS for Item</source>
-          <target state="translated">Naujas prekės MSDS</target>
+          <source>New SDS</source>
+          <target state="translated">Naujas MSDS</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action NewSDS - Property Caption</note>
         </trans-unit>
@@ -1221,17 +1365,17 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control Versions - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 4091442979 - Action 1157326098 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Creates a draft version of this Safety Data Sheet and opens it, so that you can choose the language and upload the PDF.</source>
-          <target state="translated">Sukuria šio saugos duomenų lapo versijos juodraštį ir jį atidaro, kad galėtumėte pasirinkti kalbą ir įkelti PDF.</target>
+        <trans-unit id="Page 4091442979 - Action 1044252129 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Adds a PDF to this Safety Data Sheet as a new version.</source>
+          <target state="translated">Prideda PDF prie šio saugos duomenų lapo kaip naują versiją.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action NewVersion - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action AddFile - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 4091442979 - Action 1157326098 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>New Version</source>
-          <target state="translated">Nauja versija</target>
+        <trans-unit id="Page 4091442979 - Action 1044252129 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Add File</source>
+          <target state="translated">Pridėti failą</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action NewVersion - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action AddFile - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1898791125 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Items</source>

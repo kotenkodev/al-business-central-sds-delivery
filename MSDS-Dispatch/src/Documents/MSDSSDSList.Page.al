@@ -35,4 +35,9 @@ page 50529 "MSDS SDS List"
             }
         }
     }
+
+    procedure GetSelectedSDS(var SDS: Record "MSDS SDS")
+    begin
+        CurrPage.SetSelectionFilter(SDS);
+    end;
 }

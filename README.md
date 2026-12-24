@@ -40,11 +40,12 @@ al-bc-msds/
 
 1. **Safety Data Sheets.** An SDS (`MSDS SDS`) has versions, one file each, and is linked to the items that it covers.
    One SDS can cover several items, and one item can need several SDS. Items and versions are added on the SDS card;
-   **Safety Data Sheets** on the item card links an SDS to that item, or creates one with **New SDS for Item**
-   (number, name and link are filled in). An SDS without a number gets the next one
+   **Safety Data Sheets** on the item card opens a window with the SDS of that item: **New SDS** creates one from a PDF
+   (number, name and link are filled in), **Add Existing SDS** links one from the list. An SDS without a number gets the next one
    (`SDS-0001`, `SDS-0002`, …). It cannot be deleted once one of its versions was activated.
-   A version belongs to one SDS and one language. **New Version** creates a `Draft`; the PDF is uploaded and
-   **Activate** makes it `Active`. The previous `Active` or `Expired` version of the same SDS and language becomes
+   A version belongs to one SDS and one language. **Add File** asks for the PDF,
+   the language and the `Revision Date`, suggests the version number and makes the version `Active`. It stays a `Draft`
+   when **Activate** is off, when the user answers No to the question about customers, or when it cannot be activated. The previous `Active` or `Expired` version of the same SDS and language becomes
    `Superseded`. Only one version per SDS and language can be `Active`. Only a `Draft` or `Expired` version can be
    activated; it needs a `Revision Date` that is not earlier than that of the version it replaces.
    The list **SDS Versions** hides `Superseded` versions unless it is opened with a status filter; the SDS card lists all
@@ -172,6 +173,7 @@ their language attached.
 | `50519` | Page | MSDS SDS Items | `Documents/MSDSSDSItems.Page.al` |
 | `50520` | Page | MSDS Item SDS | `Documents/MSDSItemSDS.Page.al` |
 | `50520` | Codeunit | MSDS Document Mgt | `Documents/MSDSDocumentMgt.Codeunit.al` |
+| `50521` | Page | MSDS Add File Dialog | `Documents/MSDSAddFileDialog.Page.al` |
 | `50521` | Codeunit | MSDS Dispatch Mgt | `Dispatch/MSDSDispatchMgt.Codeunit.al` |
 | `50522` | Codeunit | MSDS Sales Subscribers | `Dispatch/MSDSSalesSubscribers.Codeunit.al` |
 | `50523` | Codeunit | MSDS Dispatch Processor | `Dispatch/MSDSDispatchProcessor.Codeunit.al` |
@@ -241,6 +243,7 @@ their language attached.
 | `50581` | PermissionSet | MSDS TEST RUN | `Tests/MSDSTestRun.PermissionSet.al` |
 | `50582` | Codeunit (Test) | MSDS Test Shared SDS | `Tests/MSDSTestSharedSDS.Codeunit.al` |
 | `50583` | Codeunit (Test) | MSDS Test SDS Performance | `Tests/MSDSTestSDSPerformance.Codeunit.al` |
+| `50584` | Codeunit (Test) | MSDS Test Add File | `Tests/MSDSTestAddFile.Codeunit.al` |
 
 ## Local development
 

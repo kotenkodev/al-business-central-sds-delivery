@@ -4,7 +4,6 @@ page 50545 "MSDS SDS Versions"
 {
     Caption = 'SDS Versions';
     PageType = ListPart;
-    CardPageId = "MSDS SDS Version Card";
     ApplicationArea = All;
     SourceTable = "MSDS SDS Version";
     SourceTableView = sorting("Entry No.") order(descending);
@@ -25,6 +24,11 @@ page 50545 "MSDS SDS Versions"
                 field("Version No."; Rec."Version No.")
                 {
                     ToolTip = 'Specifies the version number.';
+
+                    trigger OnDrillDown()
+                    begin
+                        Page.Run(Page::"MSDS SDS Version Card", Rec);
+                    end;
                 }
                 field(Status; Rec.Status)
                 {

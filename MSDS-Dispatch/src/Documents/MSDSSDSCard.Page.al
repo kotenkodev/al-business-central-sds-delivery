@@ -42,24 +42,25 @@ page 50517 "MSDS SDS Card"
     {
         area(Processing)
         {
-            action(NewVersion)
+            action(AddFile)
             {
-                Caption = 'New Version';
-                Image = New;
+                Caption = 'Add File';
+                Image = Import;
                 Enabled = Rec."No." <> '';
-                ToolTip = 'Creates a draft version of this Safety Data Sheet and opens it, so that you can choose the language and upload the PDF.';
+                ToolTip = 'Adds a PDF to this Safety Data Sheet as a new version.';
 
                 trigger OnAction()
                 var
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
                 begin
-                    MSDSDocumentMgt.OpenNewVersion(Rec."No.");
+                    MSDSDocumentMgt.AddFile(Rec."No.", '');
+                    CurrPage.Update(false);
                 end;
             }
         }
         area(Promoted)
         {
-            actionref(NewVersion_Promoted; NewVersion)
+            actionref(AddFile_Promoted; AddFile)
             {
             }
         }

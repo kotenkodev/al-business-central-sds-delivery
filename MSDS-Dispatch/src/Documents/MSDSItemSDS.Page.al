@@ -6,7 +6,7 @@ page 50520 "MSDS Item SDS"
     PageType = List;
     ApplicationArea = All;
     SourceTable = "MSDS Item SDS";
-    DelayedInsert = true;
+    InsertAllowed = false;
     DataCaptionFields = "Item No.";
 
     layout
@@ -17,6 +17,7 @@ page 50520 "MSDS Item SDS"
             {
                 field("SDS No."; Rec."SDS No.")
                 {
+                    Editable = false;
                     ToolTip = 'Specifies a Safety Data Sheet that the item needs. An item can need more than one. Adding one does not send anything to customers who bought the item before.';
                 }
                 field("SDS Name"; Rec."SDS Name")
@@ -37,19 +38,47 @@ page 50520 "MSDS Item SDS"
         {
             action(NewSDS)
             {
-                Caption = 'New SDS for Item';
+                Caption = 'New SDS';
                 Image = New;
                 Enabled = LockedItemNo <> '';
-                ToolTip = 'Creates a Safety Data Sheet with the next number and the name of this item, links it to the item and opens it.';
+                ToolTip = 'Creates a Safety Data Sheet for this item from a PDF. The number and the name are filled in.';
 
                 trigger OnAction()
                 var
-                    SDS: Record "MSDS SDS";
                     MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
                 begin
-                    SDS.Get(MSDSDocumentMgt.CreateSDSForItem(LockedItemNo));
+                    MSDSDocumentMgt.AddNewSDSForItem(LockedItemNo);
                     CurrPage.Update(false);
-                    Page.Run(Page::"MSDS SDS Card", SDS);
+                end;
+            }
+            action(LinkSDS)
+            {
+                Caption = 'Add Existing SDS';
+                Image = LinkWithExisting;
+                Enabled = LockedItemNo <> '';
+                ToolTip = 'Links Safety Data Sheets that you select from the list to this item. It does not send anything to customers who bought the item before.';
+
+                trigger OnAction()
+                var
+                    MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+                begin
+                    MSDSDocumentMgt.LinkExistingSDS(LockedItemNo);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(AddFile)
+            {
+                Caption = 'Add File';
+                Image = Import;
+                Enabled = Rec."SDS No." <> '';
+                ToolTip = 'Adds a PDF to the selected Safety Data Sheet as a new version, for example in another language.';
+
+                trigger OnAction()
+                var
+                    MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+                begin
+                    MSDSDocumentMgt.AddFile(Rec."SDS No.", '');
+                    CurrPage.Update(false);
                 end;
             }
         }
@@ -70,6 +99,12 @@ page 50520 "MSDS Item SDS"
             actionref(NewSDS_Promoted; NewSDS)
             {
             }
+            actionref(LinkSDS_Promoted; LinkSDS)
+            {
+            }
+            actionref(AddFile_Promoted; AddFile)
+            {
+            }
             actionref(OpenSDS_Promoted; OpenSDS)
             {
             }
@@ -85,12 +120,6 @@ page 50520 "MSDS Item SDS"
     begin
         if LockedItemNo <> '' then
             MSDSDocumentMgt.SetLockedItemFilter(Rec, LockedItemNo);
-    end;
-
-    trigger OnNewRecord(BelowxRec: Boolean)
-    begin
-        if LockedItemNo <> '' then
-            Rec."Item No." := LockedItemNo;
     end;
 
     /// <summary>

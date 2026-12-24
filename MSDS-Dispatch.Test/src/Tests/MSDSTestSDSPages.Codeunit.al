@@ -11,59 +11,59 @@ codeunit 50565 "MSDS Test SDS Pages"
     var
         Assert: Codeunit "Library Assert";
         MSDSTestLibrary: Codeunit "MSDS Test Library";
+        SelectedSDSNo: Code[20];
+        SuggestedName: Text;
+        SuggestedVersionNo: Text;
 
     [Test]
-    procedure ItemCardLinksSDSToThatItem()
+    [HandlerFunctions('LinkInItemSDSHandler,SDSListHandler')]
+    procedure ItemCardLinksExistingSDSToThatItem()
     var
         Item: Record Item;
         OtherItem: Record Item;
         ItemSDS: Record "MSDS Item SDS";
-        ItemCard: TestPage "Item Card";
-        ItemSDSPage: TestPage "MSDS Item SDS";
-        SDSNo: Code[20];
     begin
-        SDSNo := MSDSTestLibrary.CreateSDS();
-        MSDSTestLibrary.CreateItemOfSDS(OtherItem, SDSNo);
+        SelectedSDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateItemOfSDS(OtherItem, SelectedSDSNo);
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        ItemCard.OpenView();
-        ItemCard.GoToRecord(Item);
-        ItemSDSPage.Trap();
-        ItemCard."MSDS Safety Data Sheets".Invoke();
-        Assert.IsFalse(ItemSDSPage.First(), 'The page must not show the SDS of other items.');
 
-        ItemSDSPage.New();
-        ItemSDSPage."SDS No.".SetValue(SDSNo);
-        ItemSDSPage.Close();
+        OpenSDSFromItemCard(Item);
 
-        Assert.IsTrue(ItemSDS.Get(Item."No.", SDSNo), 'The SDS must be linked to the item of the card.');
+        Assert.IsTrue(ItemSDS.Get(Item."No.", SelectedSDSNo), 'The SDS must be linked to the item of the card.');
         Item.CalcFields("MSDS SDS Count");
         Assert.AreEqual(1, Item."MSDS SDS Count", 'The item card must count the SDS.');
     end;
 
     [Test]
-    procedure NewSDSForItemNeedsNoTyping()
+    [HandlerFunctions('LinkLinkedInItemSDSHandler,SDSListHandler')]
+    procedure LinkingAnSDSAgainChangesNothing()
     var
         Item: Record Item;
-        ItemSDS: Record "MSDS Item SDS";
-        ItemCard: TestPage "Item Card";
-        ItemSDSPage: TestPage "MSDS Item SDS";
-        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        SelectedSDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateItemOfSDS(Item, SelectedSDSNo);
+
+        OpenSDSFromItemCard(Item);
+
+        Item.CalcFields("MSDS SDS Count");
+        Assert.AreEqual(1, Item."MSDS SDS Count", 'The SDS must be linked once.');
+    end;
+
+    [Test]
+    [HandlerFunctions('NewInItemSDSHandler,NewSDSDialogHandler')]
+    procedure CancelledNewSDSForItemCreatesNothing()
+    var
+        Item: Record Item;
     begin
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         Item.Description := 'UV ink yellow';
         Item.Modify();
-        ItemCard.OpenView();
-        ItemCard.GoToRecord(Item);
-        ItemSDSPage.Trap();
-        ItemCard."MSDS Safety Data Sheets".Invoke();
-        SDSCard.Trap();
 
-        ItemSDSPage.NewSDS.Invoke();
+        OpenSDSFromItemCard(Item);
 
-        SDSCard.Name.AssertEquals(Item.Description);
-        ItemSDS.SetRange("Item No.", Item."No.");
-        ItemSDS.FindFirst();
-        SDSCard."No.".AssertEquals(ItemSDS."SDS No.");
+        Assert.AreEqual(Item.Description, SuggestedName, 'The dialog must suggest the name of the item.');
+        Item.CalcFields("MSDS SDS Count");
+        Assert.AreEqual(0, Item."MSDS SDS Count", 'Cancel must not create an SDS.');
     end;
 
     [Test]
@@ -85,23 +85,22 @@ codeunit 50565 "MSDS Test SDS Pages"
     end;
 
     [Test]
-    procedure NewVersionActionOpensDraftOfTheSDS()
+    [HandlerFunctions('VersionDialogHandler')]
+    procedure AddFileOnSDSCardSuggestsNextVersion()
     var
         SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
         SDSCard: TestPage "MSDS SDS Card";
-        SDSVersionCard: TestPage "MSDS SDS Version Card";
     begin
         SDS.Get(MSDSTestLibrary.CreateSDS());
+        MSDSTestLibrary.CreateActiveVersion(SDS."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        Commit();
         SDSCard.OpenEdit();
         SDSCard.GoToRecord(SDS);
-        SDSVersionCard.Trap();
 
-        SDSCard.NewVersion.Invoke();
+        SDSCard.AddFile.Invoke();
 
-        Assert.AreEqual(SDS."No.", SDSVersionCard."SDS No.".Value(), 'The new version must belong to the SDS of the card.');
-        Assert.AreEqual('Draft', SDSVersionCard.Status.Value(), 'The new version must be a draft.');
-        SDSVersionCard.Close();
-        Assert.IsTrue(SDSCard.Versions.First(), 'The card must list the new version.');
+        Assert.AreEqual('V2', SuggestedVersionNo, 'The dialog must suggest the next version of the language.');
     end;
 
     [Test]
@@ -118,5 +117,58 @@ codeunit 50565 "MSDS Test SDS Pages"
         SDSVersionCard.GoToRecord(SDSVersion);
 
         Assert.IsTrue(SDSVersionCard."SDS No.".Editable(), 'SDS No. must stay editable on a draft.');
+    end;
+
+    local procedure OpenSDSFromItemCard(Item: Record Item)
+    var
+        ItemCard: TestPage "Item Card";
+    begin
+        Commit();
+        ItemCard.OpenView();
+        ItemCard.GoToRecord(Item);
+        ItemCard."MSDS Safety Data Sheets".Invoke();
+        ItemCard.Close();
+    end;
+
+    [ModalPageHandler]
+    procedure LinkInItemSDSHandler(var ItemSDSPage: TestPage "MSDS Item SDS")
+    begin
+        Assert.IsFalse(ItemSDSPage.First(), 'The page must not show the SDS of other items.');
+        ItemSDSPage.LinkSDS.Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure LinkLinkedInItemSDSHandler(var ItemSDSPage: TestPage "MSDS Item SDS")
+    begin
+        Assert.IsTrue(ItemSDSPage.First(), 'The page must show the SDS of the item.');
+        ItemSDSPage.LinkSDS.Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure NewInItemSDSHandler(var ItemSDSPage: TestPage "MSDS Item SDS")
+    begin
+        ItemSDSPage.NewSDS.Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure SDSListHandler(var SDSList: TestPage "MSDS SDS List")
+    begin
+        SDSList.GoToKey(SelectedSDSNo);
+        SDSList.OK().Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure NewSDSDialogHandler(var AddFileDialog: TestPage "MSDS Add File Dialog")
+    begin
+        SuggestedName := AddFileDialog.NameField.Value();
+        AddFileDialog.Cancel().Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure VersionDialogHandler(var AddFileDialog: TestPage "MSDS Add File Dialog")
+    begin
+        AddFileDialog.LanguageCodeField.SetValue(MSDSTestLibrary.GetTestLanguageCode());
+        SuggestedVersionNo := AddFileDialog.VersionNoField.Value();
+        AddFileDialog.Cancel().Invoke();
     end;
 }

@@ -259,36 +259,101 @@ codeunit 50520 "MSDS Document Mgt"
     end;
 
     /// <summary>
-    /// Creates an SDS with the description of the item as its name and links it to the item.
+    /// Asks for a PDF and adds it to the SDS as a new version. The language can be empty.
     /// </summary>
-    procedure CreateSDSForItem(ItemNo: Code[20]): Code[20]
+    procedure AddFile(SDSNo: Code[20]; LanguageCode: Code[10])
     var
-        Item: Record Item;
-        ItemSDS: Record "MSDS Item SDS";
-        SDS: Record "MSDS SDS";
+        MSDSAddFileDialog: Page "MSDS Add File Dialog";
     begin
-        Item.SetLoadFields(Description);
-        Item.Get(ItemNo);
-        SDS.Name := Item.Description;
-        SDS.Insert(true);
-
-        ItemSDS.Validate("Item No.", ItemNo);
-        ItemSDS.Validate("SDS No.", SDS."No.");
-        ItemSDS.Insert(true);
-        exit(SDS."No.");
+        MSDSAddFileDialog.SetSDS(SDSNo, LanguageCode);
+        RunAddFileDialog(MSDSAddFileDialog);
     end;
 
     /// <summary>
-    /// Creates a draft for the SDS and opens its card.
+    /// Asks for a PDF and creates an SDS with it for the item.
     /// </summary>
-    procedure OpenNewVersion(SDSNo: Code[20])
+    procedure AddNewSDSForItem(ItemNo: Code[20])
+    var
+        Item: Record Item;
+        MSDSAddFileDialog: Page "MSDS Add File Dialog";
+    begin
+        Item.SetLoadFields(Description);
+        Item.Get(ItemNo);
+        MSDSAddFileDialog.SetNewSDSForItem(ItemNo, Item.Description);
+        RunAddFileDialog(MSDSAddFileDialog);
+    end;
+
+    procedure RunAddFileDialog(var MSDSAddFileDialog: Page "MSDS Add File Dialog")
     var
         SDSVersion: Record "MSDS SDS Version";
     begin
-        SDSVersion.Init();
-        SDSVersion.Validate("SDS No.", SDSNo);
-        SDSVersion.Insert(true);
-        Page.Run(Page::"MSDS SDS Version Card", SDSVersion);
+        if MSDSAddFileDialog.RunModal() <> Action::OK then
+            exit;
+        if not MSDSAddFileDialog.IsActivationRequested() then
+            exit;
+
+        // The version stays as a draft when the user answers No or the activation fails.
+        Commit();
+        MSDSAddFileDialog.GetSavedVersion(SDSVersion);
+        ActivateWithConfirmation(SDSVersion);
+    end;
+
+    /// <summary>
+    /// Links SDS that the user selects from the list to the item.
+    /// </summary>
+    procedure LinkExistingSDS(ItemNo: Code[20])
+    var
+        ItemSDS: Record "MSDS Item SDS";
+        SDS: Record "MSDS SDS";
+        MSDSSDSList: Page "MSDS SDS List";
+    begin
+        MSDSSDSList.LookupMode(true);
+        if MSDSSDSList.RunModal() <> Action::LookupOK then
+            exit;
+        MSDSSDSList.GetSelectedSDS(SDS);
+        SDS.SetLoadFields("No.");
+        if SDS.FindSet() then
+            repeat
+                if not ItemSDS.Get(ItemNo, SDS."No.") then
+                    LinkItem(ItemNo, SDS."No.");
+            until SDS.Next() = 0;
+    end;
+
+    procedure CreateSDSForItem(ItemNo: Code[20]; SDSName: Text[100]): Code[20]
+    var
+        SDS: Record "MSDS SDS";
+    begin
+        SDS.Name := SDSName;
+        SDS.Insert(true);
+        LinkItem(ItemNo, SDS."No.");
+        exit(SDS."No.");
+    end;
+
+    local procedure LinkItem(ItemNo: Code[20]; SDSNo: Code[20])
+    var
+        ItemSDS: Record "MSDS Item SDS";
+    begin
+        ItemSDS.Validate("Item No.", ItemNo);
+        ItemSDS.Validate("SDS No.", SDSNo);
+        ItemSDS.Insert(true);
+    end;
+
+    /// <summary>
+    /// Creates a draft with a file. SDSVersion gives the language, the dates and the version no. and returns the draft.
+    /// </summary>
+    procedure CreateVersion(SDSNo: Code[20]; var SDSVersion: Record "MSDS SDS Version"; FileName: Text; var InStr: InStream)
+    var
+        NewVersion: Record "MSDS SDS Version";
+    begin
+        NewVersion.Init();
+        NewVersion.Validate("SDS No.", SDSNo);
+        NewVersion.Validate("Version No.", SDSVersion."Version No.");
+        NewVersion.Validate("Language Code", SDSVersion."Language Code");
+        NewVersion.Validate("Revision Date", SDSVersion."Revision Date");
+        NewVersion.Validate("Valid Until", SDSVersion."Valid Until");
+        NewVersion.Insert(true);
+        SaveFile(NewVersion, FileName, InStr);
+        SDSVersion := NewVersion;
     end;
 
     /// <summary>
@@ -314,22 +379,11 @@ codeunit 50520 "MSDS Document Mgt"
         TempBlob: Codeunit "Temp Blob";
         Storage: Interface "MSDS File Storage";
         OldStorage: Interface "MSDS File Storage";
-        OutStr: OutStream;
         BlobInStr: InStream;
     begin
         SDSVersion.TestField(Status, SDSVersion.Status::Draft);
-        if not LowerCase(FileName).EndsWith('.pdf') then
-            Error(InvalidFileTypeErr);
-
+        ReadPdf(FileName, InStr, TempBlob);
         MSDSSetup.GetSetup();
-        TempBlob.CreateOutStream(OutStr);
-        CopyStream(OutStr, InStr);
-        if TempBlob.Length() = 0 then
-            Error(EmptyFileErr);
-        if (MSDSSetup."Max File Size (MB)" > 0) and (TempBlob.Length() > MSDSSetup."Max File Size (MB)" * 1024 * 1024) then
-            Error(FileTooLargeErr, MSDSSetup."Max File Size (MB)");
-        if not IsValidPdfHeader(TempBlob) then
-            Error(InvalidPdfContentErr);
 
         OldSDSVersion.Copy(SDSVersion);
         SDSVersion."Storage Type" := MSDSSetup."Storage Type";
@@ -344,6 +398,28 @@ codeunit 50520 "MSDS Document Mgt"
             if OldStorage.Exists(OldSDSVersion) then
                 OldStorage.Remove(OldSDSVersion);
         end;
+    end;
+
+    /// <summary>
+    /// Reads the file into TempBlob. Fails when it is not a PDF or is too large.
+    /// </summary>
+    procedure ReadPdf(FileName: Text; var InStr: InStream; var TempBlob: Codeunit "Temp Blob")
+    var
+        MSDSSetup: Record "MSDS Setup";
+        OutStr: OutStream;
+    begin
+        if not LowerCase(FileName).EndsWith('.pdf') then
+            Error(InvalidFileTypeErr);
+
+        MSDSSetup.GetSetup();
+        TempBlob.CreateOutStream(OutStr);
+        CopyStream(OutStr, InStr);
+        if TempBlob.Length() = 0 then
+            Error(EmptyFileErr);
+        if (MSDSSetup."Max File Size (MB)" > 0) and (TempBlob.Length() > MSDSSetup."Max File Size (MB)" * 1024 * 1024) then
+            Error(FileTooLargeErr, MSDSSetup."Max File Size (MB)");
+        if not IsValidPdfHeader(TempBlob) then
+            Error(InvalidPdfContentErr);
     end;
 
     procedure LoadFileToTempBlob(SDSVersion: Record "MSDS SDS Version"; var TempBlob: Codeunit "Temp Blob")
@@ -365,12 +441,15 @@ codeunit 50520 "MSDS Document Mgt"
         InStr: InStream;
         FileName: Text;
     begin
-        if not GuiAllowed() then
-            exit;
+        if SelectPdf(FileName, InStr) then
+            SaveFile(SDSVersion, FileName, InStr);
+    end;
 
-        if not UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr) then
-            exit;
-        SaveFile(SDSVersion, FileName, InStr);
+    procedure SelectPdf(var FileName: Text; var InStr: InStream): Boolean
+    begin
+        if not GuiAllowed() then
+            exit(false);
+        exit(UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr));
     end;
 
     procedure DownloadFile(SDSVersion: Record "MSDS SDS Version")
