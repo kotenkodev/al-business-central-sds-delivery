@@ -30,6 +30,7 @@ permissionset 50541 "MSDS VIEW"
         page "MSDS Document Card" = X,
         page "MSDS Document List" = X,
         page "MSDS Previous Versions" = X,
+        page "MSDS Send Dialog" = X,
         page "MSDS Setup Card" = X,
         codeunit "MSDS Dispatch Mgt" = X,
         codeunit "MSDS Dispatch Processor" = X,

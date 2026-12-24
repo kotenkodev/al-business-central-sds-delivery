@@ -224,5 +224,6 @@ codeunit 50578 "MSDS Test Demo Data"
         ExpectedStates.Add('23', 'Dispatches: Queued 1, Sent 1, Failed 1, Skipped 1, Processing 1. Documents: Active 1.');
         ExpectedStates.Add('24', 'To post: 1. Dispatches: Queued 1. Documents: Active 1.');
         ExpectedStates.Add('25', 'Dispatches: Queued 1. Documents: Active 2.');
+        ExpectedStates.Add('26', 'Dispatches: Sent 1. Documents: Active 2.');
     end;
 }

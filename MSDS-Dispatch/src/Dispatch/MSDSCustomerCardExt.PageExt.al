@@ -15,4 +15,31 @@ pageextension 50536 "MSDS Customer Card Ext" extends "Customer Card"
             }
         }
     }
+
+    actions
+    {
+        addlast(Processing)
+        {
+            action("MSDS Send")
+            {
+                Caption = 'Send MSDS';
+                ApplicationArea = All;
+                Image = SendMail;
+                ToolTip = 'Sends MSDS documents that you choose to this customer now, also documents that the customer already has.';
+
+                trigger OnAction()
+                var
+                    MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                begin
+                    MSDSDispatchMgt.SendToCustomer(Rec."No.");
+                end;
+            }
+        }
+        addlast(Category_Process)
+        {
+            actionref("MSDS Send_Promoted"; "MSDS Send")
+            {
+            }
+        }
+    }
 }

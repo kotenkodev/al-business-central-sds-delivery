@@ -25,6 +25,39 @@ codeunit 50523 "MSDS Dispatch Processor"
     end;
 
     /// <summary>
+    /// Sends only the queued and failed dispatches of the selection. A failed one is retried first.
+    /// </summary>
+    procedure SendNow(var SelectedDispatch: Record "MSDS Dispatch")
+    var
+        Dispatch: Record "MSDS Dispatch";
+        MSDSSetup: Record "MSDS Setup";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        EntryNos: List of [Integer];
+        EntryNo: Integer;
+    begin
+        ResetCounts();
+        MSDSSetup.GetSetup();
+        if not MSDSSetup.Enabled then
+            exit;
+
+        SelectedDispatch.SetFilter(Status, '%1|%2', SelectedDispatch.Status::Queued, SelectedDispatch.Status::Failed);
+        SelectedDispatch.SetLoadFields("Entry No.");
+        if SelectedDispatch.FindSet() then
+            repeat
+                EntryNos.Add(SelectedDispatch."Entry No.");
+            until SelectedDispatch.Next() = 0;
+
+        foreach EntryNo in EntryNos do begin
+            Dispatch.Get(EntryNo);
+            MSDSDispatchMgt.RetryDispatch(Dispatch);
+            if Dispatch.Status = Dispatch.Status::Failed then
+                CountResult(Dispatch.Status)
+            else
+                ProcessOne(EntryNo, true);
+        end;
+    end;
+
+    /// <summary>
     /// The result of the last run, for the user who started it.
     /// </summary>
     procedure GetSummary(): Text
@@ -37,6 +70,14 @@ codeunit 50523 "MSDS Dispatch Processor"
         if SentCount + FailedCount + SkippedCount + RetryLaterCount = 0 then
             exit(NothingQueuedMsg);
         exit(StrSubstNo(SummaryMsg, SentCount, FailedCount, SkippedCount, RetryLaterCount));
+    end;
+
+    local procedure ResetCounts()
+    begin
+        SentCount := 0;
+        FailedCount := 0;
+        SkippedCount := 0;
+        RetryLaterCount := 0;
     end;
 
     local procedure CountResult(Status: Enum "MSDS Dispatch Status")
@@ -58,10 +99,7 @@ codeunit 50523 "MSDS Dispatch Processor"
         Dispatch: Record "MSDS Dispatch";
         MSDSSetup: Record "MSDS Setup";
     begin
-        SentCount := 0;
-        FailedCount := 0;
-        SkippedCount := 0;
-        RetryLaterCount := 0;
+        ResetCounts();
 
         MSDSSetup.GetSetup();
         if not MSDSSetup.Enabled then

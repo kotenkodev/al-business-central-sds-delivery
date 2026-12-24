@@ -130,6 +130,10 @@ codeunit 50574 "MSDS Demo Scenarios"
             'One dispatch with two documents. This is the only check that sends a real email, so it needs an email account in BC.',
             '1. Open Customers and enter your own email.|2. Choose Use Email.|3. Process Now. It sends the whole queue, so read the question first.|4. Look at the email.|5. Choose Use Test Sender.',
             'One email with two PDF files. The text names the invoice, both items and their versions.');
+        SetScenario('26', QueueAreaTok, 'Send by hand',
+            'The customer already received the SDS of item A with an invoice. Item B was never sold to this customer.',
+            '1. Choose Use Test Sender.|2. Open Customers, open the card and choose Send MSDS.|3. Change the email, choose OK, select both documents and choose OK.|4. Open Dispatches.|5. Open MSDS Documents, choose Send to Customer and select the same customer.',
+            'The email and the language are filled in from the customer. After step 3 there is a new Sent dispatch with reason Manual, both items and the changed email. Step 5 adds one more. The email on the customer card stays the same.');
     end;
 
     local procedure SetScenario(ScenarioCode: Code[10]; AreaText: Text[50]; NameText: Text[100]; DescriptionText: Text[500]; StepsText: Text; ExpectedText: Text[2048])

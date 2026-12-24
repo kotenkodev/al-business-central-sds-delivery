@@ -10,4 +10,8 @@ enum 50508 "MSDS Dispatch Reason"
     {
         Caption = 'Update';
     }
+    value(2; Manual)
+    {
+        Caption = 'Manual';
+    }
 }

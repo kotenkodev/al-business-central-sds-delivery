@@ -189,11 +189,29 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field Version No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 2315453838" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The documents were not sent. The status of dispatch %1 is %2. %3</source>
+          <target state="translated">Dokumentai neišsiųsti. Siuntimo %1 būsena yra %2. %3</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Dispatch entry no., %2 = Dispatch status, %3 = Error text</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType ManualNotSentMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 3137943017" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The documents were sent to %1.</source>
+          <target state="translated">Dokumentai išsiųsti adresu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Recipient email</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType ManualSentMsg</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 531788940" size-unit="char" translate="yes" xml:space="preserve">
           <source>Missing MSDS: %1</source>
           <target state="translated">Trūksta MSDS: %1</target>
           <note from="Developer" annotates="general" priority="2">%1 = list of item numbers without an active MSDS</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType MissingMSDSErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 4152916176" size-unit="char" translate="yes" xml:space="preserve">
+          <source>There are no active MSDS documents in language %1.</source>
+          <target state="translated">Nėra aktyvių MSDS dokumentų kalba %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Language Code</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoActiveDocumentsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 3450027040" size-unit="char" translate="yes" xml:space="preserve">
           <source>No country of delivery</source>
@@ -207,11 +225,35 @@
           <note from="Developer" annotates="general" priority="2">%1 = Country/Region Code</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoCountryLanguageErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 2023604910" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select at least one MSDS document.</source>
+          <target state="translated">Pasirinkite bent vieną MSDS dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when a user sends documents by hand without a selection</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoDocumentSelectedErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 4031463621" size-unit="char" translate="yes" xml:space="preserve">
           <source>No recipient email</source>
           <target state="translated">Nėra gavėjo el. pašto</target>
           <note from="Developer" annotates="general" priority="2">Error text in the dispatch when the customer has no email</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoRecipientEmailErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 931873648" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only active documents can be sent. The document of item %1, version %2, is not active or its date has passed.</source>
+          <target state="translated">Siųsti galima tik aktyvius dokumentus. Prekės %1 dokumentas, versija %2, yra neaktyvus arba jo galiojimas pasibaigęs.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = Version No.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NotActiveErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 2916134018" size-unit="char" translate="yes" xml:space="preserve">
+          <source>All documents of one email must be in the same language. Select the documents of one language.</source>
+          <target state="translated">Visi vieno el. laiško dokumentai turi būti ta pačia kalba. Pasirinkite vienos kalbos dokumentus.</target>
+          <note from="Developer" annotates="general" priority="2">Error when a user selects documents in different languages</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType SeveralLanguagesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 975811730" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MSDS dispatch is turned off in MSDS Setup.</source>
+          <target state="translated">MSDS siuntimas išjungtas MSDS nustatymuose.</target>
+          <note from="Developer" annotates="general" priority="2">Error when a user sends documents by hand while Enabled is off in the setup</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType TurnedOffErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 224063929 - NamedType 1927595965" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sending was interrupted. Check Sent Emails before you retry.</source>
@@ -316,8 +358,8 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Order No. - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3143201031 - Control 3369789712 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies why the dispatch was created (Invoice or Update).</source>
-          <target state="translated">Nurodo, kodėl sukurtas siuntimas (sąskaita faktūra ar atnaujinimas).</target>
+          <source>Specifies why the dispatch was created (Invoice, Update or Manual).</source>
+          <target state="translated">Nurodo, kodėl siuntimas sukurtas (sąskaita faktūra, atnaujinimas arba rankinis).</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Control Reason - Property ToolTip</note>
         </trans-unit>
@@ -374,6 +416,18 @@
           <target state="translated">Rodyti sąskaitą faktūrą</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Action ShowInvoice - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Action 802137622 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends this queued or failed dispatch now, without the rest of the queue.</source>
+          <target state="translated">Dabar išsiunčia šį eilėje esantį arba nepavykusį siuntimą, neapdorojant likusios eilės.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Action SendNow - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3143201031 - Action 802137622 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send Now</source>
+          <target state="translated">Siųsti dabar</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Card - Action SendNow - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 3288014576 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Dispatch Lines</source>
@@ -561,6 +615,18 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action Retry - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 242776125 - Action 802137622 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends the selected queued and failed dispatches now, without the rest of the queue.</source>
+          <target state="translated">Dabar išsiunčia pasirinktus eilėje esančius ir nepavykusius siuntimus, neapdorojant likusios eilės.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action SendNow - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 242776125 - Action 802137622 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send Now</source>
+          <target state="translated">Siųsti dabar</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - Action SendNow - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 242776125 - View 3231449319 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Failed</source>
           <target state="translated">Nepavyko</target>
@@ -579,6 +645,78 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch List - View SentDispatches - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 673309519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send MSDS</source>
+          <target state="translated">Siųsti MSDS</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - NamedType 3366947781" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the customer, the email and the language.</source>
+          <target state="translated">Įveskite klientą, el. paštą ir kalbą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when a field of the Send MSDS dialog is empty</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - NamedType IncompleteErr</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 400074693 - Property 1968111052" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The documents are sent at once and then count as received by the customer.</source>
+          <target state="translated">Dokumentai išsiunčiami iš karto ir tada laikomi kliento gautais.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control Recipient - Property InstructionalText</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 400074693 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Recipient</source>
+          <target state="translated">Gavėjas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control Recipient - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1799957115 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the customer name.</source>
+          <target state="translated">Nurodo kliento pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control CustomerNameField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1799957115 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Customer Name</source>
+          <target state="translated">Kliento pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control CustomerNameField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 328206769 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the customer who gets the documents.</source>
+          <target state="translated">Nurodo klientą, kuris gaus dokumentus.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control CustomerNoField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 328206769 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Customer No.</source>
+          <target state="translated">Kliento Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control CustomerNoField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1099406031 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the language of the documents and of the email. It comes from the country of the customer.</source>
+          <target state="translated">Nurodo dokumentų ir el. laiško kalbą. Ji parenkama pagal kliento šalį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control LanguageCodeField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1099406031 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Language Code</source>
+          <target state="translated">Kalbos kodas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control LanguageCodeField - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1224194863 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the email address that the documents are sent to. It comes from the customer card. A change here is only for this email.</source>
+          <target state="translated">Nurodo el. pašto adresą, kuriuo siunčiami dokumentai. Jis paimamas iš kliento kortelės. Pakeitimas čia galioja tik šiam el. laiškui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control RecipientEmailField - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 673309519 - Control 1224194863 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Recipient Email</source>
+          <target state="translated">Gavėjo el. paštas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Send Dialog - Control RecipientEmailField - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Query 1623616745 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Invoice MSDS Items</source>
           <target state="translated">MSDS prekės sąskaitoje faktūroje</target>
@@ -590,6 +728,18 @@
           <target state="translated">Gauti MSDS dokumentai</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Received Documents - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 3753362068 - Action 1486178423 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
+          <source>Sends MSDS documents that you choose to this customer now, also documents that the customer already has.</source>
+          <target state="translated">Dabar išsiunčia šiam klientui jūsų pasirinktus MSDS dokumentus, taip pat ir tuos, kuriuos klientas jau turi.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Customer Card Ext - Action MSDS Send - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 3753362068 - Action 1486178423 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
+          <source>Send MSDS</source>
+          <target state="translated">Siųsti MSDS</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Customer Card Ext - Action MSDS Send - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 3753362068 - Control 3383640320 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
           <source>Specifies whether MSDS documents are sent to the customer. They are sent to the email on the customer card.</source>
@@ -632,6 +782,12 @@
           <target state="translated">Sąskaita faktūra</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum MSDS Dispatch Reason - EnumValue Invoice - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 3686140191 - EnumValue 1508634494 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Manual</source>
+          <target state="translated">Rankinis</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum MSDS Dispatch Reason - EnumValue Manual - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 3686140191 - EnumValue 642782499 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Update</source>
@@ -1035,6 +1191,18 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action PreviewPDF - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 124375646 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends this active MSDS document now to a customer that you choose.</source>
+          <target state="translated">Dabar išsiunčia šį aktyvų MSDS dokumentą jūsų pasirinktam klientui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action SendToCustomer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 124375646 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send to Customer</source>
+          <target state="translated">Siųsti klientui</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action SendToCustomer - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 124375646 - Action 2641672203 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Uploads a PDF file for this MSDS document.</source>
           <target state="translated">Įkelia PDF failą šiam MSDS dokumentui.</target>
@@ -1148,6 +1316,18 @@
           <target state="translated">Aktyvinti</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action Activate - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends the selected active MSDS documents now, in one email, to a customer that you choose.</source>
+          <target state="translated">Dabar vienu el. laišku išsiunčia pasirinktus aktyvius MSDS dokumentus jūsų pasirinktam klientui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action SendToCustomer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 91714904 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send to Customer</source>
+          <target state="translated">Siųsti klientui</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action SendToCustomer - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 91714904 - View 935535772 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Active</source>
@@ -1484,6 +1664,12 @@
           <target state="translated">Prekės Nr.</target>
           <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ItemNoColumnLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2209865650" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Please find attached the Safety Data Sheets for our products.</source>
+          <target state="translated">Prisegame mūsų produktų saugos duomenų lapus.</target>
+          <note from="Developer" annotates="general" priority="2">Email text of a dispatch that a user sends by hand: the customer may not have bought the products.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType ManualIntroLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2263144424 - NamedType 1060023023" size-unit="char" translate="yes" xml:space="preserve">
           <source>Order No.</source>

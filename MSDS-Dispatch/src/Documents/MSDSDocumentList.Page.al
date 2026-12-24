@@ -1,5 +1,7 @@
 namespace MsdsDispatch.Documents;
 
+using MsdsDispatch.Dispatch;
+
 page 50530 "MSDS Document List"
 {
     Caption = 'MSDS Document List';
@@ -93,6 +95,23 @@ page 50530 "MSDS Document List"
                     CurrPage.Update(false);
                 end;
             }
+            action(SendToCustomer)
+            {
+                ApplicationArea = All;
+                Caption = 'Send to Customer';
+                Image = SendMail;
+                ToolTip = 'Sends the selected active MSDS documents now, in one email, to a customer that you choose.';
+                Enabled = Rec.Status = Rec.Status::Active;
+
+                trigger OnAction()
+                var
+                    SelectedDocument: Record "MSDS Document";
+                    MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                begin
+                    CurrPage.SetSelectionFilter(SelectedDocument);
+                    MSDSDispatchMgt.SendDocuments(SelectedDocument);
+                end;
+            }
         }
     }
 
@@ -157,5 +176,10 @@ page 50530 "MSDS Document List"
     procedure SetItemNo(ItemNo: Code[20])
     begin
         LockedItemNo := ItemNo;
+    end;
+
+    procedure GetSelectedDocuments(var SelectedDocument: Record "MSDS Document")
+    begin
+        CurrPage.SetSelectionFilter(SelectedDocument);
     end;
 }

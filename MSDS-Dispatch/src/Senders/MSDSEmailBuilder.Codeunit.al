@@ -18,6 +18,7 @@ codeunit 50516 "MSDS Email Builder"
         UpdateSubjectLbl: Label 'Updated Safety Data Sheet: %1 %2', Comment = '%1 = Item no., %2 = Item description';
         GreetingLbl: Label 'Hello,', Comment = 'First line of the MSDS email.';
         DeliveryIntroLbl: Label 'Please find attached the Safety Data Sheets for the products delivered to you.', Comment = 'Email text of a delivery dispatch.';
+        ManualIntroLbl: Label 'Please find attached the Safety Data Sheets for our products.', Comment = 'Email text of a dispatch that a user sends by hand: the customer may not have bought the products.';
         UpdateIntroLbl: Label 'A new version of the Safety Data Sheet is available for a product that you received from us in the last 12 months. Please find it attached.', Comment = 'Email text of an update dispatch.';
         UpdateReasonLbl: Label 'Under REACH Article 31(9), suppliers must provide the updated Safety Data Sheet to everyone they supplied the product to within the preceding 12 months.', Comment = 'Email text that explains why an update is sent.';
         ReplacesVersionLbl: Label 'Version %1 replaces version %2.', Comment = '%1 = New MSDS version no., %2 = Replaced MSDS version no.';
@@ -90,7 +91,10 @@ codeunit 50516 "MSDS Email Builder"
     var
         References: Text;
     begin
-        Body.Append(Paragraph(DeliveryIntroLbl));
+        if Dispatch.Reason = Dispatch.Reason::Manual then
+            Body.Append(Paragraph(ManualIntroLbl))
+        else
+            Body.Append(Paragraph(DeliveryIntroLbl));
         AppendReference(References, OrderNoLbl, Dispatch."Order No.");
         AppendReference(References, ExternalDocumentNoLbl, Dispatch."External Document No.");
         AppendReference(References, InvoiceNoLbl, Dispatch."Sales Invoice No.");

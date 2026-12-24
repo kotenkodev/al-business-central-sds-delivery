@@ -21,6 +21,13 @@ codeunit 50521 "MSDS Dispatch Mgt"
         NoCountryErr: Label 'No country of delivery', Comment = 'Error text in the dispatch when neither the invoice nor the customer has a country';
         NoCountryLanguageErr: Label 'No MSDS language for country %1', Comment = '%1 = Country/Region Code';
         MissingMSDSErr: Label 'Missing MSDS: %1', Comment = '%1 = list of item numbers without an active MSDS';
+        TurnedOffErr: Label 'MSDS dispatch is turned off in MSDS Setup.', Comment = 'Error when a user sends documents by hand while Enabled is off in the setup';
+        NoActiveDocumentsErr: Label 'There are no active MSDS documents in language %1.', Comment = '%1 = Language Code';
+        NoDocumentSelectedErr: Label 'Select at least one MSDS document.', Comment = 'Error when a user sends documents by hand without a selection';
+        NotActiveErr: Label 'Only active documents can be sent. The document of item %1, version %2, is not active or its date has passed.', Comment = '%1 = Item No., %2 = Version No.';
+        SeveralLanguagesErr: Label 'All documents of one email must be in the same language. Select the documents of one language.', Comment = 'Error when a user selects documents in different languages';
+        ManualSentMsg: Label 'The documents were sent to %1.', Comment = '%1 = Recipient email';
+        ManualNotSentMsg: Label 'The documents were not sent. The status of dispatch %1 is %2. %3', Comment = '%1 = Dispatch entry no., %2 = Dispatch status, %3 = Error text';
 
     procedure CreateInvoiceDispatch(SalesInvHdrNo: Code[20])
     var
@@ -82,6 +89,126 @@ codeunit 50521 "MSDS Dispatch Mgt"
             Dispatch."Error Text" := CopyStr(ErrorText, 1, MaxStrLen(Dispatch."Error Text"));
             Dispatch.Modify();
         end;
+    end;
+
+    /// <summary>
+    /// Asks for the recipient, the language and the documents, and sends them to the customer at once.
+    /// </summary>
+    procedure SendToCustomer(CustomerNo: Code[20])
+    var
+        MSDSDocument: Record "MSDS Document";
+        SelectedDocument: Record "MSDS Document";
+        MSDSSendDialog: Page "MSDS Send Dialog";
+        MSDSDocumentList: Page "MSDS Document List";
+    begin
+        CheckEnabled();
+        MSDSSendDialog.SetCustomer(CustomerNo);
+        if MSDSSendDialog.RunModal() <> Action::OK then
+            exit;
+
+        MSDSDocument.SetRange("Language Code", MSDSSendDialog.GetLanguageCode());
+        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
+        if MSDSDocument.IsEmpty() then
+            Error(NoActiveDocumentsErr, MSDSSendDialog.GetLanguageCode());
+        MSDSDocumentList.SetTableView(MSDSDocument);
+        MSDSDocumentList.LookupMode(true);
+        if MSDSDocumentList.RunModal() <> Action::LookupOK then
+            exit;
+        MSDSDocumentList.GetSelectedDocuments(SelectedDocument);
+
+        SendManualDispatch(CreateManualDispatch(CustomerNo, MSDSSendDialog.GetRecipientEmail(), SelectedDocument));
+    end;
+
+    /// <summary>
+    /// Asks for the customer and sends the selected documents at once.
+    /// </summary>
+    procedure SendDocuments(var SelectedDocument: Record "MSDS Document")
+    var
+        MSDSSendDialog: Page "MSDS Send Dialog";
+    begin
+        CheckEnabled();
+        MSDSSendDialog.SetLanguage(CheckDocumentsForSending(SelectedDocument));
+        if MSDSSendDialog.RunModal() <> Action::OK then
+            exit;
+
+        SendManualDispatch(CreateManualDispatch(MSDSSendDialog.GetCustomerNo(), MSDSSendDialog.GetRecipientEmail(), SelectedDocument));
+    end;
+
+    /// <summary>
+    /// Queues the selected active documents for the customer, also those that the customer already has. The settings
+    /// MSDS Dispatch Enabled and MSDS Required are for automatic sending and are not checked.
+    /// </summary>
+    procedure CreateManualDispatch(CustomerNo: Code[20]; RecipientEmail: Text[80]; var SelectedDocument: Record "MSDS Document"): Integer
+    var
+        Dispatch: Record "MSDS Dispatch";
+        DispatchLine: Record "MSDS Dispatch Line";
+    begin
+        CheckEnabled();
+        Dispatch.Init();
+        Dispatch.Reason := Dispatch.Reason::Manual;
+        Dispatch.Status := Dispatch.Status::Queued;
+        Dispatch."Customer No." := CustomerNo;
+        Dispatch."Recipient Email" := RecipientEmail;
+        Dispatch."Language Code" := CheckDocumentsForSending(SelectedDocument);
+        Dispatch.Insert(true);
+
+        SelectedDocument.FindSet();
+        repeat
+            DispatchLine.Init();
+            DispatchLine."Dispatch Entry No." := Dispatch."Entry No.";
+            DispatchLine."Line No." += 10000;
+            DispatchLine."Item No." := SelectedDocument."Item No.";
+            SetLineDocument(DispatchLine, SelectedDocument);
+            DispatchLine.Insert(true);
+        until SelectedDocument.Next() = 0;
+        exit(Dispatch."Entry No.");
+    end;
+
+    procedure GetCustomerLanguage(CustomerNo: Code[20]): Code[10]
+    begin
+        exit(GetCountryLanguage(ResolveCountry('', '', CustomerNo)));
+    end;
+
+    local procedure CheckEnabled()
+    var
+        MSDSSetup: Record "MSDS Setup";
+    begin
+        MSDSSetup.GetSetup();
+        if not MSDSSetup.Enabled then
+            Error(TurnedOffErr);
+    end;
+
+    local procedure CheckDocumentsForSending(var SelectedDocument: Record "MSDS Document") LanguageCode: Code[10]
+    var
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+    begin
+        SelectedDocument.SetLoadFields("Item No.", "Language Code", "Version No.", Status, "Valid Until", "File Name");
+        if not SelectedDocument.FindSet() then
+            Error(NoDocumentSelectedErr);
+        LanguageCode := SelectedDocument."Language Code";
+        repeat
+            if (SelectedDocument.Status <> SelectedDocument.Status::Active) or MSDSDocumentMgt.IsExpired(SelectedDocument) then
+                Error(NotActiveErr, SelectedDocument."Item No.", SelectedDocument."Version No.");
+            if SelectedDocument."Language Code" <> LanguageCode then
+                Error(SeveralLanguagesErr);
+        until SelectedDocument.Next() = 0;
+    end;
+
+    local procedure SendManualDispatch(EntryNo: Integer)
+    var
+        Dispatch: Record "MSDS Dispatch";
+        MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
+    begin
+        Dispatch.SetRange("Entry No.", EntryNo);
+        MSDSDispatchProcessor.SendNow(Dispatch);
+
+        Dispatch.Reset();
+        Dispatch.SetLoadFields(Status, "Recipient Email", "Error Text");
+        Dispatch.Get(EntryNo);
+        if Dispatch.Status = Dispatch.Status::Sent then
+            Message(ManualSentMsg, Dispatch."Recipient Email")
+        else
+            Message(ManualNotSentMsg, EntryNo, Dispatch.Status, Dispatch."Error Text");
     end;
 
     procedure RetryDispatches(var SelectedDispatch: Record "MSDS Dispatch"; var QueuedCount: Integer; var FailedCount: Integer)
@@ -239,7 +366,9 @@ codeunit 50521 "MSDS Dispatch Mgt"
             TempMSDSDocument.Reset();
         end;
 
-        FindReceivedDocuments(Dispatch."Customer No.", TempMSDSDocument, ReceivedDocuments);
+        // The user who sends by hand may repeat a document, for example when the customer has lost it.
+        if Dispatch.Reason <> Dispatch.Reason::Manual then
+            FindReceivedDocuments(Dispatch."Customer No.", TempMSDSDocument, ReceivedDocuments);
 
         DispatchLine.SetLoadFields();
         if DispatchLine.FindSet(true) then
@@ -271,6 +400,9 @@ codeunit 50521 "MSDS Dispatch Mgt"
     var
         Customer: Record Customer;
     begin
+        // The user chose the address of a manual dispatch.
+        if Dispatch.Reason = Dispatch.Reason::Manual then
+            exit;
         Customer.SetLoadFields("E-Mail");
         if Customer.Get(Dispatch."Customer No.") then
             Dispatch."Recipient Email" := Customer."E-Mail";

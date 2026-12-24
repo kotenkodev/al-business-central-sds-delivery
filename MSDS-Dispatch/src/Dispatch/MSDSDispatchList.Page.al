@@ -131,6 +131,27 @@ page 50532 "MSDS Dispatch List"
                     Message(DispatchProcessor.GetSummary());
                 end;
             }
+            action(SendNow)
+            {
+                Caption = 'Send Now';
+                ApplicationArea = All;
+                Image = SendMail;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Sends the selected queued and failed dispatches now, without the rest of the queue.';
+                Enabled = (Rec.Status = Rec.Status::Queued) or (Rec.Status = Rec.Status::Failed);
+
+                trigger OnAction()
+                var
+                    SelectedDispatch: Record "MSDS Dispatch";
+                    DispatchProcessor: Codeunit "MSDS Dispatch Processor";
+                begin
+                    CurrPage.SetSelectionFilter(SelectedDispatch);
+                    DispatchProcessor.SendNow(SelectedDispatch);
+                    CurrPage.Update(false);
+                    Message(DispatchProcessor.GetSummary());
+                end;
+            }
             action(Retry)
             {
                 Caption = 'Retry';

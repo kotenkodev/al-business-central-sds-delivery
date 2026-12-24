@@ -70,7 +70,13 @@ al-bc-msds/
    Activating any document also retries the failed invoice dispatches that wait for its item and language.
 5. **Expiry.** A daily job (`MSDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
    Expired documents are not sent.
-6. **Finding dispatches.** **MSDS Dispatches** on the posted sales invoice (card and list) opens the dispatches of that
+6. **Sending by hand.** **Send MSDS** on the customer card asks for the email and the language (filled in from the
+   customer) and then for the active documents. **Send to Customer** on the document card and list asks for the customer.
+   Both create a `Manual` dispatch and send it at once, also when the customer already has the document or automatic
+   sending is off for the customer or item. The chosen email is kept, also by **Retry**. The documents then count as
+   received, so a later invoice does not send them again. **Send Now** on the dispatch card and list sends only the
+   selected `Queued` and `Failed` dispatches.
+7. **Finding dispatches.** **MSDS Dispatches** on the posted sales invoice (card and list) opens the dispatches of that
    invoice; on the item card it opens the dispatches with a line for the item (`Item Filter` and `Has Item` on
    `MSDS Dispatch`). A dispatch opens its invoice from **Show Invoice** or the invoice no.
 
@@ -176,6 +182,7 @@ their language attached.
 | `50546` | Codeunit | MSDS Storage Azure Blob | `Storage/MSDSStorageAzureBlob.Codeunit.al` |
 | `50547` | Codeunit | MSDS Telemetry | `Setup/MSDSTelemetry.Codeunit.al` |
 | `50548` | Query | MSDS Invoice MSDS Items | `Dispatch/MSDSInvoiceMSDSItems.Query.al` |
+| `50549` | Page | MSDS Send Dialog | `Dispatch/MSDSSendDialog.Page.al` |
 
 ### MSDS-Dispatch-Test (`MSDS-Dispatch.Test/src`)
 
@@ -212,6 +219,7 @@ their language attached.
 | `50577` | Codeunit | MSDS Demo State | `Demo/MSDSDemoState.Codeunit.al` |
 | `50578` | Codeunit (Test) | MSDS Test Demo Data | `Tests/MSDSTestDemoData.Codeunit.al` |
 | `50579` | PermissionSet | MSDS DEMO | `Demo/MSDSDemo.PermissionSet.al` |
+| `50580` | Codeunit (Test) | MSDS Test Manual Send | `Tests/MSDSTestManualSend.Codeunit.al` |
 
 ## Local development
 
@@ -247,11 +255,11 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50578`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50580`, see the table above).
 
 ### Demo data
 
-The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 25 scenarios for manual checks: posting,
+The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 26 scenarios for manual checks: posting,
 documents, queue and sending. The selected scenario shows what is prepared, the steps and the expected result below the list.
 
 1. Choose **Use Test Sender**, so that no email leaves BC.

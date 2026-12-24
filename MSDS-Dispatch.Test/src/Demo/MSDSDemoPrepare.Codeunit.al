@@ -93,6 +93,8 @@ codeunit 50576 "MSDS Demo Prepare"
                 PrepareTurnedOff();
             '25':
                 PrepareRealEmail();
+            '26':
+                PrepareManualSend();
             else
                 Error(UnknownScenarioErr, ScenarioCode);
         end;
@@ -367,6 +369,14 @@ codeunit 50576 "MSDS Demo Prepare"
         AddLine(SalesHeader, 'A', 1, 1);
         AddLine(SalesHeader, 'B', 1, 1);
         MSDSDemoData.PostSalesDocument(SalesHeader);
+    end;
+
+    local procedure PrepareManualSend()
+    begin
+        ItemWithActiveDocument('A');
+        ItemWithActiveDocument('B');
+        SetCustomer('C1');
+        PostSentInvoice('INV1', 'C1', 'A');
     end;
 
     local procedure No(Suffix: Code[5]): Code[20]

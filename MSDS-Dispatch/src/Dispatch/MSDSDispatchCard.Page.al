@@ -38,7 +38,7 @@ page 50533 "MSDS Dispatch Card"
                 }
                 field(Reason; Rec.Reason)
                 {
-                    ToolTip = 'Specifies why the dispatch was created (Invoice or Update).';
+                    ToolTip = 'Specifies why the dispatch was created (Invoice, Update or Manual).';
                 }
                 field("Sales Invoice No."; Rec."Sales Invoice No.")
                 {
@@ -129,6 +129,30 @@ page 50533 "MSDS Dispatch Card"
                     MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
                 begin
                     MSDSDispatchMgt.ShowSalesInvoice(Rec);
+                end;
+            }
+        }
+        area(Processing)
+        {
+            action(SendNow)
+            {
+                Caption = 'Send Now';
+                ApplicationArea = All;
+                Image = SendMail;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Sends this queued or failed dispatch now, without the rest of the queue.';
+                Enabled = (Rec.Status = Rec.Status::Queued) or (Rec.Status = Rec.Status::Failed);
+
+                trigger OnAction()
+                var
+                    SelectedDispatch: Record "MSDS Dispatch";
+                    DispatchProcessor: Codeunit "MSDS Dispatch Processor";
+                begin
+                    SelectedDispatch.SetRange("Entry No.", Rec."Entry No.");
+                    DispatchProcessor.SendNow(SelectedDispatch);
+                    CurrPage.Update(false);
+                    Message(DispatchProcessor.GetSummary());
                 end;
             }
         }

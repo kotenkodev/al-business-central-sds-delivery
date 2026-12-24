@@ -1,5 +1,7 @@
 namespace MsdsDispatch.Documents;
 
+using MsdsDispatch.Dispatch;
+
 page 50531 "MSDS Document Card"
 {
     Caption = 'MSDS Document';
@@ -118,6 +120,25 @@ page 50531 "MSDS Document Card"
                 begin
                     MSDSDocumentMgt.ActivateWithConfirmation(Rec);
                     CurrPage.Update(false);
+                end;
+            }
+            action(SendToCustomer)
+            {
+                ApplicationArea = All;
+                Caption = 'Send to Customer';
+                Image = SendMail;
+                Promoted = true;
+                PromotedCategory = Process;
+                ToolTip = 'Sends this active MSDS document now to a customer that you choose.';
+                Enabled = Rec.Status = Rec.Status::Active;
+
+                trigger OnAction()
+                var
+                    SelectedDocument: Record "MSDS Document";
+                    MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+                begin
+                    SelectedDocument.SetRange("Entry No.", Rec."Entry No.");
+                    MSDSDispatchMgt.SendDocuments(SelectedDocument);
                 end;
             }
             action(UploadPDF)
