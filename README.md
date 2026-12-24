@@ -166,6 +166,7 @@ their language attached.
 | `50517` | Table | MSDS SDS | `Documents/MSDSSDS.Table.al` |
 | `50517` | Page | MSDS SDS Card | `Documents/MSDSSDSCard.Page.al` |
 | `50517` | Codeunit | MSDS Item SDS Subscribers | `Documents/MSDSItemSDSSubscribers.Codeunit.al` |
+| `50517` | Query | MSDS Waiting Dispatches | `Dispatch/MSDSWaitingDispatches.Query.al` |
 | `50518` | Query | MSDS Received Documents | `Dispatch/MSDSReceivedDocuments.Query.al` |
 | `50519` | Table | MSDS Item SDS | `Documents/MSDSItemSDS.Table.al` |
 | `50519` | Page | MSDS SDS Items | `Documents/MSDSSDSItems.Page.al` |
@@ -239,6 +240,7 @@ their language attached.
 | `50580` | Codeunit (Test) | MSDS Test Manual Send | `Tests/MSDSTestManualSend.Codeunit.al` |
 | `50581` | PermissionSet | MSDS TEST RUN | `Tests/MSDSTestRun.PermissionSet.al` |
 | `50582` | Codeunit (Test) | MSDS Test Shared SDS | `Tests/MSDSTestSharedSDS.Codeunit.al` |
+| `50583` | Codeunit (Test) | MSDS Test SDS Performance | `Tests/MSDSTestSDSPerformance.Codeunit.al` |
 
 ## Local development
 
@@ -274,7 +276,7 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50582`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50583`, see the table above).
 
 ### Demo data
 

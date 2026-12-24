@@ -236,20 +236,26 @@ codeunit 50520 "MSDS Document Mgt"
     end;
 
     /// <summary>
-    /// Returns the item of an SDS that covers a single item, else an empty value.
+    /// Returns the item of each SDS that covers a single item. Other SDS are left out.
     /// </summary>
-    procedure GetOnlyItemNo(SDSNo: Code[20]): Code[20]
+    procedure GetOnlyItemNos(SDSNos: List of [Code[20]]) OnlyItemNos: Dictionary of [Code[20], Code[20]]
     var
         ItemSDS: Record "MSDS Item SDS";
-        ItemNo: Code[20];
+        SharedSDSNos: List of [Code[20]];
+        SDSNo: Code[20];
     begin
-        ItemSDS.SetRange("SDS No.", SDSNo);
-        if not ItemSDS.FindSet() then
-            exit('');
-        ItemNo := ItemSDS."Item No.";
-        if ItemSDS.Next() <> 0 then
-            exit('');
-        exit(ItemNo);
+        if SDSNos.Count() = 0 then
+            exit;
+        ItemSDS.SetFilter("SDS No.", BuildFilter(SDSNos));
+        if ItemSDS.FindSet() then
+            repeat
+                if OnlyItemNos.ContainsKey(ItemSDS."SDS No.") then
+                    SharedSDSNos.Add(ItemSDS."SDS No.")
+                else
+                    OnlyItemNos.Add(ItemSDS."SDS No.", ItemSDS."Item No.");
+            until ItemSDS.Next() = 0;
+        foreach SDSNo in SharedSDSNos do
+            if OnlyItemNos.Remove(SDSNo) then;
     end;
 
     /// <summary>
@@ -285,7 +291,10 @@ codeunit 50520 "MSDS Document Mgt"
         Page.Run(Page::"MSDS SDS Version Card", SDSVersion);
     end;
 
-    local procedure BuildFilter(Values: List of [Code[20]]) FilterText: Text
+    /// <summary>
+    /// Returns a filter for exactly these values, also when they contain filter characters.
+    /// </summary>
+    procedure BuildFilter(Values: List of [Code[20]]) FilterText: Text
     var
         Value: Code[20];
         ValueText: Text;

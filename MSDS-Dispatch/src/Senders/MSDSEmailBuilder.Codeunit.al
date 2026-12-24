@@ -119,33 +119,101 @@ codeunit 50516 "MSDS Email Builder"
     local procedure AppendLineTable(Dispatch: Record "MSDS Dispatch"; var Body: TextBuilder)
     var
         DispatchLine: Record "MSDS Dispatch Line";
-        SDSVersion: Record "MSDS SDS Version";
+        Descriptions: Dictionary of [Code[20], Text];
+        SDSNames: Dictionary of [Code[20], Text];
+        RevisionDates: Dictionary of [Integer, Date];
     begin
         DispatchLine.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
         DispatchLine.SetRange("Line Status", DispatchLine."Line Status"::Ready);
         DispatchLine.SetLoadFields("Item No.", "SDS No.", "Version No.", "SDS Version Entry No.");
         if not DispatchLine.FindSet() then
             exit;
+        ReadLineTexts(DispatchLine, Dispatch."Language Code", Descriptions, SDSNames, RevisionDates);
 
         Body.Append('<table border="1" cellpadding="4" style="border-collapse:collapse"><tr>');
         Body.Append(HeaderCell(ItemNoColumnLbl) + HeaderCell(DescriptionColumnLbl) + HeaderCell(SDSNoColumnLbl) + HeaderCell(VersionColumnLbl) + HeaderCell(RevisionDateColumnLbl));
         Body.Append('</tr>');
-        SDSVersion.SetLoadFields("Revision Date");
+        DispatchLine.FindSet();
         repeat
-            if not SDSVersion.Get(DispatchLine."SDS Version Entry No.") then
-                Clear(SDSVersion);
             Body.Append('<tr>');
             Body.Append(Cell(DispatchLine."Item No."));
             if DispatchLine."Item No." = '' then
-                Body.Append(Cell(GetSDSName(DispatchLine."SDS No.")))
+                Body.Append(Cell(GetText(SDSNames, DispatchLine."SDS No.")))
             else
-                Body.Append(Cell(GetItemDescription(DispatchLine."Item No.", Dispatch."Language Code")));
+                Body.Append(Cell(GetText(Descriptions, DispatchLine."Item No.")));
             Body.Append(Cell(DispatchLine."SDS No."));
             Body.Append(Cell(DispatchLine."Version No."));
-            Body.Append(Cell(FormatDate(SDSVersion."Revision Date")));
+            if RevisionDates.ContainsKey(DispatchLine."SDS Version Entry No.") then
+                Body.Append(Cell(FormatDate(RevisionDates.Get(DispatchLine."SDS Version Entry No."))))
+            else
+                Body.Append(Cell(''));
             Body.Append('</tr>');
         until DispatchLine.Next() = 0;
         Body.Append('</table>');
+    end;
+
+    // Reads the data of all lines with one statement for each table: an invoice can have many lines.
+    local procedure ReadLineTexts(var DispatchLine: Record "MSDS Dispatch Line"; LanguageCode: Code[10]; Descriptions: Dictionary of [Code[20], Text]; SDSNames: Dictionary of [Code[20], Text]; RevisionDates: Dictionary of [Integer, Date])
+    var
+        Item: Record Item;
+        ItemTranslation: Record "Item Translation";
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        ItemNos: List of [Code[20]];
+        SDSNos: List of [Code[20]];
+        SDSNosWithoutItem: List of [Code[20]];
+    begin
+        repeat
+            if not SDSNos.Contains(DispatchLine."SDS No.") then
+                SDSNos.Add(DispatchLine."SDS No.");
+            if DispatchLine."Item No." = '' then
+                SDSNosWithoutItem.Add(DispatchLine."SDS No.")
+            else
+                if not ItemNos.Contains(DispatchLine."Item No.") then
+                    ItemNos.Add(DispatchLine."Item No.");
+        until DispatchLine.Next() = 0;
+
+        SDSVersion.SetLoadFields("Revision Date");
+        SDSVersion.SetFilter("SDS No.", MSDSDocumentMgt.BuildFilter(SDSNos));
+        SDSVersion.SetRange("Language Code", LanguageCode);
+        if SDSVersion.FindSet() then
+            repeat
+                RevisionDates.Add(SDSVersion."Entry No.", SDSVersion."Revision Date");
+            until SDSVersion.Next() = 0;
+
+        if ItemNos.Count() > 0 then begin
+            Item.SetLoadFields(Description);
+            Item.SetFilter("No.", MSDSDocumentMgt.BuildFilter(ItemNos));
+            if Item.FindSet() then
+                repeat
+                    Descriptions.Set(Item."No.", Item.Description);
+                until Item.Next() = 0;
+
+            ItemTranslation.SetLoadFields(Description);
+            ItemTranslation.SetFilter("Item No.", MSDSDocumentMgt.BuildFilter(ItemNos));
+            ItemTranslation.SetRange("Variant Code", '');
+            ItemTranslation.SetRange("Language Code", LanguageCode);
+            ItemTranslation.SetFilter(Description, '<>%1', '');
+            if ItemTranslation.FindSet() then
+                repeat
+                    Descriptions.Set(ItemTranslation."Item No.", ItemTranslation.Description);
+                until ItemTranslation.Next() = 0;
+        end;
+
+        if SDSNosWithoutItem.Count() > 0 then begin
+            SDS.SetLoadFields(Name);
+            SDS.SetFilter("No.", MSDSDocumentMgt.BuildFilter(SDSNosWithoutItem));
+            if SDS.FindSet() then
+                repeat
+                    SDSNames.Add(SDS."No.", SDS.Name);
+                until SDS.Next() = 0;
+        end;
+    end;
+
+    local procedure GetText(Texts: Dictionary of [Code[20], Text]; No: Code[20]) Value: Text
+    begin
+        if Texts.Get(No, Value) then;
     end;
 
     local procedure FindFirstLine(Dispatch: Record "MSDS Dispatch"; var DispatchLine: Record "MSDS Dispatch Line")

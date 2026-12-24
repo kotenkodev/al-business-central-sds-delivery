@@ -747,6 +747,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Received Documents - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Query 1532968616 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>MSDS Waiting Dispatches</source>
+          <target state="translated">Laukiantys MSDS siuntimai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Waiting Dispatches - Property Caption</note>
+        </trans-unit>
         <trans-unit id="PageExtension 3753362068 - Action 1486178423 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 523354100">
           <source>Sends MSDS documents that you choose to this customer now, also documents that the customer already has.</source>
           <target state="translated">Dabar išsiunčia šiam klientui jūsų pasirinktus MSDS dokumentus, taip pat ir tuos, kuriuos klientas jau turi.</target>

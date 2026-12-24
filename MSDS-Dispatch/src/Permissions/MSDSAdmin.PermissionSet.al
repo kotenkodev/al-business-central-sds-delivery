@@ -56,5 +56,6 @@ permissionset 50540 "MSDS ADMIN"
         codeunit "MSDS Telemetry" = X,
         query "MSDS Invoice MSDS Items" = X,
         query "MSDS Item Customer History" = X,
-        query "MSDS Received Documents" = X;
+        query "MSDS Received Documents" = X,
+        query "MSDS Waiting Dispatches" = X;
 }
