@@ -19,9 +19,12 @@ NAMESPACE = "MsdsDispatch.Permissions"
 # Table data per set: (ADMIN, USER, VIEW).
 TABLE_DATA = {
     "MSDS Setup": ("RIMD", "R", "R"),
-    "MSDS Document": ("RIMD", "R", "R"),
+    "MSDS SDS": ("RIMD", "R", "R"),
+    "MSDS Item SDS": ("RIMD", "R", "R"),
+    "MSDS SDS Version": ("RIMD", "R", "R"),
     "MSDS Dispatch": ("RIMD", "RIM", "R"),
-    "MSDS Dispatch Line": ("RIMD", "RIM", "R"),
+    # Retry replaces the lines of an item whose SDS have changed: only the code of the app may delete them.
+    "MSDS Dispatch Line": ("RIMD", "RIMd", "R"),
     # The role center inserts its cue record on first open.
     "MSDS Activities Cue": ("RIMD", "RI", "RI"),
 }

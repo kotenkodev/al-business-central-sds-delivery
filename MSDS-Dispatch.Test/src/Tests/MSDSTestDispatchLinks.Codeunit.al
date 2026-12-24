@@ -100,10 +100,10 @@ codeunit 50566 "MSDS Test Dispatch Links"
 
     local procedure CreateDispatchForNewItem(var Item: Record Item) InvNo: Code[20]
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
     end;
 }

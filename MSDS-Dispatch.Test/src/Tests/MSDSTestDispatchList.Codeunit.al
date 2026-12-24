@@ -146,11 +146,11 @@ codeunit 50570 "MSDS Test Dispatch List"
 
     local procedure CreateDispatch(var Item: Record Item; WithDocument: Boolean): Integer
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, WithDocument, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, WithDocument, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();

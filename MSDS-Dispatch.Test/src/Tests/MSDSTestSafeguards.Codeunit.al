@@ -22,13 +22,13 @@ codeunit 50572 "MSDS Test Safeguards"
     var
         InvoicedItem: Record Item;
         NotInvoicedItem: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
         SalesInvoiceLine: Record "Sales Invoice Line";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 2, InvoicedItem, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 2, InvoicedItem, SDSVersion);
         MSDSTestLibrary.CreateMSDSItem(NotInvoicedItem, true);
         SalesInvoiceLine.Get(InvNo, 20000);
         SalesInvoiceLine."No." := NotInvoicedItem."No.";
@@ -49,11 +49,11 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure InvoiceWithOnlyZeroLinesCreatesNoDispatch()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         SetInvoiceQuantity(InvNo, 0);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
@@ -67,8 +67,8 @@ codeunit 50572 "MSDS Test Safeguards"
     var
         Item: Record Item;
         Customer: Record Customer;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         SalesInvoiceHeader: Record "Sales Invoice Header";
         BuyerInvNo: Code[20];
@@ -93,8 +93,8 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure SupersededVersionCannotBeActivated()
     var
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
         CreateTwoVersions(Item, OldDocument, NewDocument);
@@ -114,9 +114,9 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure ActivateIsEnabledOnlyForDraftAndExpired()
     var
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
-        DraftDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
+        DraftDocument: Record "MSDS SDS Version";
     begin
         CreateTwoVersions(Item, OldDocument, NewDocument);
         MSDSTestLibrary.CreateDocument(Item."No.", NewDocument."Language Code", DraftDocument);
@@ -130,14 +130,14 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure RevisionDateIsRequiredForActivation()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
-        MSDSDocument.Validate("Revision Date", 0D);
-        MSDSDocument.Modify();
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        SDSVersion.Validate("Revision Date", 0D);
+        SDSVersion.Modify();
 
-        asserterror MSDSDocumentMgt.Activate(MSDSDocument);
+        asserterror MSDSDocumentMgt.Activate(SDSVersion);
 
         Assert.ExpectedError('Revision Date');
     end;
@@ -146,8 +146,8 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure EarlierRevisionCannotReplaceNewerOne()
     var
         Item: Record Item;
-        ActiveDocument: Record "MSDS Document";
-        DraftDocument: Record "MSDS Document";
+        ActiveDocument: Record "MSDS SDS Version";
+        DraftDocument: Record "MSDS SDS Version";
     begin
         CreateActiveAndDraft(Item, ActiveDocument, DraftDocument, Today() - 10, Today() - 20);
 
@@ -161,9 +161,9 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure SameOrLaterRevisionReplacesActiveOne()
     var
         Item: Record Item;
-        ActiveDocument: Record "MSDS Document";
-        SameDateDraft: Record "MSDS Document";
-        LaterDraft: Record "MSDS Document";
+        ActiveDocument: Record "MSDS SDS Version";
+        SameDateDraft: Record "MSDS SDS Version";
+        LaterDraft: Record "MSDS SDS Version";
     begin
         CreateActiveAndDraft(Item, ActiveDocument, SameDateDraft, Today() - 10, Today() - 10);
         MSDSDocumentMgt.Activate(SameDateDraft);
@@ -178,8 +178,8 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure RevisionOfOtherLanguageIsNotCompared()
     var
         Item: Record Item;
-        ActiveDocument: Record "MSDS Document";
-        OtherLanguageDraft: Record "MSDS Document";
+        ActiveDocument: Record "MSDS SDS Version";
+        OtherLanguageDraft: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', ActiveDocument);
@@ -196,27 +196,27 @@ codeunit 50572 "MSDS Test Safeguards"
     procedure ExpiredDocumentCanBeActivatedAgain()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument);
-        MSDSDocument.Status := MSDSDocument.Status::Expired;
-        MSDSDocument."Valid Until" := Today() + 30;
-        MSDSDocument.Modify();
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        SDSVersion.Status := SDSVersion.Status::Expired;
+        SDSVersion."Valid Until" := Today() + 30;
+        SDSVersion.Modify();
 
-        MSDSDocumentMgt.Activate(MSDSDocument);
+        MSDSDocumentMgt.Activate(SDSVersion);
 
-        Assert.AreEqual(MSDSDocument.Status::Active, MSDSDocument.Status, 'An extended document must be usable again.');
+        Assert.AreEqual(SDSVersion.Status::Active, SDSVersion.Status, 'An extended document must be usable again.');
     end;
 
-    local procedure CreateTwoVersions(var Item: Record Item; var OldDocument: Record "MSDS Document"; var NewDocument: Record "MSDS Document")
+    local procedure CreateTwoVersions(var Item: Record Item; var OldDocument: Record "MSDS SDS Version"; var NewDocument: Record "MSDS SDS Version")
     begin
         MSDSTestLibrary.CreateItem(Item);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', OldDocument);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V2', NewDocument);
     end;
 
-    local procedure CreateActiveAndDraft(var Item: Record Item; var ActiveDocument: Record "MSDS Document"; var DraftDocument: Record "MSDS Document"; ActiveRevisionDate: Date; DraftRevisionDate: Date)
+    local procedure CreateActiveAndDraft(var Item: Record Item; var ActiveDocument: Record "MSDS SDS Version"; var DraftDocument: Record "MSDS SDS Version"; ActiveRevisionDate: Date; DraftRevisionDate: Date)
     var
         LanguageCode: Code[10];
     begin
@@ -238,12 +238,12 @@ codeunit 50572 "MSDS Test Safeguards"
         SalesInvoiceLine.ModifyAll(Quantity, NewQuantity);
     end;
 
-    local procedure IsActivateEnabled(MSDSDocument: Record "MSDS Document") IsEnabled: Boolean
+    local procedure IsActivateEnabled(SDSVersion: Record "MSDS SDS Version") IsEnabled: Boolean
     var
-        DocumentCard: TestPage "MSDS Document Card";
+        DocumentCard: TestPage "MSDS SDS Version Card";
     begin
         DocumentCard.OpenView();
-        DocumentCard.GoToRecord(MSDSDocument);
+        DocumentCard.GoToRecord(SDSVersion);
         IsEnabled := DocumentCard.Activate.Enabled();
         DocumentCard.Close();
     end;

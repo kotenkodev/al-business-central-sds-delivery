@@ -15,11 +15,11 @@ codeunit 50516 "MSDS Email Builder"
         DeliveryOrderSubjectLbl: Label 'Safety Data Sheets for order %1', Comment = '%1 = Sales order no.';
         DeliveryInvoiceSubjectLbl: Label 'Safety Data Sheets for invoice %1', Comment = '%1 = Posted sales invoice no.';
         DeliverySubjectLbl: Label 'Safety Data Sheets', Comment = 'Email subject of a delivery dispatch without an order or invoice no.';
-        UpdateSubjectLbl: Label 'Updated Safety Data Sheet: %1 %2', Comment = '%1 = Item no., %2 = Item description';
+        UpdateSubjectLbl: Label 'Updated Safety Data Sheet: %1 %2', Comment = '%1 = Item no., or SDS no. when the update is for several items, %2 = Item description or SDS name';
         GreetingLbl: Label 'Hello,', Comment = 'First line of the MSDS email.';
         DeliveryIntroLbl: Label 'Please find attached the Safety Data Sheets for the products delivered to you.', Comment = 'Email text of a delivery dispatch.';
         ManualIntroLbl: Label 'Please find attached the Safety Data Sheets for our products.', Comment = 'Email text of a dispatch that a user sends by hand: the customer may not have bought the products.';
-        UpdateIntroLbl: Label 'A new version of the Safety Data Sheet is available for a product that you received from us in the last 12 months. Please find it attached.', Comment = 'Email text of an update dispatch.';
+        UpdateIntroLbl: Label 'A new version of the Safety Data Sheet is available for the products listed below, which you received from us in the last 12 months. Please find it attached.', Comment = 'Email text of an update dispatch.';
         UpdateReasonLbl: Label 'Under REACH Article 31(9), suppliers must provide the updated Safety Data Sheet to everyone they supplied the product to within the preceding 12 months.', Comment = 'Email text that explains why an update is sent.';
         ReplacesVersionLbl: Label 'Version %1 replaces version %2.', Comment = '%1 = New MSDS version no., %2 = Replaced MSDS version no.';
         OrderNoLbl: Label 'Order No.', Comment = 'Label in front of the sales order no. in the email.';
@@ -27,6 +27,7 @@ codeunit 50516 "MSDS Email Builder"
         InvoiceNoLbl: Label 'Invoice No.', Comment = 'Label in front of the posted sales invoice no. in the email.';
         ItemNoColumnLbl: Label 'Item No.', Comment = 'Column header in the email table.';
         DescriptionColumnLbl: Label 'Description', Comment = 'Column header in the email table.';
+        SDSNoColumnLbl: Label 'SDS No.', Comment = 'Column header in the email table. The name of the attached file starts with this number.';
         VersionColumnLbl: Label 'Version', Comment = 'Column header in the email table.';
         RevisionDateColumnLbl: Label 'Revision Date', Comment = 'Column header in the email table.';
         ClosingLbl: Label 'Best regards,', Comment = 'Closing line of the MSDS email, followed by the company name.';
@@ -51,11 +52,11 @@ codeunit 50516 "MSDS Email Builder"
     end;
 
     /// <summary>
-    /// Returns the name of the attached file: item no., language and version, without characters that a file name cannot hold.
+    /// Returns the name of the attached file: SDS no., language and version, without characters that a file name cannot hold.
     /// </summary>
     procedure GetAttachmentName(DispatchLine: Record "MSDS Dispatch Line"; LanguageCode: Code[10]): Text
     begin
-        exit(StrSubstNo(AttachmentNameTok, ToFileNamePart(DispatchLine."Item No."), ToFileNamePart(LanguageCode), ToFileNamePart(DispatchLine."Version No.")));
+        exit(StrSubstNo(AttachmentNameTok, ToFileNamePart(DispatchLine."SDS No."), ToFileNamePart(LanguageCode), ToFileNamePart(DispatchLine."Version No.")));
     end;
 
     local procedure BuildSubject(Dispatch: Record "MSDS Dispatch"): Text
@@ -64,6 +65,8 @@ codeunit 50516 "MSDS Email Builder"
     begin
         if Dispatch.Reason = Dispatch.Reason::Update then begin
             FindFirstLine(Dispatch, DispatchLine);
+            if DispatchLine.Count() > 1 then
+                exit(StrSubstNo(UpdateSubjectLbl, DispatchLine."SDS No.", GetSDSName(DispatchLine."SDS No.")));
             exit(StrSubstNo(UpdateSubjectLbl, DispatchLine."Item No.", GetItemDescription(DispatchLine."Item No.", Dispatch."Language Code")));
         end;
         if Dispatch."Order No." <> '' then
@@ -116,26 +119,30 @@ codeunit 50516 "MSDS Email Builder"
     local procedure AppendLineTable(Dispatch: Record "MSDS Dispatch"; var Body: TextBuilder)
     var
         DispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         DispatchLine.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
         DispatchLine.SetRange("Line Status", DispatchLine."Line Status"::Ready);
-        DispatchLine.SetLoadFields("Item No.", "Version No.", "MSDS Document Entry No.");
+        DispatchLine.SetLoadFields("Item No.", "SDS No.", "Version No.", "SDS Version Entry No.");
         if not DispatchLine.FindSet() then
             exit;
 
         Body.Append('<table border="1" cellpadding="4" style="border-collapse:collapse"><tr>');
-        Body.Append(HeaderCell(ItemNoColumnLbl) + HeaderCell(DescriptionColumnLbl) + HeaderCell(VersionColumnLbl) + HeaderCell(RevisionDateColumnLbl));
+        Body.Append(HeaderCell(ItemNoColumnLbl) + HeaderCell(DescriptionColumnLbl) + HeaderCell(SDSNoColumnLbl) + HeaderCell(VersionColumnLbl) + HeaderCell(RevisionDateColumnLbl));
         Body.Append('</tr>');
-        MSDSDocument.SetLoadFields("Revision Date");
+        SDSVersion.SetLoadFields("Revision Date");
         repeat
-            if not MSDSDocument.Get(DispatchLine."MSDS Document Entry No.") then
-                Clear(MSDSDocument);
+            if not SDSVersion.Get(DispatchLine."SDS Version Entry No.") then
+                Clear(SDSVersion);
             Body.Append('<tr>');
             Body.Append(Cell(DispatchLine."Item No."));
-            Body.Append(Cell(GetItemDescription(DispatchLine."Item No.", Dispatch."Language Code")));
+            if DispatchLine."Item No." = '' then
+                Body.Append(Cell(GetSDSName(DispatchLine."SDS No.")))
+            else
+                Body.Append(Cell(GetItemDescription(DispatchLine."Item No.", Dispatch."Language Code")));
+            Body.Append(Cell(DispatchLine."SDS No."));
             Body.Append(Cell(DispatchLine."Version No."));
-            Body.Append(Cell(FormatDate(MSDSDocument."Revision Date")));
+            Body.Append(Cell(FormatDate(SDSVersion."Revision Date")));
             Body.Append('</tr>');
         until DispatchLine.Next() = 0;
         Body.Append('</table>');
@@ -161,6 +168,15 @@ codeunit 50516 "MSDS Email Builder"
         Item.SetLoadFields(Description);
         if Item.Get(ItemNo) then
             exit(Item.Description);
+    end;
+
+    local procedure GetSDSName(SDSNo: Code[20]): Text
+    var
+        SDS: Record "MSDS SDS";
+    begin
+        SDS.SetLoadFields(Name);
+        if SDS.Get(SDSNo) then
+            exit(SDS.Name);
     end;
 
     local procedure GetCompanyName(): Text

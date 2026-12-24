@@ -2,12 +2,12 @@ namespace MsdsDispatch.Documents;
 
 using MsdsDispatch.Dispatch;
 
-page 50531 "MSDS Document Card"
+page 50531 "MSDS SDS Version Card"
 {
-    Caption = 'MSDS Document';
+    Caption = 'SDS Version';
     PageType = Card;
     ApplicationArea = All;
-    SourceTable = "MSDS Document";
+    SourceTable = "MSDS SDS Version";
 
     layout
     {
@@ -23,15 +23,15 @@ page 50531 "MSDS Document Card"
                     ToolTip = 'Specifies the entry number.';
                     Editable = false;
                 }
-                field("Item No."; Rec."Item No.")
+                field("SDS No."; Rec."SDS No.")
                 {
-                    ToolTip = 'Specifies the item the MSDS belongs to.';
-                    Editable = (Rec.Status = Rec.Status::Draft) and (LockedItemNo = '');
+                    ToolTip = 'Specifies the Safety Data Sheet that this version belongs to.';
+                    Editable = (Rec.Status = Rec.Status::Draft) and (LockedSDSNo = '');
                     ShowMandatory = true;
                 }
-                field("Item Description"; Rec."Item Description")
+                field("SDS Name"; Rec."SDS Name")
                 {
-                    ToolTip = 'Specifies the item description.';
+                    ToolTip = 'Specifies the name of the Safety Data Sheet.';
                 }
                 field("Language Code"; Rec."Language Code")
                 {
@@ -96,9 +96,10 @@ page 50531 "MSDS Document Card"
                     ToolTip = 'Specifies when the document was activated.';
                 }
             }
-            part(PreviousVersions; "MSDS Previous Versions")
+            part(PreviousVersions; "MSDS SDS Versions")
             {
-                SubPageLink = "Item No." = field("Item No."), "Language Code" = field("Language Code");
+                Caption = 'Previous Versions';
+                SubPageLink = "SDS No." = field("SDS No."), "Language Code" = field("Language Code"), Status = const(Superseded);
             }
         }
     }
@@ -134,7 +135,7 @@ page 50531 "MSDS Document Card"
 
                 trigger OnAction()
                 var
-                    SelectedDocument: Record "MSDS Document";
+                    SelectedDocument: Record "MSDS SDS Version";
                     MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
                 begin
                     SelectedDocument.SetRange("Entry No.", Rec."Entry No.");
@@ -194,20 +195,20 @@ page 50531 "MSDS Document Card"
         }
     }
     var
-        LockedItemNo: Code[20];
+        LockedSDSNo: Code[20];
 
     trigger OnOpenPage()
     var
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
-        // Opened from a list that the item card fixed to one item.
-        LockedItemNo := MSDSDocumentMgt.GetLockedItemNo(Rec);
+        // Opened from a list that is fixed to one SDS.
+        LockedSDSNo := MSDSDocumentMgt.GetLockedSDSNo(Rec);
     end;
 
     trigger OnNewRecord(BelowxRec: Boolean)
     begin
-        if LockedItemNo <> '' then
-            Rec.Validate("Item No.", LockedItemNo);
+        if LockedSDSNo <> '' then
+            Rec.Validate("SDS No.", LockedSDSNo);
     end;
 
     trigger OnAfterGetCurrRecord()

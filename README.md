@@ -11,7 +11,7 @@ al-bc-msds/
 ├─ MSDS-Dispatch/          main app "MSDS-Dispatch"
 │  └─ src/
 │     ├─ Dispatch/         dispatch queue, posting subscriber, processor, customer extension
-│     ├─ Documents/        MSDS documents, activation, expiry check, item extension
+│     ├─ Documents/        Safety Data Sheets, their versions and items, activation, expiry check, item extension
 │     ├─ Senders/          "MSDS Sender" interface and the email sender
 │     ├─ Storage/          "MSDS File Storage" interface: BC blob, Azure Blob, external stub
 │     ├─ Setup/            setup table and page, install, telemetry
@@ -38,19 +38,23 @@ al-bc-msds/
 
 ## Business flow
 
-1. **MSDS documents.** A document belongs to one item and one language. It starts as `Draft`; the PDF is uploaded and
-   **Activate** makes it `Active`. The previous `Active` or `Expired` document for the same item and language becomes
-   `Superseded`. Only one document per item and language can be `Active`. Only a `Draft` or `Expired` document can be
-   activated; it needs a `Revision Date` that is not earlier than that of the document it replaces. **MSDS Documents** on the item card opens
-   the documents of that item only; there the item of a new or draft document is fixed and cannot be changed.
-   The list hides `Superseded` versions unless it is opened with a status filter; the card lists them under
-   **Previous Versions**. Both show who created and who activated each version, and when.
+1. **Safety Data Sheets.** An SDS (`MSDS SDS`) has versions, one file each, and is linked to the items that it covers.
+   One SDS can cover several items, and one item can need several SDS. Items and versions are added on the SDS card;
+   **Safety Data Sheets** on the item card links an SDS to that item, or creates one with **New SDS for Item**
+   (number, name and link are filled in). An SDS without a number gets the next one
+   (`SDS-0001`, `SDS-0002`, …). It cannot be deleted once one of its versions was activated.
+   A version belongs to one SDS and one language. **New Version** creates a `Draft`; the PDF is uploaded and
+   **Activate** makes it `Active`. The previous `Active` or `Expired` version of the same SDS and language becomes
+   `Superseded`. Only one version per SDS and language can be `Active`. Only a `Draft` or `Expired` version can be
+   activated; it needs a `Revision Date` that is not earlier than that of the version it replaces.
+   The list **SDS Versions** hides `Superseded` versions unless it is opened with a status filter; the SDS card lists all
+   versions. Both show who created and who activated each version, and when.
 2. **Posting a sales invoice.** The subscriber on `Sales-Post.OnAfterPostSalesDoc` creates one `MSDS Dispatch`
-   (reason `Invoice`) with a line per unique invoiced item (quantity above 0) that has `MSDS Required` and whose active MSDS the customer does not
-   have yet. Nothing is created when no such item is left, or when MSDS dispatch is off in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
-   language or a missing active MSDS marks the dispatch `Failed`; the invoice is never blocked or rolled back.
+   (reason `Invoice`) with a line for each SDS of each invoiced item (quantity above 0) that has `MSDS Required`, unless the customer already has
+   the active version. Three items with one SDS are three lines, but one PDF. An item without an SDS gets a line without an `SDS No.` Nothing is created when no line is left, or when MSDS dispatch is off in the setup or for the customer. The email is the customer's `E-Mail`. A missing email, a country without an MSDS
+   language, an item without an SDS or an SDS without an active version marks the dispatch `Failed`; the invoice is never blocked or rolled back.
 3. **Sending.** The job queue runs `MSDS Dispatch Processor` every 5 minutes. Just before sending, each line is resolved
-   again to the MSDS that is active now, and the email address is read again from the customer. A line the customer has received in the meantime becomes `Already Received` and is
+   again to the version that is active now (the lines of an invoice also follow the SDS that the items have now), and the email address is read again from the customer. A line the customer has received in the meantime becomes `Already Received` and is
    left out of the email; when no line is left, or the document of an update is no longer active, the dispatch is
    `Skipped`. If an MSDS is missing by then, the dispatch is `Failed` at once. Each `Queued` dispatch is sent in its own
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
@@ -60,19 +64,22 @@ al-bc-msds/
    sent again by itself, because the email may already be out.
    `MSDS Email Builder` writes the email in the language of the dispatch. A delivery email names the order, the order
    reference of the customer and the invoice, and lists each item with its description (from the item translation in
-   that language, else the item card), MSDS version and revision date. An update email names the item and the version
-   it replaces, with the REACH Art. 31(9) reason. Each PDF is attached as `{Item No.}_{Language}_{Version}.pdf`.
-4. **New version.** Activating a document that replaces an earlier one queues an `Update` dispatch for every customer
-   who was invoiced the item in the last 12 months for delivery to a country with the language of the new document.
-   Queued or failed updates for the replaced document are marked `Skipped`. **Activate** on the document card and
+   that language, else the item card), SDS No., version and revision date. An update email names the item (the SDS when it is for several items) and the version
+   it replaces, with the REACH Art. 31(9) reason. Each PDF is attached once, as `{SDS No.}_{Language}_{Version}.pdf`.
+4. **New version.** Activating a version of an SDS that already had one queues one `Update` dispatch for every customer
+   who was invoiced any item of the SDS in the last 12 months for delivery to a country with the language of the new
+   version. The dispatch has a line for each of these items that the customer bought.
+   Queued or failed updates for the replaced document are marked `Skipped`. **Activate** on the version card and
    list first asks the user to confirm the number of customers that get the update and of dispatches that are retried;
    cancelling keeps the document as it was. Activation from code or the job queue does not ask.
-   Activating any document also retries the failed invoice dispatches that wait for its item and language.
+   Activating any version also retries the failed invoice dispatches that wait for its SDS and language. Linking an SDS
+   to an item, or removing one, retries the failed invoice dispatches that wait for that item. A new link sends nothing to
+   customers who bought the item earlier.
 5. **Expiry.** A daily job (`MSDS Expiry Check`) sets `Active` documents whose `Valid Until` has passed to `Expired`.
    Expired documents are not sent.
 6. **Sending by hand.** **Send MSDS** on the customer card asks for the email and the language (filled in from the
-   customer) and then for the active documents. **Send to Customer** on the document card and list asks for the customer.
-   Both create a `Manual` dispatch and send it at once, also when the customer already has the document or automatic
+   customer) and then for the active documents. **Send to Customer** on the version card and list asks for the customer.
+   Both create a `Manual` dispatch with a line for each SDS (without an item when the SDS covers several) and send it at once, also when the customer already has the document or automatic
    sending is off for the customer or item. The chosen email is kept, also by **Retry**. The documents then count as
    received, so a later invoice does not send them again. **Send Now** on the dispatch card and list sends only the
    selected `Queued` and `Failed` dispatches.
@@ -94,11 +101,11 @@ is `Failed`.
 1. **Languages.** Every MSDS language needs a code in **Languages** with its `Windows Language ID`; the email is
    written in that language.
 2. **Countries/Regions.** Set `MSDS Language Code` for every country the company delivers to. Use the base language
-   code (`DEU`, not `DEA` or `DES`): it must match the language code of the MSDS documents. A country with more than
+   code (`DEU`, not `DEA` or `DES`): it must match the language code of the SDS versions. A country with more than
    one official language needs a decision on which one to use.
-3. **MSDS documents.** Upload and **Activate** an MSDS in each of those languages for every item with
-   `MSDS Required`. A missing MSDS does not block posting: the dispatch is `Failed` with the items listed, and
-   activating the MSDS later sends it.
+3. **Safety Data Sheets.** Create them, link every item with `MSDS Required` to its SDS, and upload and **Activate** a
+   version in each of those languages. A missing link or version does not block posting: the dispatch is `Failed` with the numbers listed, and
+   adding the link or activating the version later sends it.
 4. **Customers.** Set `MSDS Dispatch Enabled` and fill in `E-Mail`. Customers without a ship-to or sell-to country on
    their invoices need a country on the customer card.
 5. **Setup and sending.** Turn on `Enabled` in **MSDS Setup**, set `Sender Type` to Email, set up an email account
@@ -116,7 +123,9 @@ their language attached.
 - **Interfaces for transport and storage.** `MSDS Sender Type` and `MSDS Storage Type` are extensible enums that
   implement `MSDS Sender` and `MSDS File Storage`. Each document keeps its own storage type, so existing files stay
   readable after the setup changes.
-- **Dispatch lines are snapshots.** A line stores the document entry, version and file name that were sent (and, for an
+- **The SDS is separate from the item.** A manufacturer often issues one SDS for a product line, and a kit can need several,
+  so items and SDS are linked many to many (`MSDS Item SDS`). A new version is uploaded once for all items.
+- **Dispatch lines are snapshots.** A line stores the item, the SDS, the version entry, version and file name that were sent (and, for an
   update, the version it replaces), so the dispatch log stays accurate after newer versions are activated.
 - **Each version is sent once.** REACH does not require sending the same MSDS again with every order. The dispatch log is
   the record of what a customer has: a `Ready` line of a `Sent` dispatch. `Sent` means that the mail server accepted the
@@ -135,7 +144,7 @@ their language attached.
 | ID | Type | Name | File |
 | --- | --- | --- | --- |
 | `50500` | Table | MSDS Setup | `Setup/MSDSSetup.Table.al` |
-| `50501` | Table | MSDS Document | `Documents/MSDSDocument.Table.al` |
+| `50501` | Table | MSDS SDS Version | `Documents/MSDSSDSVersion.Table.al` |
 | `50502` | Table | MSDS Dispatch | `Dispatch/MSDSDispatch.Table.al` |
 | `50503` | Table | MSDS Dispatch Line | `Dispatch/MSDSDispatchLine.Table.al` |
 | `50504` | Table | MSDS Activities Cue | `RoleCenter/MSDSActivitiesCue.Table.al` |
@@ -154,7 +163,13 @@ their language attached.
 | `50514` | PageExtension | MSDS Posted Sales Inv. Ext | `Dispatch/MSDSPostedSalesInvExt.PageExt.al` |
 | `50515` | PageExtension | MSDS Posted Sales Invs. Ext | `Dispatch/MSDSPostedSalesInvsExt.PageExt.al` |
 | `50516` | Codeunit | MSDS Email Builder | `Senders/MSDSEmailBuilder.Codeunit.al` |
+| `50517` | Table | MSDS SDS | `Documents/MSDSSDS.Table.al` |
+| `50517` | Page | MSDS SDS Card | `Documents/MSDSSDSCard.Page.al` |
+| `50517` | Codeunit | MSDS Item SDS Subscribers | `Documents/MSDSItemSDSSubscribers.Codeunit.al` |
 | `50518` | Query | MSDS Received Documents | `Dispatch/MSDSReceivedDocuments.Query.al` |
+| `50519` | Table | MSDS Item SDS | `Documents/MSDSItemSDS.Table.al` |
+| `50519` | Page | MSDS SDS Items | `Documents/MSDSSDSItems.Page.al` |
+| `50520` | Page | MSDS Item SDS | `Documents/MSDSItemSDS.Page.al` |
 | `50520` | Codeunit | MSDS Document Mgt | `Documents/MSDSDocumentMgt.Codeunit.al` |
 | `50521` | Codeunit | MSDS Dispatch Mgt | `Dispatch/MSDSDispatchMgt.Codeunit.al` |
 | `50522` | Codeunit | MSDS Sales Subscribers | `Dispatch/MSDSSalesSubscribers.Codeunit.al` |
@@ -164,8 +179,9 @@ their language attached.
 | `50526` | Codeunit | MSDS Sender Email | `Senders/MSDSSenderEmail.Codeunit.al` |
 | `50527` | Codeunit | MSDS Expiry Check | `Documents/MSDSExpiryCheck.Codeunit.al` |
 | `50528` | Codeunit | MSDS Install | `Setup/MSDSInstall.Codeunit.al` |
-| `50530` | Page | MSDS Document List | `Documents/MSDSDocumentList.Page.al` |
-| `50531` | Page | MSDS Document Card | `Documents/MSDSDocumentCard.Page.al` |
+| `50529` | Page | MSDS SDS List | `Documents/MSDSSDSList.Page.al` |
+| `50530` | Page | MSDS SDS Version List | `Documents/MSDSSDSVersionList.Page.al` |
+| `50531` | Page | MSDS SDS Version Card | `Documents/MSDSSDSVersionCard.Page.al` |
 | `50532` | Page | MSDS Dispatch List | `Dispatch/MSDSDispatchList.Page.al` |
 | `50533` | Page | MSDS Dispatch Card | `Dispatch/MSDSDispatchCard.Page.al` |
 | `50534` | Page | MSDS Dispatch Lines | `Dispatch/MSDSDispatchLines.Page.al` |
@@ -179,7 +195,7 @@ their language attached.
 | `50542` | PermissionSet | MSDS USER | `Permissions/MSDSUser.PermissionSet.al` |
 | `50543` | Page | MSDS Activities | `RoleCenter/MSDSActivities.Page.al` |
 | `50544` | PageExtension | MSDS Business Mgr RC Ext | `RoleCenter/MSDSBusinessMgrRCExt.PageExt.al` |
-| `50545` | Page | MSDS Previous Versions | `Documents/MSDSPreviousVersions.Page.al` |
+| `50545` | Page | MSDS SDS Versions | `Documents/MSDSSDSVersions.Page.al` |
 | `50546` | Codeunit | MSDS Storage Azure Blob | `Storage/MSDSStorageAzureBlob.Codeunit.al` |
 | `50547` | Codeunit | MSDS Telemetry | `Setup/MSDSTelemetry.Codeunit.al` |
 | `50548` | Query | MSDS Invoice MSDS Items | `Dispatch/MSDSInvoiceMSDSItems.Query.al` |
@@ -205,7 +221,7 @@ their language attached.
 | `50562` | Codeunit | MSDS Sender Stub | `Doubles/MSDSSenderStub.Codeunit.al` |
 | `50563` | Codeunit (Test) | MSDS Test Language | `Tests/MSDSTestLanguage.Codeunit.al` |
 | `50564` | Codeunit (Test) | MSDS Test Performance | `Tests/MSDSTestPerformance.Codeunit.al` |
-| `50565` | Codeunit (Test) | MSDS Test Item Lock | `Tests/MSDSTestItemLock.Codeunit.al` |
+| `50565` | Codeunit (Test) | MSDS Test SDS Pages | `Tests/MSDSTestSDSPages.Codeunit.al` |
 | `50566` | Codeunit (Test) | MSDS Test Dispatch Links | `Tests/MSDSTestDispatchLinks.Codeunit.al` |
 | `50567` | Codeunit (Test) | MSDS Test Email Builder | `Tests/MSDSTestEmailBuilder.Codeunit.al` |
 | `50568` | Codeunit (Test) | MSDS Test Activate Confirm | `Tests/MSDSTestActivateConfirm.Codeunit.al` |
@@ -222,6 +238,7 @@ their language attached.
 | `50579` | PermissionSet | MSDS DEMO | `Demo/MSDSDemo.PermissionSet.al` |
 | `50580` | Codeunit (Test) | MSDS Test Manual Send | `Tests/MSDSTestManualSend.Codeunit.al` |
 | `50581` | PermissionSet | MSDS TEST RUN | `Tests/MSDSTestRun.PermissionSet.al` |
+| `50582` | Codeunit (Test) | MSDS Test Shared SDS | `Tests/MSDSTestSharedSDS.Codeunit.al` |
 
 ## Local development
 
@@ -257,11 +274,11 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50580`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50582`, see the table above).
 
 ### Demo data
 
-The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 26 scenarios for manual checks: posting,
+The page **MSDS Demo Data (Debug)** (`50560`, test app) is a checklist of 28 scenarios for manual checks: posting,
 documents, queue and sending. The selected scenario shows what is prepared, the steps and the expected result below the list.
 
 1. Choose **Use Test Sender**, so that no email leaves BC.
@@ -314,7 +331,7 @@ reason, for users with any license, such as partner users with delegated access 
 not tested yet: it needs a cloud sandbox. Who needs a set:
 
 - `MSDS USER`: retries dispatches or sends documents by hand.
-- `MSDS ADMIN`: uploads and activates documents, or changes the setup.
+- `MSDS ADMIN`: creates Safety Data Sheets, links items, uploads and activates versions, or changes the setup.
 - `MSDS VIEW`: only reads. Retry and sending are refused.
 
 The tiles on the Business Manager role center appear only for users with one of these sets. **Queued Dispatches** is red

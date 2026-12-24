@@ -32,7 +32,7 @@ table 50504 "MSDS Activities Cue"
         {
             Caption = 'Expired MSDS';
             FieldClass = FlowField;
-            CalcFormula = count("MSDS Document" where(Status = const(Expired)));
+            CalcFormula = count("MSDS SDS Version" where(Status = const(Expired)));
             Editable = false;
         }
     }

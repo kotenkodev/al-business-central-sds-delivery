@@ -60,29 +60,96 @@ codeunit 50550 "MSDS Test Library"
         exit(CountryRegion.Code);
     end;
 
-    procedure CreateDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document")
+    /// <summary>
+    /// Returns the first SDS of the item. An item without one gets a new SDS with the number of the item.
+    /// </summary>
+    procedure GetItemSDSNo(ItemNo: Code[20]): Code[20]
+    var
+        ItemSDS: Record "MSDS Item SDS";
+    begin
+        ItemSDS.SetRange("Item No.", ItemNo);
+        if ItemSDS.FindFirst() then
+            exit(ItemSDS."SDS No.");
+
+        CreateSDS(ItemNo);
+        LinkItem(ItemNo, ItemNo);
+        exit(ItemNo);
+    end;
+
+    procedure CreateSDS(): Code[20]
+    begin
+        exit(CreateSDS(NewCode()));
+    end;
+
+    local procedure CreateSDS(SDSNo: Code[20]): Code[20]
+    var
+        SDS: Record "MSDS SDS";
+    begin
+        SDS."No." := SDSNo;
+        SDS.Name := 'MSDS Test SDS';
+        SDS.Insert(true);
+        exit(SDS."No.");
+    end;
+
+    procedure LinkItem(ItemNo: Code[20]; SDSNo: Code[20])
+    var
+        ItemSDS: Record "MSDS Item SDS";
+    begin
+        ItemSDS.Validate("Item No.", ItemNo);
+        ItemSDS.Validate("SDS No.", SDSNo);
+        ItemSDS.Insert(true);
+    end;
+
+    /// <summary>
+    /// Creates a chemical item that is linked to an existing SDS.
+    /// </summary>
+    procedure CreateItemOfSDS(var Item: Record Item; SDSNo: Code[20])
+    begin
+        CreateMSDSItem(Item, true);
+        LinkItem(Item."No.", SDSNo);
+    end;
+
+    procedure CreateActiveVersion(SDSNo: Code[20]; LanguageCode: Code[10]; VersionNo: Code[20]; var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
     begin
         ResetSetupToDefaults();
-        CreateDocumentWithoutFile(ItemNo, LanguageCode, MSDSDocument);
-
+        Clear(SDSVersion);
+        SDSVersion.Validate("SDS No.", SDSNo);
+        SDSVersion.Validate("Language Code", LanguageCode);
+        SDSVersion.Validate("Version No.", VersionNo);
+        SDSVersion.Validate("Revision Date", Today());
+        SDSVersion.Insert(true);
         BuildTextStream('%PDF-1.4 dummy', TempBlob, InStr);
-        MSDSDocumentMgt.SaveFile(MSDSDocument, 'dummy.pdf', InStr);
+        MSDSDocumentMgt.SaveFile(SDSVersion, 'dummy.pdf', InStr);
+        MSDSDocumentMgt.Activate(SDSVersion);
     end;
 
-    procedure CreateActiveDocument(ItemNo: Code[20]; LanguageCode: Code[10]; VersionNo: Code[20]; var MSDSDocument: Record "MSDS Document")
+    procedure CreateDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSVersion: Record "MSDS SDS Version")
+    var
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
+    begin
+        ResetSetupToDefaults();
+        CreateDocumentWithoutFile(ItemNo, LanguageCode, SDSVersion);
+
+        BuildTextStream('%PDF-1.4 dummy', TempBlob, InStr);
+        MSDSDocumentMgt.SaveFile(SDSVersion, 'dummy.pdf', InStr);
+    end;
+
+    procedure CreateActiveDocument(ItemNo: Code[20]; LanguageCode: Code[10]; VersionNo: Code[20]; var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
-        CreateDocument(ItemNo, LanguageCode, MSDSDocument);
-        if MSDSDocument."Version No." <> VersionNo then begin
-            MSDSDocument.Validate("Version No.", VersionNo);
-            MSDSDocument.Modify();
+        CreateDocument(ItemNo, LanguageCode, SDSVersion);
+        if SDSVersion."Version No." <> VersionNo then begin
+            SDSVersion.Validate("Version No.", VersionNo);
+            SDSVersion.Modify();
         end;
-        MSDSDocumentMgt.Activate(MSDSDocument);
+        MSDSDocumentMgt.Activate(SDSVersion);
     end;
 
     procedure ResetSetupToDefaults()
@@ -95,15 +162,15 @@ codeunit 50550 "MSDS Test Library"
         MSDSSetup.Modify();
     end;
 
-    procedure CreateDocumentWithoutFile(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document")
+    procedure CreateDocumentWithoutFile(ItemNo: Code[20]; LanguageCode: Code[10]; var SDSVersion: Record "MSDS SDS Version")
     begin
-        Clear(MSDSDocument);
-        MSDSDocument.Init();
-        MSDSDocument.Validate("Item No.", ItemNo);
-        MSDSDocument.Validate("Language Code", LanguageCode);
-        MSDSDocument.Validate("Version No.", 'V1');
-        MSDSDocument.Validate("Revision Date", Today());
-        MSDSDocument.Insert(true);
+        Clear(SDSVersion);
+        SDSVersion.Init();
+        SDSVersion.Validate("SDS No.", GetItemSDSNo(ItemNo));
+        SDSVersion.Validate("Language Code", LanguageCode);
+        SDSVersion.Validate("Version No.", 'V1');
+        SDSVersion.Validate("Revision Date", Today());
+        SDSVersion.Insert(true);
     end;
 
     procedure BuildTextStream(ContentText: Text; var TempBlob: Codeunit "Temp Blob"; var InStr: InStream)
@@ -188,7 +255,7 @@ codeunit 50550 "MSDS Test Library"
         end;
     end;
 
-    procedure PrepareDispatchScenario(DispatchEnabled: Boolean; Email: Text[80]; MSDSRequired: Boolean; ActivateDoc: Boolean; LineCount: Integer; var Item: Record Item; var MSDSDocument: Record "MSDS Document"): Code[20]
+    procedure PrepareDispatchScenario(DispatchEnabled: Boolean; Email: Text[80]; MSDSRequired: Boolean; ActivateDoc: Boolean; LineCount: Integer; var Item: Record Item; var SDSVersion: Record "MSDS SDS Version"): Code[20]
     var
         Customer: Record Customer;
         LangCode: Code[10];
@@ -198,7 +265,7 @@ codeunit 50550 "MSDS Test Library"
         CreateCustomer(Customer, DispatchEnabled, Email, GetTestCountryCode(LangCode));
         CreateMSDSItem(Item, MSDSRequired);
         if ActivateDoc then
-            CreateActiveDocument(Item."No.", LangCode, 'V1', MSDSDocument);
+            CreateActiveDocument(Item."No.", LangCode, 'V1', SDSVersion);
         exit(CreatePostedInvoice(Customer."No.", Item."No.", LineCount));
     end;
 

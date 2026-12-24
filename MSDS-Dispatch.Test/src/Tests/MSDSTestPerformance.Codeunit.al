@@ -56,7 +56,7 @@ codeunit 50564 "MSDS Test Performance"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         ItemNos: List of [Code[20]];
         LangCode: Code[10];
@@ -71,7 +71,7 @@ codeunit 50564 "MSDS Test Performance"
 
         for i := 1 to 30 do begin
             MSDSTestLibrary.CreateMSDSItem(Item, true);
-            MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V1', MSDSDocument);
+            MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V1', SDSVersion);
             ItemNos.Add(Item."No.");
         end;
 
@@ -98,7 +98,7 @@ codeunit 50564 "MSDS Test Performance"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         ItemNos: List of [Code[20]];
         ItemNo: Code[20];
@@ -121,7 +121,7 @@ codeunit 50564 "MSDS Test Performance"
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
         foreach ItemNo in ItemNos do
-            MSDSTestLibrary.CreateActiveDocument(ItemNo, LangCode, 'V1', MSDSDocument);
+            MSDSTestLibrary.CreateActiveDocument(ItemNo, LangCode, 'V1', SDSVersion);
 
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
@@ -146,8 +146,8 @@ codeunit 50564 "MSDS Test Performance"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument1: Record "MSDS Document";
-        MSDSDocument2: Record "MSDS Document";
+        SDSVersion1: Record "MSDS SDS Version";
+        SDSVersion2: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -169,17 +169,17 @@ codeunit 50564 "MSDS Test Performance"
             MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
         end;
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocument1);
-        MSDSTestLibrary.CreateDocument(Item."No.", LangA, MSDSDocument2);
-        MSDSDocument2.Validate("Version No.", 'V2');
-        MSDSDocument2.Modify();
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', SDSVersion1);
+        MSDSTestLibrary.CreateDocument(Item."No.", LangA, SDSVersion2);
+        SDSVersion2.Validate("Version No.", 'V2');
+        SDSVersion2.Modify();
 
         SqlBefore := SessionInformation.SqlStatementsExecuted();
-        MSDSDocumentMgt.Activate(MSDSDocument2);
+        MSDSDocumentMgt.Activate(SDSVersion2);
         SqlDelta := SessionInformation.SqlStatementsExecuted() - SqlBefore;
 
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
-        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument2."Entry No.");
+        MSDSDispatch.SetRange("Trigger Document Entry No.", SDSVersion2."Entry No.");
         Assert.RecordIsEmpty(MSDSDispatch);
         AssertSqlBelowLimit(SqlDelta, 20);
     end;
@@ -190,8 +190,8 @@ codeunit 50564 "MSDS Test Performance"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument1: Record "MSDS Document";
-        MSDSDocument2: Record "MSDS Document";
+        SDSVersion1: Record "MSDS SDS Version";
+        SDSVersion2: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         CountryA: Code[10];
@@ -211,17 +211,17 @@ codeunit 50564 "MSDS Test Performance"
             MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
         end;
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocument1);
-        MSDSTestLibrary.CreateDocument(Item."No.", LangA, MSDSDocument2);
-        MSDSDocument2.Validate("Version No.", 'V2');
-        MSDSDocument2.Modify();
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', SDSVersion1);
+        MSDSTestLibrary.CreateDocument(Item."No.", LangA, SDSVersion2);
+        SDSVersion2.Validate("Version No.", 'V2');
+        SDSVersion2.Modify();
 
         SqlBefore := SessionInformation.SqlStatementsExecuted();
-        MSDSDocumentMgt.Activate(MSDSDocument2);
+        MSDSDocumentMgt.Activate(SDSVersion2);
         SqlDelta := SessionInformation.SqlStatementsExecuted() - SqlBefore;
 
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
-        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument2."Entry No.");
+        MSDSDispatch.SetRange("Trigger Document Entry No.", SDSVersion2."Entry No.");
         Assert.RecordCount(MSDSDispatch, 30);
         AssertSqlBelowLimit(SqlDelta, 90);
     end;
@@ -232,8 +232,8 @@ codeunit 50564 "MSDS Test Performance"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument1: Record "MSDS Document";
-        MSDSDocument2: Record "MSDS Document";
+        SDSVersion1: Record "MSDS SDS Version";
+        SDSVersion2: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         CountryA: Code[10];
@@ -252,15 +252,15 @@ codeunit 50564 "MSDS Test Performance"
             MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
         end;
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', MSDSDocument1);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V2', MSDSDocument2);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', SDSVersion1);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V2', SDSVersion2);
 
         SqlBefore := SessionInformation.SqlStatementsExecuted();
-        MSDSDispatchMgt.SkipQueuedUpdatesForDocument(MSDSDocument2."Entry No.");
+        MSDSDispatchMgt.SkipQueuedUpdatesForDocument(SDSVersion2."Entry No.");
         SqlDelta := SessionInformation.SqlStatementsExecuted() - SqlBefore;
 
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
-        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument2."Entry No.");
+        MSDSDispatch.SetRange("Trigger Document Entry No.", SDSVersion2."Entry No.");
         MSDSDispatch.SetRange(Status, MSDSDispatch.Status::Skipped);
         Assert.RecordCount(MSDSDispatch, 30);
         AssertSqlBelowLimit(SqlDelta, 6);

@@ -1,16 +1,15 @@
 namespace MsdsDispatch.Documents;
 
-using Microsoft.Inventory.Item;
 using MsdsDispatch.Storage;
 using System.Globalization;
 using System.Security.AccessControl;
 
-table 50501 "MSDS Document"
+table 50501 "MSDS SDS Version"
 {
     // Posting an invoice creates the dispatch, so a user without an MSDS permission set needs these through our code only.
     InherentPermissions = rX;
     InherentEntitlements = rX;
-    Caption = 'MSDS Document';
+    Caption = 'SDS Version';
     DataClassification = CustomerContent;
 
     fields
@@ -21,11 +20,10 @@ table 50501 "MSDS Document"
             DataClassification = SystemMetadata;
             AutoIncrement = true;
         }
-        field(2; "Item No."; Code[20])
+        field(2; "SDS No."; Code[20])
         {
-            Caption = 'Item No.';
-            DataClassification = CustomerContent;
-            TableRelation = Item."No.";
+            Caption = 'SDS No.';
+            TableRelation = "MSDS SDS";
             NotBlank = true;
             trigger OnValidate()
             begin
@@ -34,11 +32,11 @@ table 50501 "MSDS Document"
                 AssignNextVersionNo();
             end;
         }
-        field(3; "Item Description"; Text[100])
+        field(3; "SDS Name"; Text[100])
         {
-            Caption = 'Item Description';
+            Caption = 'SDS Name';
             FieldClass = FlowField;
-            CalcFormula = lookup(Item.Description where("No." = field("Item No.")));
+            CalcFormula = lookup("MSDS SDS".Name where("No." = field("SDS No.")));
             Editable = false;
         }
         field(4; "Language Code"; Code[10])
@@ -130,7 +128,7 @@ table 50501 "MSDS Document"
     keys
     {
         key(PK; "Entry No.") { Clustered = true; }
-        key(ItemLanguageStatus; "Item No.", "Language Code", Status) { }
+        key(SDSLanguageStatus; "SDS No.", "Language Code", Status) { }
         key(StatusValidUntil; Status, "Valid Until") { }
     }
 
@@ -138,8 +136,8 @@ table 50501 "MSDS Document"
         RevisionDateInFutureErr: Label 'Revision Date cannot be in the future.', Comment = 'Error when the revision date is later than today';
         ValidUntilBeforeRevisionDateErr: Label 'Valid Until date cannot be before the Revision Date.', Comment = 'Error when the valid until date is earlier than the revision date.';
         OnlyDraftCanBeDeletedErr: Label 'Only documents in Draft status can be deleted.', Comment = 'Error when trying to delete a document that is not in Draft status.';
-        OnlyDraftCanModifyKeyFieldsErr: Label 'Item No., Language Code and Version No. can only be changed when Status is Draft.', Comment = 'Error when trying to change Item No., Language Code or Version No. on a non-Draft MSDS document.';
-        DuplicateActiveDocumentErr: Label 'An Active MSDS document already exists for item %1 and language %2.', Comment = '%1 = Item No., %2 = Language Code';
+        OnlyDraftCanModifyKeyFieldsErr: Label 'SDS No., Language Code and Version No. can only be changed when Status is Draft.', Comment = 'Error when trying to change SDS No., Language Code or Version No. on a version that is not a draft.';
+        DuplicateActiveVersionErr: Label 'An Active version of SDS %1 already exists in language %2.', Comment = '%1 = SDS No., %2 = Language Code';
 
     trigger OnInsert()
     begin
@@ -149,12 +147,12 @@ table 50501 "MSDS Document"
 
     trigger OnModify()
     begin
-        EnsureSingleActiveDocument();
+        EnsureSingleActiveVersion();
     end;
 
     trigger OnDelete()
     var
-        DocCopy: Record "MSDS Document";
+        DocCopy: Record "MSDS SDS Version";
         Storage: Interface "MSDS File Storage";
     begin
         if Status <> Status::Draft then
@@ -168,9 +166,23 @@ table 50501 "MSDS Document"
         end;
     end;
 
+    procedure GetStatusStyle(): Text
+    begin
+        case Status of
+            Status::Active:
+                exit(Format(PageStyle::Favorable));
+            Status::Expired:
+                exit(Format(PageStyle::Unfavorable));
+            Status::Superseded:
+                exit(Format(PageStyle::Subordinate));
+            else
+                exit(Format(PageStyle::Standard));
+        end;
+    end;
+
     local procedure AssignNextVersionNo()
     begin
-        if (Status <> Status::Draft) or ("Item No." = '') or ("Language Code" = '') or ("Version No." <> '') then
+        if (Status <> Status::Draft) or ("SDS No." = '') or ("Language Code" = '') or ("Version No." <> '') then
             exit;
 
         "Version No." := SuggestNextVersionNo();
@@ -178,11 +190,11 @@ table 50501 "MSDS Document"
 
     local procedure SuggestNextVersionNo(): Code[20]
     var
-        OtherDoc: Record "MSDS Document";
+        OtherDoc: Record "MSDS SDS Version";
         MaxVersion: Integer;
         ParsedVersion: Integer;
     begin
-        OtherDoc.SetRange("Item No.", "Item No.");
+        OtherDoc.SetRange("SDS No.", "SDS No.");
         OtherDoc.SetRange("Language Code", "Language Code");
         if "Entry No." <> 0 then
             OtherDoc.SetFilter("Entry No.", '<>%1', "Entry No.");
@@ -219,19 +231,19 @@ table 50501 "MSDS Document"
         exit(0);
     end;
 
-    local procedure EnsureSingleActiveDocument()
+    local procedure EnsureSingleActiveVersion()
     var
-        OtherDoc: Record "MSDS Document";
+        OtherDoc: Record "MSDS SDS Version";
     begin
         if Status <> Status::Active then
             exit;
 
-        OtherDoc.SetRange("Item No.", "Item No.");
+        OtherDoc.SetRange("SDS No.", "SDS No.");
         OtherDoc.SetRange("Language Code", "Language Code");
         OtherDoc.SetRange(Status, Status::Active);
         OtherDoc.SetFilter("Entry No.", '<>%1', "Entry No.");
 
         if not OtherDoc.IsEmpty() then
-            Error(DuplicateActiveDocumentErr, "Item No.", "Language Code");
+            Error(DuplicateActiveVersionErr, "SDS No.", "Language Code");
     end;
 }

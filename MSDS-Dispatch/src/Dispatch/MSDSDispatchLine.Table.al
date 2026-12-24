@@ -29,10 +29,10 @@ table 50503 "MSDS Dispatch Line"
             TableRelation = Item."No.";
             DataClassification = SystemMetadata;
         }
-        field(4; "MSDS Document Entry No."; Integer)
+        field(4; "SDS Version Entry No."; Integer)
         {
-            Caption = 'MSDS Document Entry No.';
-            TableRelation = "MSDS Document"."Entry No.";
+            Caption = 'SDS Version Entry No.';
+            TableRelation = "MSDS SDS Version"."Entry No.";
             DataClassification = SystemMetadata;
             ValidateTableRelation = false;
         }
@@ -56,11 +56,19 @@ table 50503 "MSDS Dispatch Line"
             Caption = 'Replaced Version No.';
             DataClassification = SystemMetadata;
         }
+        field(9; "SDS No."; Code[20])
+        {
+            Caption = 'SDS No.';
+            TableRelation = "MSDS SDS"."No.";
+            DataClassification = SystemMetadata;
+            ValidateTableRelation = false;
+        }
     }
 
     keys
     {
         key(PK; "Dispatch Entry No.", "Line No.") { Clustered = true; }
         key(ItemStatus; "Item No.", "Line Status") { }
+        key(SDSStatus; "SDS No.", "Line Status") { }
     }
 }

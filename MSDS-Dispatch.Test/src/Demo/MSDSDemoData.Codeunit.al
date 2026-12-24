@@ -98,14 +98,15 @@ codeunit 50561 "MSDS Demo Data"
     end;
 
     /// <summary>
-    /// Deletes the MSDS documents, dispatches and unposted sales documents. Posted invoices cannot be deleted, so items and
+    /// Deletes the SDS with their versions, the dispatches and unposted sales documents. Posted invoices cannot be deleted, so items and
     /// customers stay when they have ledger entries.
     /// </summary>
     procedure DeleteTransactions(NoFilter: Text)
     var
         SalesHeader: Record "Sales Header";
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         SalesHeader.SetFilter("No.", NoFilter);
         SalesHeader.DeleteAll(true);
@@ -113,9 +114,11 @@ codeunit 50561 "MSDS Demo Data"
         MSDSDispatch.SetFilter("Customer No.", NoFilter);
         MSDSDispatch.DeleteAll(true);
 
-        MSDSDocument.SetFilter("Item No.", NoFilter);
-        MSDSDocument.ModifyAll(Status, MSDSDocument.Status::Draft);
-        MSDSDocument.DeleteAll(true);
+        SDSVersion.SetFilter("SDS No.", NoFilter);
+        SDSVersion.ModifyAll(Status, SDSVersion.Status::Draft);
+        SDSVersion.DeleteAll(true);
+        SDS.SetFilter("No.", NoFilter);
+        SDS.DeleteAll(true);
     end;
 
     procedure DeleteItemsAndCustomers(NoFilter: Text)
@@ -430,38 +433,60 @@ codeunit 50561 "MSDS Demo Data"
         Customer.Modify(true);
     end;
 
-    procedure CreateDraftDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; WithFile: Boolean; var MSDSDocument: Record "MSDS Document")
+    procedure CreateSDS(SDSNo: Code[20]; NameText: Text[100])
+    var
+        SDS: Record "MSDS SDS";
+    begin
+        if SDS.Get(SDSNo) then
+            exit;
+        SDS."No." := SDSNo;
+        SDS.Name := NameText;
+        SDS.Insert(true);
+    end;
+
+    procedure LinkItem(ItemNo: Code[20]; SDSNo: Code[20])
+    var
+        ItemSDS: Record "MSDS Item SDS";
+    begin
+        if ItemSDS.Get(ItemNo, SDSNo) then
+            exit;
+        ItemSDS."Item No." := ItemNo;
+        ItemSDS."SDS No." := SDSNo;
+        ItemSDS.Insert(true);
+    end;
+
+    procedure CreateDraftDocument(SDSNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; WithFile: Boolean; var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
     begin
-        Clear(MSDSDocument);
-        MSDSDocument.Validate("Item No.", ItemNo);
-        MSDSDocument.Validate("Language Code", LangCode);
-        MSDSDocument.Validate("Version No.", VersionNo);
-        MSDSDocument.Validate("Revision Date", RevisionDate);
-        MSDSDocument.Validate("Valid Until", CalcDate('<+1Y>', Today()));
-        MSDSDocument.Insert(true);
+        Clear(SDSVersion);
+        SDSVersion.Validate("SDS No.", SDSNo);
+        SDSVersion.Validate("Language Code", LangCode);
+        SDSVersion.Validate("Version No.", VersionNo);
+        SDSVersion.Validate("Revision Date", RevisionDate);
+        SDSVersion.Validate("Valid Until", CalcDate('<+1Y>', Today()));
+        SDSVersion.Insert(true);
         if not WithFile then
             exit;
 
-        BuildMinimalPdf(ItemNo + '_' + LangCode, VersionNo, TempBlob);
+        BuildMinimalPdf(SDSNo + '_' + LangCode, VersionNo, TempBlob);
         TempBlob.CreateInStream(InStr);
-        MSDSDocumentMgt.SaveFile(MSDSDocument, ItemNo + '_' + LangCode + '_v' + VersionNo + '.pdf', InStr);
+        MSDSDocumentMgt.SaveFile(SDSVersion, SDSNo + '_' + LangCode + '_v' + VersionNo + '.pdf', InStr);
     end;
 
-    procedure CreateActiveDocument(ItemNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; var MSDSDocument: Record "MSDS Document")
+    procedure CreateActiveDocument(SDSNo: Code[20]; LangCode: Code[10]; VersionNo: Code[20]; RevisionDate: Date; var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
-        CreateDraftDocument(ItemNo, LangCode, VersionNo, RevisionDate, true, MSDSDocument);
-        MSDSDocumentMgt.Activate(MSDSDocument);
+        CreateDraftDocument(SDSNo, LangCode, VersionNo, RevisionDate, true, SDSVersion);
+        MSDSDocumentMgt.Activate(SDSVersion);
 
         // Invoices posted in an earlier run of the scenario would start an update that the scenario does not expect.
         MSDSDispatch.SetRange(Reason, MSDSDispatch.Reason::Update);
-        MSDSDispatch.SetRange("Trigger Document Entry No.", MSDSDocument."Entry No.");
+        MSDSDispatch.SetRange("Trigger Document Entry No.", SDSVersion."Entry No.");
         MSDSDispatch.DeleteAll(true);
     end;
 

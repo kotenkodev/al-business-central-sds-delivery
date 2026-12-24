@@ -25,12 +25,12 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
         Commit();
@@ -48,12 +48,12 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 2);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         Commit();
 
@@ -80,12 +80,12 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         Commit();
 
@@ -104,12 +104,12 @@ codeunit 50553 "MSDS Test Processing"
         Item: Record Item;
         SalesInvoiceHeader: Record "Sales Invoice Header";
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 1);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         Commit();
 
@@ -128,19 +128,19 @@ codeunit 50553 "MSDS Test Processing"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
         Assert.AreEqual(MSDSDispatch.Status::Failed, MSDSDispatch.Status, 'Initial dispatch without MSDS should be Failed.');
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
 
         MSDSDispatch.Get(MSDSDispatch."Entry No.");
         Assert.AreEqual(MSDSDispatch.Status::Queued, MSDSDispatch.Status, 'Activating the missing MSDS should return the dispatch to Queued.');
@@ -191,13 +191,13 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
         FirstNextRetryAt: DateTime;
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         Commit();
 
@@ -222,13 +222,13 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         Commit();
 
@@ -248,14 +248,14 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSSetup: Record "MSDS Setup";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSSetup.GetSetup();
         MSDSSetup.Enabled := false;
@@ -282,13 +282,13 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 2);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
         Commit();
@@ -311,14 +311,14 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         Customer: Record Customer;
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 2);
 
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, '', true, false, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, '', true, false, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
@@ -333,7 +333,7 @@ codeunit 50553 "MSDS Test Processing"
         Assert.RecordCount(MSDSDispatch, 1);
         Assert.AreEqual(MSDSDispatch.Status::Failed, MSDSDispatch.Status, 'Dispatch should remain Failed while MSDS is still missing.');
         Assert.IsFalse(MSDSDispatch."Error Text".Contains('No recipient email'), 'Error Text should not contain "No recipient email" after fixing the email.');
-        Assert.IsTrue(MSDSDispatch."Error Text".Contains('Missing MSDS'), 'Error Text should contain "Missing MSDS" after fixing the email.');
+        Assert.IsTrue(MSDSDispatch."Error Text".Contains('Items without an SDS'), 'Error Text should still name the item without an SDS.');
     end;
 
     [Test]
@@ -341,7 +341,7 @@ codeunit 50553 "MSDS Test Processing"
     procedure SaveAndLoadAzureBlobWithMock()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSSetup: Record "MSDS Setup";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LoadedBlob: Codeunit "Temp Blob";
@@ -364,14 +364,14 @@ codeunit 50553 "MSDS Test Processing"
         MSDSSetup.SetAzureStorageKey(KeySecret);
 
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateDocumentWithoutFile(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        MSDSTestLibrary.CreateDocumentWithoutFile(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
         MSDSTestLibrary.BuildTextStream('%PDF-1.4 mock', SourceBlob, InStr);
-        MSDSDocumentMgt.SaveFile(MSDSDocument, 'mock.pdf', InStr);
+        MSDSDocumentMgt.SaveFile(SDSVersion, 'mock.pdf', InStr);
 
-        Assert.AreNotEqual('', MSDSDocument."External File Path", 'External File Path should be set after saving to Azure Blob.');
-        Assert.AreEqual(MSDSDocument."Storage Type"::AzureBlob, MSDSDocument."Storage Type", 'Storage Type should be set to Azure Blob.');
+        Assert.AreNotEqual('', SDSVersion."External File Path", 'External File Path should be set after saving to Azure Blob.');
+        Assert.AreEqual(SDSVersion."Storage Type"::AzureBlob, SDSVersion."Storage Type", 'Storage Type should be set to Azure Blob.');
 
-        MSDSDocumentMgt.LoadFileToTempBlob(MSDSDocument, LoadedBlob);
+        MSDSDocumentMgt.LoadFileToTempBlob(SDSVersion, LoadedBlob);
 
         Assert.IsTrue(LoadedBlob.HasValue(), 'Loaded Blob should not be empty.');
         MSDSSetup."Storage Type" := MSDSSetup."Storage Type"::Blob;
@@ -400,13 +400,13 @@ codeunit 50553 "MSDS Test Processing"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         EventSub: Codeunit "MSDS Event Mock Subscriber";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
 
         EventSub.SetBlockCreate(true);
         BindSubscription(EventSub);
@@ -421,7 +421,7 @@ codeunit 50553 "MSDS Test Processing"
     procedure ProcessorRaisesOnAfterSentAndFailedEvents()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
@@ -434,7 +434,7 @@ codeunit 50553 "MSDS Test Processing"
         BindSubscription(EventSub);
 
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 1);
-        SentInvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        SentInvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(SentInvNo);
         Commit();
         MSDSDispatchProcessor.ProcessAllNow();
@@ -442,7 +442,7 @@ codeunit 50553 "MSDS Test Processing"
         Assert.AreEqual(1, EventSub.GetSentCount(), 'OnAfterDispatchSent must fire once.');
 
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 1);
-        FailedInvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        FailedInvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(FailedInvNo);
         Commit();
         MSDSDispatchProcessor.ProcessAllNow();

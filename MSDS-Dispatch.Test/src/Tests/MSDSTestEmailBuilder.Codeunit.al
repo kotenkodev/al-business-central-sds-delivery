@@ -148,8 +148,8 @@ codeunit 50567 "MSDS Test Email Builder"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument1: Record "MSDS Document";
-        MSDSDocument2: Record "MSDS Document";
+        SDSVersion1: Record "MSDS SDS Version";
+        SDSVersion2: Record "MSDS SDS Version";
         Subject: Text;
         Body: Text;
         NewLangCode: Code[10];
@@ -159,9 +159,9 @@ codeunit 50567 "MSDS Test Email Builder"
         MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(NewLangCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument1);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion1);
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", NewLangCode, 'V1', MSDSDocument2);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", NewLangCode, 'V1', SDSVersion2);
 
         FindUpdateDispatch(Customer."No.", MSDSDispatch);
         MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
@@ -172,15 +172,16 @@ codeunit 50567 "MSDS Test Email Builder"
     end;
 
     [Test]
-    procedure AttachmentNameFromItemLanguageVersion()
+    procedure AttachmentNameFromSDSLanguageVersion()
     var
         MSDSDispatchLine: Record "MSDS Dispatch Line";
         MSDSEmailBuilder: Codeunit "MSDS Email Builder";
     begin
-        MSDSDispatchLine."Item No." := 'ACID-10';
+        MSDSDispatchLine."Item No." := 'ITEM-1';
+        MSDSDispatchLine."SDS No." := 'ACID-10';
         MSDSDispatchLine."Version No." := 'V2/2026';
 
-        Assert.AreEqual('ACID-10_LTH_V2-2026.pdf', MSDSEmailBuilder.GetAttachmentName(MSDSDispatchLine, 'LTH'), 'The attachment name must be item_language_version.pdf without invalid characters.');
+        Assert.AreEqual('ACID-10_LTH_V2-2026.pdf', MSDSEmailBuilder.GetAttachmentName(MSDSDispatchLine, 'LTH'), 'The attachment name must be SDS_language_version.pdf without invalid characters.');
     end;
 
     [Test]
@@ -211,16 +212,16 @@ codeunit 50567 "MSDS Test Email Builder"
 
     local procedure CreateDeliveryDispatch(var MSDSDispatch: Record "MSDS Dispatch"; var Item: Record Item; OrderNo: Code[20]; ExternalDocumentNo: Code[35])
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         SalesInvoiceHeader: Record "Sales Invoice Header";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         Item.Description := 'Test chemical';
         Item.Modify();
-        MSDSDocument."Revision Date" := 20260115D;
-        MSDSDocument.Modify();
+        SDSVersion."Revision Date" := 20260115D;
+        SDSVersion.Modify();
         SalesInvoiceHeader.Get(InvNo);
         SalesInvoiceHeader."Order No." := OrderNo;
         SalesInvoiceHeader."External Document No." := ExternalDocumentNo;
@@ -235,8 +236,8 @@ codeunit 50567 "MSDS Test Email Builder"
     local procedure CreateUpdateDispatch(var MSDSDispatch: Record "MSDS Dispatch"; var Item: Record Item)
     var
         Customer: Record Customer;
-        MSDSDocument1: Record "MSDS Document";
-        MSDSDocument2: Record "MSDS Document";
+        SDSVersion1: Record "MSDS SDS Version";
+        SDSVersion2: Record "MSDS SDS Version";
         LangCode: Code[10];
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
@@ -246,9 +247,9 @@ codeunit 50567 "MSDS Test Email Builder"
         Item.Description := 'Test chemical';
         Item.Modify();
         MSDSTestLibrary.CreatePostedInvoiceWithDate(Customer."No.", Item."No.", Today() - 5, 1);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V1', MSDSDocument1);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V1', SDSVersion1);
 
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V2', MSDSDocument2);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LangCode, 'V2', SDSVersion2);
 
         FindUpdateDispatch(Customer."No.", MSDSDispatch);
     end;

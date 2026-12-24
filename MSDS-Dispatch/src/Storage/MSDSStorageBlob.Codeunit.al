@@ -8,43 +8,43 @@ codeunit 50538 "MSDS Storage Blob" implements "MSDS File Storage"
     var
         NoContentErr: Label 'Document %1 has no content.', Comment = '%1 = MSDS document entry number';
 
-    procedure Store(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
+    procedure Store(var SDSVersion: Record "MSDS SDS Version"; FileName: Text; var InStr: InStream)
     var
         OutStr: OutStream;
     begin
-        MSDSDocument."File Content".CreateOutStream(OutStr);
+        SDSVersion."File Content".CreateOutStream(OutStr);
         CopyStream(OutStr, InStr);
-        MSDSDocument."File Name" := CopyStr(FileName, 1, MaxStrLen(MSDSDocument."File Name"));
-        MSDSDocument."External File Path" := '';
-        MSDSDocument.Modify();
+        SDSVersion."File Name" := CopyStr(FileName, 1, MaxStrLen(SDSVersion."File Name"));
+        SDSVersion."External File Path" := '';
+        SDSVersion.Modify();
     end;
 
-    procedure Retrieve(MSDSDocument: Record "MSDS Document"; var TempBlob: Codeunit "Temp Blob")
+    procedure Retrieve(SDSVersion: Record "MSDS SDS Version"; var TempBlob: Codeunit "Temp Blob")
     var
         InStr: InStream;
         OutStr: OutStream;
     begin
-        if not MSDSDocument."File Content".HasValue() then
-            MSDSDocument.CalcFields("File Content");
+        if not SDSVersion."File Content".HasValue() then
+            SDSVersion.CalcFields("File Content");
 
-        if not MSDSDocument."File Content".HasValue() then
-            Error(NoContentErr, MSDSDocument."Entry No.");
+        if not SDSVersion."File Content".HasValue() then
+            Error(NoContentErr, SDSVersion."Entry No.");
 
-        MSDSDocument."File Content".CreateInStream(InStr);
+        SDSVersion."File Content".CreateInStream(InStr);
         TempBlob.CreateOutStream(OutStr);
         CopyStream(OutStr, InStr);
     end;
 
-    procedure Exists(MSDSDocument: Record "MSDS Document"): Boolean
+    procedure Exists(SDSVersion: Record "MSDS SDS Version"): Boolean
     begin
-        if not MSDSDocument."File Content".HasValue() then
-            MSDSDocument.CalcFields("File Content");
-        exit(MSDSDocument."File Content".HasValue());
+        if not SDSVersion."File Content".HasValue() then
+            SDSVersion.CalcFields("File Content");
+        exit(SDSVersion."File Content".HasValue());
     end;
 
-    procedure Remove(var MSDSDocument: Record "MSDS Document")
+    procedure Remove(var SDSVersion: Record "MSDS SDS Version")
     begin
-        Clear(MSDSDocument."File Content");
-        MSDSDocument."File Name" := '';
+        Clear(SDSVersion."File Content");
+        SDSVersion."File Name" := '';
     end;
 }

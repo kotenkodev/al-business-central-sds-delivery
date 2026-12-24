@@ -11,11 +11,11 @@ tableextension 50505 "MSDS Item Ext" extends Item
             Caption = 'MSDS Required';
             DataClassification = CustomerContent;
         }
-        field(50501; "MSDS Active Documents"; Integer)
+        field(50501; "MSDS SDS Count"; Integer)
         {
-            Caption = 'MSDS Active Documents';
+            Caption = 'Safety Data Sheets';
             FieldClass = FlowField;
-            CalcFormula = count("MSDS Document" where("Item No." = field("No."), Status = const(Active)));
+            CalcFormula = count("MSDS Item SDS" where("Item No." = field("No.")));
             Editable = false;
         }
     }

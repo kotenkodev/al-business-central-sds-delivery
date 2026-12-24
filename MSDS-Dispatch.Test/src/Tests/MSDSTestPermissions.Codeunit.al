@@ -24,11 +24,11 @@ codeunit 50556 "MSDS Test Permissions"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSSalesSubscribers: Codeunit "MSDS Sales Subscribers";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
 
         StartAsSalesUser();
         MSDSSalesSubscribers.HandleAfterPostSalesDoc(InvNo, false);
@@ -44,13 +44,13 @@ codeunit 50556 "MSDS Test Permissions"
     procedure SalesUserCannotReadDispatches()
     var
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         CanReadDispatches: Boolean;
         CanReadDocuments: Boolean;
     begin
         StartAsSalesUser();
         CanReadDispatches := MSDSDispatch.ReadPermission();
-        CanReadDocuments := MSDSDocument.ReadPermission();
+        CanReadDocuments := SDSVersion.ReadPermission();
         PermissionsMock.Stop();
 
         Assert.IsFalse(CanReadDispatches, 'Posting must not give access to the dispatches.');
@@ -112,12 +112,12 @@ codeunit 50556 "MSDS Test Permissions"
     begin
         MetadataPermission.SetRange("Role ID", 'MSDS VIEW');
         MetadataPermission.SetRange("Object Type", MetadataPermission."Object Type"::"Table Data");
-        MetadataPermission.SetRange("Object ID", Database::"MSDS Document");
-        Assert.IsTrue(MetadataPermission.FindFirst(), 'MSDS VIEW permission for MSDS Document must exist.');
-        Assert.AreEqual(MetadataPermission."Read Permission"::Yes, MetadataPermission."Read Permission", 'MSDS VIEW must allow Read on MSDS Document.');
-        Assert.AreEqual(MetadataPermission."Insert Permission"::" ", MetadataPermission."Insert Permission", 'MSDS VIEW must not allow Insert on MSDS Document.');
-        Assert.AreEqual(MetadataPermission."Modify Permission"::" ", MetadataPermission."Modify Permission", 'MSDS VIEW must not allow Modify on MSDS Document.');
-        Assert.AreEqual(MetadataPermission."Delete Permission"::" ", MetadataPermission."Delete Permission", 'MSDS VIEW must not allow Delete on MSDS Document.');
+        MetadataPermission.SetRange("Object ID", Database::"MSDS SDS Version");
+        Assert.IsTrue(MetadataPermission.FindFirst(), 'MSDS VIEW permission for SDS versions must exist.');
+        Assert.AreEqual(MetadataPermission."Read Permission"::Yes, MetadataPermission."Read Permission", 'MSDS VIEW must allow Read on SDS versions.');
+        Assert.AreEqual(MetadataPermission."Insert Permission"::" ", MetadataPermission."Insert Permission", 'MSDS VIEW must not allow Insert on SDS versions.');
+        Assert.AreEqual(MetadataPermission."Modify Permission"::" ", MetadataPermission."Modify Permission", 'MSDS VIEW must not allow Modify on SDS versions.');
+        Assert.AreEqual(MetadataPermission."Delete Permission"::" ", MetadataPermission."Delete Permission", 'MSDS VIEW must not allow Delete on SDS versions.');
     end;
 
     [Test]
@@ -125,7 +125,7 @@ codeunit 50556 "MSDS Test Permissions"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
         InvNo: Code[20];
@@ -135,18 +135,18 @@ codeunit 50556 "MSDS Test Permissions"
         SendError: Text;
         SendNowError: Text;
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
-        MSDSDocument.SetRecFilter();
+        SDSVersion.SetRecFilter();
         Commit();
 
         StartAsSalesUser();
         PermissionsMock.Assign('MSDS VIEW');
         asserterror MSDSDispatchMgt.RetryDispatches(MSDSDispatch, QueuedCount, FailedCount);
         RetryError := GetLastErrorText();
-        asserterror MSDSDispatchMgt.CreateManualDispatch(MSDSDispatch."Customer No.", 'customer@example.com', MSDSDocument);
+        asserterror MSDSDispatchMgt.CreateManualDispatch(MSDSDispatch."Customer No.", 'customer@example.com', SDSVersion);
         SendError := GetLastErrorText();
         asserterror MSDSDispatchProcessor.SendNow(MSDSDispatch);
         SendNowError := GetLastErrorText();
@@ -166,19 +166,19 @@ codeunit 50556 "MSDS Test Permissions"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         SalesInvoiceHeader: Record "Sales Invoice Header";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
         EntryNo: Integer;
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         SalesInvoiceHeader.Get(InvNo);
-        MSDSDocument.SetRecFilter();
+        SDSVersion.SetRecFilter();
 
         StartAsSalesUser();
         PermissionsMock.Assign('MSDS USER');
-        EntryNo := MSDSDispatchMgt.CreateManualDispatch(SalesInvoiceHeader."Sell-to Customer No.", 'customer@example.com', MSDSDocument);
+        EntryNo := MSDSDispatchMgt.CreateManualDispatch(SalesInvoiceHeader."Sell-to Customer No.", 'customer@example.com', SDSVersion);
         PermissionsMock.Stop();
 
         Assert.IsTrue(MSDSDispatch.Get(EntryNo), 'MSDS USER must be able to send by hand.');
@@ -190,13 +190,13 @@ codeunit 50556 "MSDS Test Permissions"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
         QueuedCount: Integer;
         FailedCount: Integer;
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
@@ -209,6 +209,43 @@ codeunit 50556 "MSDS Test Permissions"
         PermissionsMock.Stop();
 
         Assert.AreEqual(1, QueuedCount, 'MSDS USER must be able to retry a failed dispatch.');
+    end;
+
+    [Test]
+    procedure MSDSUserCanRetryAfterSDSOfItemChanged()
+    var
+        Item: Record Item;
+        ItemSDS: Record "MSDS Item SDS";
+        MSDSDispatch: Record "MSDS Dispatch";
+        MSDSDispatchLine: Record "MSDS Dispatch Line";
+        SDSVersion: Record "MSDS SDS Version";
+        MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
+        InvNo: Code[20];
+        SDSNo: Code[20];
+        QueuedCount: Integer;
+        FailedCount: Integer;
+    begin
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, SDSVersion);
+        MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
+        SDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        // Without the trigger the link does not retry the dispatch itself.
+        ItemSDS."Item No." := Item."No.";
+        ItemSDS."SDS No." := SDSNo;
+        ItemSDS.Insert(false);
+        MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
+
+        StartAsSalesUser();
+        PermissionsMock.Assign('MSDS USER');
+        MSDSDispatchMgt.RetryDispatches(MSDSDispatch, QueuedCount, FailedCount);
+        PermissionsMock.Stop();
+
+        Assert.AreEqual(1, QueuedCount, 'MSDS USER must be able to replace the lines of the dispatch.');
+        MSDSDispatch.Reset();
+        MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
+        MSDSDispatch.FindFirst();
+        MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
+        Assert.RecordCount(MSDSDispatchLine, 1);
     end;
 
     [Test]

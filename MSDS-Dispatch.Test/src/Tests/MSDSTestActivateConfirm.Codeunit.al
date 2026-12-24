@@ -21,7 +21,7 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure ActivatingNewVersionAsksWithRecipientCount()
     var
         Item: Record Item;
-        NewDocument: Record "MSDS Document";
+        NewDocument: Record "MSDS SDS Version";
     begin
         PrepareNewVersion(Item, NewDocument, 2);
         ConfirmReply := true;
@@ -40,7 +40,7 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure CancellingKeepsDocumentDraftAndSendsNothing()
     var
         Item: Record Item;
-        NewDocument: Record "MSDS Document";
+        NewDocument: Record "MSDS SDS Version";
     begin
         PrepareNewVersion(Item, NewDocument, 1);
         ConfirmReply := false;
@@ -56,16 +56,16 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure FirstDocumentOfItemActivatesWithoutQuestion()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
 
-        ActivateFromCard(MSDSDocument);
+        ActivateFromCard(SDSVersion);
 
-        MSDSDocument.Get(MSDSDocument."Entry No.");
-        Assert.AreEqual(MSDSDocument.Status::Active, MSDSDocument.Status, 'The first document of an item must activate without a question.');
+        SDSVersion.Get(SDSVersion."Entry No.");
+        Assert.AreEqual(SDSVersion.Status::Active, SDSVersion.Status, 'The first document of an item must activate without a question.');
     end;
 
     [Test]
@@ -73,21 +73,21 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure FirstDocumentWithWaitingDispatchAsks()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
         ConfirmReply := false;
 
-        ActivateFromCard(MSDSDocument);
+        ActivateFromCard(SDSVersion);
 
         Assert.IsTrue(ConfirmQuestion.Contains('will be retried: 1'), 'The question must show the number of waiting dispatches.');
-        MSDSDocument.Get(MSDSDocument."Entry No.");
-        Assert.AreEqual(MSDSDocument.Status::Draft, MSDSDocument.Status, 'Cancelling must keep the draft.');
+        SDSVersion.Get(SDSVersion."Entry No.");
+        Assert.AreEqual(SDSVersion.Status::Draft, SDSVersion.Status, 'Cancelling must keep the draft.');
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
         Assert.AreEqual(MSDSDispatch.Status::Failed, MSDSDispatch.Status, 'Cancelling must not retry the dispatch.');
@@ -97,7 +97,7 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure NewVersionWithoutRecipientsActivatesWithoutQuestion()
     var
         Item: Record Item;
-        NewDocument: Record "MSDS Document";
+        NewDocument: Record "MSDS SDS Version";
     begin
         PrepareNewVersion(Item, NewDocument, 0);
 
@@ -111,7 +111,7 @@ codeunit 50568 "MSDS Test Activate Confirm"
     procedure CountUpdateRecipientsMatchesCreatedDispatches()
     var
         Item: Record Item;
-        NewDocument: Record "MSDS Document";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         RecipientCount: Integer;
@@ -126,10 +126,10 @@ codeunit 50568 "MSDS Test Activate Confirm"
         Assert.AreEqual(0, MSDSDispatchMgt.CountUpdateRecipients(NewDocument), 'Customers that already have the update are not counted again.');
     end;
 
-    local procedure PrepareNewVersion(var Item: Record Item; var NewDocument: Record "MSDS Document"; CustomerCount: Integer)
+    local procedure PrepareNewVersion(var Item: Record Item; var NewDocument: Record "MSDS SDS Version"; CustomerCount: Integer)
     var
         Customer: Record Customer;
-        OldDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
         LangCode: Code[10];
         i: Integer;
     begin
@@ -147,17 +147,17 @@ codeunit 50568 "MSDS Test Activate Confirm"
         NewDocument.Modify();
     end;
 
-    local procedure ActivateFromCard(MSDSDocument: Record "MSDS Document")
+    local procedure ActivateFromCard(SDSVersion: Record "MSDS SDS Version")
     var
-        DocumentCard: TestPage "MSDS Document Card";
+        DocumentCard: TestPage "MSDS SDS Version Card";
     begin
         DocumentCard.OpenEdit();
-        DocumentCard.GoToRecord(MSDSDocument);
+        DocumentCard.GoToRecord(SDSVersion);
         DocumentCard.Activate.Invoke();
         DocumentCard.Close();
     end;
 
-    local procedure CountUpdateDispatches(NewDocument: Record "MSDS Document"): Integer
+    local procedure CountUpdateDispatches(NewDocument: Record "MSDS SDS Version"): Integer
     var
         MSDSDispatch: Record "MSDS Dispatch";
     begin

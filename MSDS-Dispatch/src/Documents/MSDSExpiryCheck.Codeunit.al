@@ -4,10 +4,10 @@ codeunit 50527 "MSDS Expiry Check"
 {
     trigger OnRun()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
-        MSDSDocument.SetFilter("Valid Until", '<>%1&<%2', 0D, Today());
-        MSDSDocument.ModifyAll(Status, MSDSDocument.Status::Expired);
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.SetFilter("Valid Until", '<>%1&<%2', 0D, Today());
+        SDSVersion.ModifyAll(Status, SDSVersion.Status::Expired);
     end;
 }

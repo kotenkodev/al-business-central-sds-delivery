@@ -28,25 +28,25 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
-    procedure UnknownItemIsRejected()
+    procedure UnknownSDSIsRejected()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDocument.Init();
+        SDSVersion.Init();
 
-        asserterror MSDSDocument.Validate("Item No.", 'NO-SUCH-ITEM');
+        asserterror SDSVersion.Validate("SDS No.", 'NO-SUCH-SDS');
 
-        Assert.ExpectedError('NO-SUCH-ITEM');
+        Assert.ExpectedError('NO-SUCH-SDS');
     end;
 
     [Test]
     procedure FutureRevisionDateIsRejected()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDocument.Init();
+        SDSVersion.Init();
 
-        asserterror MSDSDocument.Validate("Revision Date", Today() + 1);
+        asserterror SDSVersion.Validate("Revision Date", Today() + 1);
 
         Assert.ExpectedError('Revision Date cannot be in the future.');
     end;
@@ -54,12 +54,12 @@ codeunit 50551 "MSDS Test Document"
     [Test]
     procedure ValidUntilBeforeRevisionDateIsRejected()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDocument.Init();
-        MSDSDocument.Validate("Revision Date", Today() - 10);
+        SDSVersion.Init();
+        SDSVersion.Validate("Revision Date", Today() - 10);
 
-        asserterror MSDSDocument.Validate("Valid Until", Today() - 20);
+        asserterror SDSVersion.Validate("Valid Until", Today() - 20);
 
         Assert.ExpectedError('Valid Until date cannot be before the Revision Date.');
     end;
@@ -68,50 +68,50 @@ codeunit 50551 "MSDS Test Document"
     procedure NewDocumentStartsAsDraft()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
 
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
 
-        Assert.AreEqual(MSDSDocument.Status::Draft, MSDSDocument.Status, 'New document must be Draft.');
+        Assert.AreEqual(SDSVersion.Status::Draft, SDSVersion.Status, 'New document must be Draft.');
     end;
 
     [Test]
     procedure DocumentShowsWhoCreatedAndActivatedIt()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
-        MSDSDocumentCard: TestPage "MSDS Document Card";
+        SDSVersionCard: TestPage "MSDS SDS Version Card";
         BeforeActivation: DateTime;
     begin
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
-        Assert.AreEqual('', MSDSDocument."Activated By", 'A draft has no activating user.');
-        Assert.AreEqual(0DT, MSDSDocument."Activated At", 'A draft has no activation time.');
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        Assert.AreEqual('', SDSVersion."Activated By", 'A draft has no activating user.');
+        Assert.AreEqual(0DT, SDSVersion."Activated At", 'A draft has no activation time.');
 
         BeforeActivation := CurrentDateTime();
-        MSDSDocumentMgt.Activate(MSDSDocument);
+        MSDSDocumentMgt.Activate(SDSVersion);
 
-        MSDSDocument.Get(MSDSDocument."Entry No.");
-        MSDSDocument.CalcFields("Created By");
-        Assert.AreEqual(UserId(), MSDSDocument."Created By", 'Created By must be the current user.');
-        Assert.AreEqual(UserId(), MSDSDocument."Activated By", 'Activated By must be the current user.');
-        Assert.IsTrue(MSDSDocument."Activated At" >= BeforeActivation - 1000, 'Activated At must be the time of activation.');
+        SDSVersion.Get(SDSVersion."Entry No.");
+        SDSVersion.CalcFields("Created By");
+        Assert.AreEqual(UserId(), SDSVersion."Created By", 'Created By must be the current user.');
+        Assert.AreEqual(UserId(), SDSVersion."Activated By", 'Activated By must be the current user.');
+        Assert.IsTrue(SDSVersion."Activated At" >= BeforeActivation - 1000, 'Activated At must be the time of activation.');
 
-        MSDSDocumentCard.OpenView();
-        MSDSDocumentCard.GoToRecord(MSDSDocument);
-        MSDSDocumentCard."Created By".AssertEquals(MSDSDocument."Created By");
-        MSDSDocumentCard."Activated By".AssertEquals(MSDSDocument."Activated By");
+        SDSVersionCard.OpenView();
+        SDSVersionCard.GoToRecord(SDSVersion);
+        SDSVersionCard."Created By".AssertEquals(SDSVersion."Created By");
+        SDSVersionCard."Activated By".AssertEquals(SDSVersion."Activated By");
     end;
 
     [Test]
     procedure SupersededDocumentKeepsItsActivation()
     var
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         ActivatedAt: DateTime;
     begin
         MSDSTestLibrary.CreateItem(Item);
@@ -131,11 +131,11 @@ codeunit 50551 "MSDS Test Document"
     procedure ListHidesSupersededVersionsAndCardShowsThem()
     var
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        ActiveDocument: Record "MSDS Document";
-        DraftDocument: Record "MSDS Document";
-        MSDSDocumentList: TestPage "MSDS Document List";
-        MSDSDocumentCard: TestPage "MSDS Document Card";
+        OldDocument: Record "MSDS SDS Version";
+        ActiveDocument: Record "MSDS SDS Version";
+        DraftDocument: Record "MSDS SDS Version";
+        SDSVersionList: TestPage "MSDS SDS Version List";
+        SDSVersionCard: TestPage "MSDS SDS Version Card";
         LanguageCode: Code[10];
     begin
         MSDSTestLibrary.CreateItem(Item);
@@ -144,51 +144,51 @@ codeunit 50551 "MSDS Test Document"
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V2', ActiveDocument);
         MSDSTestLibrary.CreateDocument(Item."No.", LanguageCode, DraftDocument);
 
-        MSDSDocumentList.OpenView();
-        Assert.IsFalse(MSDSDocumentList.GoToRecord(OldDocument), 'The list must hide the superseded version.');
-        Assert.IsTrue(MSDSDocumentList.GoToRecord(ActiveDocument), 'The list must show the active version.');
-        Assert.IsTrue(MSDSDocumentList.GoToRecord(DraftDocument), 'The list must show the draft.');
+        SDSVersionList.OpenView();
+        Assert.IsFalse(SDSVersionList.GoToRecord(OldDocument), 'The list must hide the superseded version.');
+        Assert.IsTrue(SDSVersionList.GoToRecord(ActiveDocument), 'The list must show the active version.');
+        Assert.IsTrue(SDSVersionList.GoToRecord(DraftDocument), 'The list must show the draft.');
 
-        MSDSDocumentCard.OpenView();
-        MSDSDocumentCard.GoToRecord(ActiveDocument);
-        Assert.IsTrue(MSDSDocumentCard.PreviousVersions.First(), 'The card must list the previous version.');
-        MSDSDocumentCard.PreviousVersions."Version No.".AssertEquals('V1');
-        Assert.IsFalse(MSDSDocumentCard.PreviousVersions.Next(), 'The card must list only superseded versions.');
+        SDSVersionCard.OpenView();
+        SDSVersionCard.GoToRecord(ActiveDocument);
+        Assert.IsTrue(SDSVersionCard.PreviousVersions.First(), 'The card must list the previous version.');
+        SDSVersionCard.PreviousVersions."Version No.".AssertEquals('V1');
+        Assert.IsFalse(SDSVersionCard.PreviousVersions.Next(), 'The card must list only superseded versions.');
     end;
 
     [Test]
     procedure ListKeepsStatusFilterOfCaller()
     var
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        ActiveDocument: Record "MSDS Document";
-        MSDSDocument: Record "MSDS Document";
-        MSDSDocumentList: TestPage "MSDS Document List";
+        OldDocument: Record "MSDS SDS Version";
+        ActiveDocument: Record "MSDS SDS Version";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSVersionList: TestPage "MSDS SDS Version List";
     begin
         MSDSTestLibrary.CreateItem(Item);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', OldDocument);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V2', ActiveDocument);
 
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Superseded);
-        MSDSDocumentList.Trap();
-        Page.Run(Page::"MSDS Document List", MSDSDocument);
+        SDSVersion.SetRange(Status, SDSVersion.Status::Superseded);
+        SDSVersionList.Trap();
+        Page.Run(Page::"MSDS SDS Version List", SDSVersion);
 
-        Assert.IsTrue(MSDSDocumentList.GoToRecord(OldDocument), 'The status filter of the caller must stay.');
-        Assert.IsFalse(MSDSDocumentList.GoToRecord(ActiveDocument), 'The status filter of the caller must stay.');
+        Assert.IsTrue(SDSVersionList.GoToRecord(OldDocument), 'The status filter of the caller must stay.');
+        Assert.IsFalse(SDSVersionList.GoToRecord(ActiveDocument), 'The status filter of the caller must stay.');
     end;
 
     [Test]
     procedure OnlyDraftCanBeDeleted()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
-        MSDSDocument.Status := MSDSDocument.Status::Active;
-        MSDSDocument.Modify();
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        SDSVersion.Status := SDSVersion.Status::Active;
+        SDSVersion.Modify();
 
-        asserterror MSDSDocument.Delete(true);
+        asserterror SDSVersion.Delete(true);
 
         Assert.ExpectedError('Only documents in Draft status can be deleted.');
     end;
@@ -197,8 +197,8 @@ codeunit 50551 "MSDS Test Document"
     procedure ActivateSupersedesPreviousActive()
     var
         Item: Record Item;
-        FirstDoc: Record "MSDS Document";
-        SecondDoc: Record "MSDS Document";
+        FirstDoc: Record "MSDS SDS Version";
+        SecondDoc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
         MSDSTestLibrary.CreateItem(Item);
@@ -214,14 +214,14 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
-    procedure OnlyOneActivePerItemAndLanguage()
+    procedure OnlyOneActivePerSDSAndLanguage()
     var
         Item: Record Item;
-        DocA1: Record "MSDS Document";
-        DocA2: Record "MSDS Document";
-        DocA3: Record "MSDS Document";
-        DocB: Record "MSDS Document";
-        CheckDoc: Record "MSDS Document";
+        DocA1: Record "MSDS SDS Version";
+        DocA2: Record "MSDS SDS Version";
+        DocA3: Record "MSDS SDS Version";
+        DocB: Record "MSDS SDS Version";
+        CheckDoc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -240,14 +240,14 @@ codeunit 50551 "MSDS Test Document"
         MSDSDocumentMgt.Activate(DocA3);
         MSDSDocumentMgt.Activate(DocB);
 
-        CheckDoc.SetRange("Item No.", Item."No.");
+        CheckDoc.SetRange("SDS No.", Item."No.");
         CheckDoc.SetRange("Language Code", LangA);
         CheckDoc.SetRange("Status", CheckDoc.Status::Active);
         Assert.RecordCount(CheckDoc, 1);
 
         CheckDoc.Reset();
 
-        CheckDoc.SetRange("Item No.", Item."No.");
+        CheckDoc.SetRange("SDS No.", Item."No.");
         CheckDoc.SetRange("Language Code", LangB);
         CheckDoc.SetRange("Status", CheckDoc.Status::Active);
         Assert.RecordCount(CheckDoc, 1);
@@ -257,7 +257,7 @@ codeunit 50551 "MSDS Test Document"
     procedure ActivateRejectsExpiredDocument()
     var
         Item: Record Item;
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
     begin
@@ -282,8 +282,8 @@ codeunit 50551 "MSDS Test Document"
     procedure FindActiveDoesNotFallBackToOtherLanguage()
     var
         Item: Record Item;
-        DocA: Record "MSDS Document";
-        FoundDoc: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        FoundDoc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -294,17 +294,17 @@ codeunit 50551 "MSDS Test Document"
         MSDSTestLibrary.CreateItem(Item);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', DocA);
 
-        Assert.IsTrue(MSDSDocumentMgt.FindActiveDocument(Item."No.", LangA, FoundDoc), 'Document in its own language should be found.');
-        Assert.IsFalse(MSDSDocumentMgt.FindActiveDocument(Item."No.", LangB, FoundDoc), 'Document in another language must not be used.');
-        Assert.IsFalse(MSDSDocumentMgt.FindActiveDocument(Item."No.", '', FoundDoc), 'Blank language must find nothing.');
+        Assert.IsTrue(MSDSDocumentMgt.FindActiveVersion(Item."No.", LangA, FoundDoc), 'Document in its own language should be found.');
+        Assert.IsFalse(MSDSDocumentMgt.FindActiveVersion(Item."No.", LangB, FoundDoc), 'Document in another language must not be used.');
+        Assert.IsFalse(MSDSDocumentMgt.FindActiveVersion(Item."No.", '', FoundDoc), 'Blank language must find nothing.');
     end;
 
     [Test]
     procedure ExpiredDocumentIsNotFound()
     var
         Item: Record Item;
-        DocA: Record "MSDS Document";
-        FoundDoc: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        FoundDoc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         IsFound: Boolean;
@@ -318,7 +318,7 @@ codeunit 50551 "MSDS Test Document"
         DocA.Status := DocA.Status::Active;
         DocA.Modify();
 
-        IsFound := MSDSDocumentMgt.FindActiveDocument(Item."No.", LangA, FoundDoc);
+        IsFound := MSDSDocumentMgt.FindActiveVersion(Item."No.", LangA, FoundDoc);
 
         Assert.IsFalse(IsFound, 'Document should not be found.');
     end;
@@ -327,7 +327,7 @@ codeunit 50551 "MSDS Test Document"
     procedure DocumentWithoutValidUntilNeverExpires()
     var
         Item: Record Item;
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         LangA: Code[10];
         Expired: Boolean;
@@ -346,12 +346,12 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
-    procedure AutoVersionNumberingIncrementsPerItemAndLanguage()
+    procedure AutoVersionNumberingIncrementsPerSDSAndLanguage()
     var
         Item: Record Item;
-        Doc1: Record "MSDS Document";
-        Doc2: Record "MSDS Document";
-        DocOtherLang: Record "MSDS Document";
+        Doc1: Record "MSDS SDS Version";
+        Doc2: Record "MSDS SDS Version";
+        DocOtherLang: Record "MSDS SDS Version";
         LangA: Code[10];
         LangB: Code[10];
     begin
@@ -360,19 +360,19 @@ codeunit 50551 "MSDS Test Document"
         MSDSTestLibrary.CreateItem(Item);
 
         Doc1.Init();
-        Doc1.Validate("Item No.", Item."No.");
+        Doc1.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         Doc1.Validate("Language Code", LangA);
         Doc1.Insert(true);
-        Assert.AreEqual('V1', Doc1."Version No.", 'First document for item/language should be V1.');
+        Assert.AreEqual('V1', Doc1."Version No.", 'First document for SDS/language should be V1.');
 
         Doc2.Init();
-        Doc2.Validate("Item No.", Item."No.");
+        Doc2.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         Doc2.Validate("Language Code", LangA);
         Doc2.Insert(true);
-        Assert.AreEqual('V2', Doc2."Version No.", 'Second document for same item/language should be V2.');
+        Assert.AreEqual('V2', Doc2."Version No.", 'Second document for same SDS/language should be V2.');
 
         DocOtherLang.Init();
-        DocOtherLang.Validate("Item No.", Item."No.");
+        DocOtherLang.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         DocOtherLang.Validate("Language Code", LangB);
         DocOtherLang.Insert(true);
         Assert.AreEqual('V1', DocOtherLang."Version No.", 'First document for another language should start at V1.');
@@ -382,20 +382,20 @@ codeunit 50551 "MSDS Test Document"
     procedure ManualVersionNoIsPreserved()
     var
         Item: Record Item;
-        Doc1: Record "MSDS Document";
-        DocCustom: Record "MSDS Document";
+        Doc1: Record "MSDS SDS Version";
+        DocCustom: Record "MSDS SDS Version";
         LangA: Code[10];
     begin
         LangA := MSDSTestLibrary.GetTestLanguageCode();
         MSDSTestLibrary.CreateItem(Item);
 
         Doc1.Init();
-        Doc1.Validate("Item No.", Item."No.");
+        Doc1.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         Doc1.Validate("Language Code", LangA);
         Doc1.Insert(true);
 
         DocCustom.Init();
-        DocCustom.Validate("Item No.", Item."No.");
+        DocCustom.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         DocCustom.Validate("Version No.", '2.5');
         DocCustom.Validate("Language Code", LangA);
         DocCustom.Insert(true);
@@ -407,7 +407,7 @@ codeunit 50551 "MSDS Test Document"
     procedure CannotChangeLanguageOnActiveDocument()
     var
         Item: Record Item;
-        Doc: Record "MSDS Document";
+        Doc: Record "MSDS SDS Version";
         LangA: Code[10];
         LangB: Code[10];
     begin
@@ -422,11 +422,11 @@ codeunit 50551 "MSDS Test Document"
     end;
 
     [Test]
-    procedure CannotChangeItemOnActiveDocument()
+    procedure CannotChangeSDSOnActiveDocument()
     var
         Item1: Record Item;
         Item2: Record Item;
-        Doc: Record "MSDS Document";
+        Doc: Record "MSDS SDS Version";
         LangA: Code[10];
     begin
         LangA := MSDSTestLibrary.GetTestLanguageCode();
@@ -435,7 +435,7 @@ codeunit 50551 "MSDS Test Document"
 
         MSDSTestLibrary.CreateActiveDocument(Item1."No.", LangA, 'V1', Doc);
 
-        asserterror Doc.Validate("Item No.", Item2."No.");
+        asserterror Doc.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item2."No."));
         Assert.ExpectedError('Draft');
     end;
 
@@ -443,7 +443,7 @@ codeunit 50551 "MSDS Test Document"
     procedure CannotChangeVersionOnActiveDocument()
     var
         Item: Record Item;
-        Doc: Record "MSDS Document";
+        Doc: Record "MSDS SDS Version";
         LangA: Code[10];
     begin
         LangA := MSDSTestLibrary.GetTestLanguageCode();
@@ -459,8 +459,8 @@ codeunit 50551 "MSDS Test Document"
     procedure ModifyCannotCreateDuplicateActiveDocument()
     var
         Item: Record Item;
-        Doc1: Record "MSDS Document";
-        Doc2: Record "MSDS Document";
+        Doc1: Record "MSDS SDS Version";
+        Doc2: Record "MSDS SDS Version";
         LangA: Code[10];
         LangB: Code[10];
     begin
@@ -481,7 +481,7 @@ codeunit 50551 "MSDS Test Document"
     procedure CannotActivateDocumentWithoutLanguage()
     var
         Item: Record Item;
-        Doc: Record "MSDS Document";
+        Doc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
@@ -489,7 +489,7 @@ codeunit 50551 "MSDS Test Document"
         MSDSTestLibrary.CreateItem(Item);
 
         Doc.Init();
-        Doc.Validate("Item No.", Item."No.");
+        Doc.Validate("SDS No.", MSDSTestLibrary.GetItemSDSNo(Item."No."));
         Doc.Validate("Version No.", 'V1');
         Doc.Insert(true);
 
@@ -504,7 +504,7 @@ codeunit 50551 "MSDS Test Document"
     procedure CannotUploadFileToActiveDocument()
     var
         Item: Record Item;
-        Doc: Record "MSDS Document";
+        Doc: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;

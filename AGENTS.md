@@ -77,7 +77,7 @@ These rules apply to all code: AL, PowerShell and Python.
 - Give every `Label` a `Comment`. Labels that must not be translated (formats, file names, technical text) use the
   `Tok` suffix and `Locked = true`. A format string for `StrSubstNo` must be a label (AA0217).
 - Do not put an apostrophe in a label or tooltip. Rephrase the text instead.
-- Never use a magic number for a filter group in a page. Use `SetLockedItemFilter` and `GetLockedItemNo` in
+- Never use a magic number for a filter group in a page. Use `SetLockedSDSFilter` and `GetLockedSDSNo` in
   `MSDS Document Mgt`, or a named procedure like them.
 - Text from BC data that goes into the email HTML must go through `HtmlEncode` in `MSDS Email Builder`.
 - New ways to send or to store files are new values of the extensible enums `MSDS Sender Type` and

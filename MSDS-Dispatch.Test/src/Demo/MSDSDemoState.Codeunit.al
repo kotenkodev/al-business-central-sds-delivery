@@ -53,15 +53,15 @@ codeunit 50577 "MSDS Demo State"
 
     procedure GetDocuments(ScenarioCode: Code[10]) Result: Text
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         Status: Enum "MSDS Document Status";
         Ordinal: Integer;
     begin
-        MSDSDocument.SetFilter("Item No.", MSDSDemoData.DemoFilter(ScenarioCode));
+        SDSVersion.SetFilter("SDS No.", MSDSDemoData.DemoFilter(ScenarioCode));
         foreach Ordinal in Enum::"MSDS Document Status".Ordinals() do begin
             Status := Enum::"MSDS Document Status".FromInteger(Ordinal);
-            MSDSDocument.SetRange(Status, Status);
-            AppendCount(Result, Format(Status), MSDSDocument.Count());
+            SDSVersion.SetRange(Status, Status);
+            AppendCount(Result, Format(Status), SDSVersion.Count());
         end;
     end;
 

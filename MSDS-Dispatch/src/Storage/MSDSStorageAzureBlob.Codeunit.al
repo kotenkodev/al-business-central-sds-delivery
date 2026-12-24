@@ -12,7 +12,7 @@ codeunit 50546 "MSDS Storage Azure Blob" implements "MSDS File Storage"
         NoContentErr: Label 'Document %1 has no content.', Comment = '%1 = MSDS document entry number';
         BlobNameTok: Label 'msds-%1/%2-%3-%4', Locked = true;
 
-    procedure Store(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
+    procedure Store(var SDSVersion: Record "MSDS SDS Version"; FileName: Text; var InStr: InStream)
     var
         MSDSSetup: Record "MSDS Setup";
         AbsBlobClient: Codeunit "ABS Blob Client";
@@ -23,8 +23,8 @@ codeunit 50546 "MSDS Storage Azure Blob" implements "MSDS File Storage"
         MSDSSetup.GetSetup();
         InitBlobClient(AbsBlobClient, MSDSSetup);
 
-        OldBlobPath := MSDSDocument."External File Path";
-        BlobName := BuildBlobName(MSDSDocument, FileName);
+        OldBlobPath := SDSVersion."External File Path";
+        BlobName := BuildBlobName(SDSVersion, FileName);
 
         Response := AbsBlobClient.PutBlobBlockBlobStream(BlobName, InStr);
         if (not Response.IsSuccessful()) and IsContainerNotFoundError(Response) then begin
@@ -36,16 +36,16 @@ codeunit 50546 "MSDS Storage Azure Blob" implements "MSDS File Storage"
         if not Response.IsSuccessful() then
             Error(Response.GetError());
 
-        MSDSDocument."External File Path" := CopyStr(BlobName, 1, MaxStrLen(MSDSDocument."External File Path"));
-        MSDSDocument."File Name" := CopyStr(FileName, 1, MaxStrLen(MSDSDocument."File Name"));
-        Clear(MSDSDocument."File Content");
-        MSDSDocument.Modify();
+        SDSVersion."External File Path" := CopyStr(BlobName, 1, MaxStrLen(SDSVersion."External File Path"));
+        SDSVersion."File Name" := CopyStr(FileName, 1, MaxStrLen(SDSVersion."File Name"));
+        Clear(SDSVersion."File Content");
+        SDSVersion.Modify();
 
         if (OldBlobPath <> '') and (OldBlobPath <> BlobName) then
             DeleteBlobIgnoreNotFound(AbsBlobClient, OldBlobPath);
     end;
 
-    procedure Retrieve(MSDSDocument: Record "MSDS Document"; var TempBlob: Codeunit "Temp Blob")
+    procedure Retrieve(SDSVersion: Record "MSDS SDS Version"; var TempBlob: Codeunit "Temp Blob")
     var
         MSDSSetup: Record "MSDS Setup";
         AbsBlobClient: Codeunit "ABS Blob Client";
@@ -53,12 +53,12 @@ codeunit 50546 "MSDS Storage Azure Blob" implements "MSDS File Storage"
         BlobInStr: InStream;
         OutStr: OutStream;
     begin
-        if MSDSDocument."External File Path" = '' then
-            Error(NoContentErr, MSDSDocument."Entry No.");
+        if SDSVersion."External File Path" = '' then
+            Error(NoContentErr, SDSVersion."Entry No.");
 
         MSDSSetup.GetSetup();
         InitBlobClient(AbsBlobClient, MSDSSetup);
-        Response := AbsBlobClient.GetBlobAsStream(MSDSDocument."External File Path", BlobInStr);
+        Response := AbsBlobClient.GetBlobAsStream(SDSVersion."External File Path", BlobInStr);
 
         if not Response.IsSuccessful() then
             Error(Response.GetError());
@@ -67,39 +67,39 @@ codeunit 50546 "MSDS Storage Azure Blob" implements "MSDS File Storage"
         CopyStream(OutStr, BlobInStr);
     end;
 
-    procedure Exists(MSDSDocument: Record "MSDS Document"): Boolean
+    procedure Exists(SDSVersion: Record "MSDS SDS Version"): Boolean
     var
         MSDSSetup: Record "MSDS Setup";
         AbsBlobClient: Codeunit "ABS Blob Client";
     begin
-        if MSDSDocument."External File Path" = '' then
+        if SDSVersion."External File Path" = '' then
             exit(false);
 
         MSDSSetup.GetSetup();
         InitBlobClient(AbsBlobClient, MSDSSetup);
-        exit(AbsBlobClient.BlobExists(MSDSDocument."External File Path"));
+        exit(AbsBlobClient.BlobExists(SDSVersion."External File Path"));
     end;
 
-    procedure Remove(var MSDSDocument: Record "MSDS Document")
+    procedure Remove(var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSSetup: Record "MSDS Setup";
         AbsBlobClient: Codeunit "ABS Blob Client";
     begin
-        if MSDSDocument."External File Path" = '' then
+        if SDSVersion."External File Path" = '' then
             exit;
 
         MSDSSetup.GetSetup();
         InitBlobClient(AbsBlobClient, MSDSSetup);
-        DeleteBlobIgnoreNotFound(AbsBlobClient, MSDSDocument."External File Path");
+        DeleteBlobIgnoreNotFound(AbsBlobClient, SDSVersion."External File Path");
 
-        MSDSDocument."File Name" := '';
-        MSDSDocument."External File Path" := '';
-        MSDSDocument.Modify();
+        SDSVersion."File Name" := '';
+        SDSVersion."External File Path" := '';
+        SDSVersion.Modify();
     end;
 
-    local procedure BuildBlobName(MSDSDocument: Record "MSDS Document"; FileName: Text): Text
+    local procedure BuildBlobName(SDSVersion: Record "MSDS SDS Version"; FileName: Text): Text
     begin
-        exit(StrSubstNo(BlobNameTok, MSDSDocument."Entry No.", MSDSDocument."Language Code", MSDSDocument."Version No.", FileName));
+        exit(StrSubstNo(BlobNameTok, SDSVersion."Entry No.", SDSVersion."Language Code", SDSVersion."Version No.", FileName));
     end;
 
     local procedure IsContainerNotFoundError(Response: Codeunit "ABS Operation Response"): Boolean

@@ -70,10 +70,10 @@ page 50543 "MSDS Activities"
 
                     trigger OnDrillDown()
                     var
-                        MSDSDocument: Record "MSDS Document";
+                        SDSVersion: Record "MSDS SDS Version";
                     begin
-                        MSDSDocument.SetRange(Status, MSDSDocument.Status::Expired);
-                        Page.Run(Page::"MSDS Document List", MSDSDocument);
+                        SDSVersion.SetRange(Status, SDSVersion.Status::Expired);
+                        Page.Run(Page::"MSDS SDS Version List", SDSVersion);
                     end;
                 }
                 field("Expiring Soon MSDS"; ExpiringSoonCount)
@@ -85,10 +85,10 @@ page 50543 "MSDS Activities"
 
                     trigger OnDrillDown()
                     var
-                        MSDSDocument: Record "MSDS Document";
+                        SDSVersion: Record "MSDS SDS Version";
                     begin
-                        FilterExpiringSoon(MSDSDocument);
-                        Page.Run(Page::"MSDS Document List", MSDSDocument);
+                        FilterExpiringSoon(SDSVersion);
+                        Page.Run(Page::"MSDS SDS Version List", SDSVersion);
                     end;
                 }
             }
@@ -114,16 +114,16 @@ page 50543 "MSDS Activities"
     trigger OnAfterGetRecord()
     var
         Dispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
     begin
         FilterSentToday(Dispatch);
         Dispatch.ReadIsolation := IsolationLevel::ReadUncommitted;
         SentTodayCount := Dispatch.Count();
 
-        FilterExpiringSoon(MSDSDocument);
-        MSDSDocument.ReadIsolation := IsolationLevel::ReadUncommitted;
-        ExpiringSoonCount := MSDSDocument.Count();
+        FilterExpiringSoon(SDSVersion);
+        SDSVersion.ReadIsolation := IsolationLevel::ReadUncommitted;
+        ExpiringSoonCount := SDSVersion.Count();
 
         QueuedStyle := 'None';
         if MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime()) then
@@ -139,13 +139,13 @@ page 50543 "MSDS Activities"
         Dispatch.SetRange("Sent At", CreateDateTime(Today(), 0T), CreateDateTime(Today(), 235959.999T));
     end;
 
-    local procedure FilterExpiringSoon(var MSDSDocument: Record "MSDS Document")
+    local procedure FilterExpiringSoon(var SDSVersion: Record "MSDS SDS Version")
     var
         MSDSSetup: Record "MSDS Setup";
     begin
         MSDSSetup.GetSetup();
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
-        MSDSDocument.SetRange("Valid Until", Today(), Today() + MSDSSetup."Warning Days");
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.SetRange("Valid Until", Today(), Today() + MSDSSetup."Warning Days");
     end;
 
     local procedure GetAlertStyle(CountValue: Integer; AlertStyle: Text): Text

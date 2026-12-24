@@ -87,14 +87,14 @@ codeunit 50571 "MSDS Test Recovery"
     var
         FirstItem: Record Item;
         SecondItem: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         SalesInvoiceLine: Record "Sales Invoice Line";
         InvNo: Code[20];
     begin
         ConfigureSender();
         MSDSTestLibrary.CreateMSDSItem(SecondItem, true);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 2, FirstItem, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 2, FirstItem, SDSVersion);
         SalesInvoiceLine.Get(InvNo, 20000);
         SalesInvoiceLine."No." := SecondItem."No.";
         SalesInvoiceLine.Modify();
@@ -170,11 +170,11 @@ codeunit 50571 "MSDS Test Recovery"
 
     local procedure CreateDispatch(var Item: Record Item; WithDocument: Boolean; var MSDSDispatch: Record "MSDS Dispatch")
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         InvNo: Code[20];
     begin
         ConfigureSender();
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'old@example.com', true, WithDocument, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'old@example.com', true, WithDocument, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
@@ -183,11 +183,11 @@ codeunit 50571 "MSDS Test Recovery"
 
     local procedure ActivateNewDocument(ItemNo: Code[20]; LanguageCode: Code[10])
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
     begin
-        MSDSTestLibrary.CreateDocument(ItemNo, LanguageCode, MSDSDocument);
-        MSDSDocumentMgt.Activate(MSDSDocument);
+        MSDSTestLibrary.CreateDocument(ItemNo, LanguageCode, SDSVersion);
+        MSDSDocumentMgt.Activate(SDSVersion);
     end;
 
     local procedure SetCustomerEmail(CustomerNo: Code[20]; Email: Text[80])

@@ -27,7 +27,7 @@ query 50518 "MSDS Received Documents"
                 DataItemTableFilter = "Line Status" = const(Ready);
                 SqlJoinType = InnerJoin;
 
-                column(DocumentEntryNo; "MSDS Document Entry No.")
+                column(DocumentEntryNo; "SDS Version Entry No.")
                 {
                 }
                 column(SentLines)

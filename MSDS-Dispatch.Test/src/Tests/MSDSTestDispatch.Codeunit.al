@@ -20,11 +20,11 @@ codeunit 50552 "MSDS Test Dispatch"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 3, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 3, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
@@ -39,7 +39,7 @@ codeunit 50552 "MSDS Test Dispatch"
         MSDSDispatchLine.FindFirst();
         Assert.AreEqual(Item."No.", MSDSDispatchLine."Item No.", 'Dispatch line should reference the chemical item.');
         Assert.AreEqual(MSDSDispatchLine."Line Status"::Ready, MSDSDispatchLine."Line Status", 'Line status should be Ready.');
-        Assert.AreEqual(MSDSDocument."Entry No.", MSDSDispatchLine."MSDS Document Entry No.", 'Line should link to Active MSDS.');
+        Assert.AreEqual(SDSVersion."Entry No.", MSDSDispatchLine."SDS Version Entry No.", 'Line should link to Active MSDS.');
     end;
 
     [Test]
@@ -47,12 +47,12 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         SalesInvoiceHeader: Record "Sales Invoice Header";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
         SalesInvoiceHeader.Get(InvNo);
         SalesInvoiceHeader."Order No." := 'SO-1001';
         SalesInvoiceHeader."External Document No." := 'PO-CUST-77';
@@ -71,11 +71,11 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', false, false, 2, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', false, false, 2, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
@@ -89,11 +89,11 @@ codeunit 50552 "MSDS Test Dispatch"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
@@ -107,7 +107,7 @@ codeunit 50552 "MSDS Test Dispatch"
         Assert.RecordCount(MSDSDispatchLine, 1);
         MSDSDispatchLine.FindFirst();
         Assert.AreEqual(MSDSDispatchLine."Line Status"::Missing, MSDSDispatchLine."Line Status", 'Line status should be Missing.');
-        Assert.AreEqual(0, MSDSDispatchLine."MSDS Document Entry No.", 'Missing line should have Document Entry No. = 0.');
+        Assert.AreEqual(0, MSDSDispatchLine."SDS Version Entry No.", 'Missing line should have Document Entry No. = 0.');
     end;
 
     [Test]
@@ -115,11 +115,11 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, '', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, '', true, true, 1, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
@@ -135,11 +135,11 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
@@ -153,11 +153,11 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(false, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(false, 'customer@example.com', true, true, 1, Item, SDSVersion);
 
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
 
@@ -170,11 +170,11 @@ codeunit 50552 "MSDS Test Dispatch"
     var
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSSalesSubscribers: Codeunit "MSDS Sales Subscribers";
         InvNo: Code[20];
     begin
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, true, 1, Item, SDSVersion);
 
         MSDSSalesSubscribers.HandleAfterPostSalesDoc(InvNo, true);
 

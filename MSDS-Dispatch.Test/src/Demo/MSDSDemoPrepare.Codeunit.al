@@ -95,6 +95,10 @@ codeunit 50576 "MSDS Demo Prepare"
                 PrepareRealEmail();
             '26':
                 PrepareManualSend();
+            '27':
+                PrepareSharedSDS();
+            '28':
+                PrepareItemWithoutSDS();
             else
                 Error(UnknownScenarioErr, ScenarioCode);
         end;
@@ -200,10 +204,10 @@ codeunit 50576 "MSDS Demo Prepare"
 
     local procedure PrepareLanguages()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         ItemWithActiveDocument('A');
-        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.German(), '1.0', Today() - 30, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.German(), '1.0', Today() - 30, SDSVersion);
         SetCustomerInCountry('C1', MSDSDemoData.GermanCountry());
         SetCustomerInCountry('C2', MSDSDemoData.UkrainianCountry());
         PostInvoice('INV1', 'C1', 'A');
@@ -219,7 +223,7 @@ codeunit 50576 "MSDS Demo Prepare"
 
     local procedure PrepareDocumentList()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         ItemWithActiveDocument('A');
 
@@ -231,30 +235,30 @@ codeunit 50576 "MSDS Demo Prepare"
 
         ItemWithActiveDocument('D');
         SetValidUntil('D', Today() - 20);
-        MSDSDocument.SetRange("Item No.", No('D'));
-        MSDSDocument.ModifyAll(Status, MSDSDocument.Status::Expired);
+        SDSVersion.SetRange("SDS No.", No('D'));
+        SDSVersion.ModifyAll(Status, SDSVersion.Status::Expired);
 
         ItemWithDraftDocument('E');
 
         ItemWithActiveDocument('F');
-        MSDSDemoData.CreateActiveDocument(No('F'), MSDSDemoData.English(), '2.0', Today() - 1, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No('F'), MSDSDemoData.English(), '2.0', Today() - 1, SDSVersion);
     end;
 
     local procedure PrepareVersionHistory()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         ItemWithActiveDocument('A');
-        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '2.0', Today() - 20, MSDSDocument);
-        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '3.0', Today() - 10, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '2.0', Today() - 20, SDSVersion);
+        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '3.0', Today() - 10, SDSVersion);
     end;
 
     local procedure PrepareRevisionDates()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         SetItem('A', true);
-        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '2.0', Today() - 10, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.English(), '2.0', Today() - 10, SDSVersion);
         CreateDraft('A', '3.0', 0D);
         CreateDraft('A', '4.0', Today() - 20);
         CreateDraft('A', '5.0', Today() - 10);
@@ -263,10 +267,10 @@ codeunit 50576 "MSDS Demo Prepare"
 
     local procedure PrepareNewVersion()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         ItemWithActiveDocument('A');
-        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.German(), '1.0', Today() - 30, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No('A'), MSDSDemoData.German(), '1.0', Today() - 30, SDSVersion);
         SetCustomer('C1');
         SetCustomer('C2');
         SetCustomerInCountry('C3', MSDSDemoData.GermanCountry());
@@ -281,10 +285,10 @@ codeunit 50576 "MSDS Demo Prepare"
 
     local procedure PrepareDocumentWithoutFile()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         SetItem('A', true);
-        MSDSDemoData.CreateDraftDocument(No('A'), MSDSDemoData.English(), '1.0', Today() - 1, false, MSDSDocument);
+        MSDSDemoData.CreateDraftDocument(No('A'), MSDSDemoData.English(), '1.0', Today() - 1, false, SDSVersion);
     end;
 
     local procedure PrepareTwoInvoices()
@@ -379,6 +383,46 @@ codeunit 50576 "MSDS Demo Prepare"
         PostSentInvoice('INV1', 'C1', 'A');
     end;
 
+    local procedure PrepareSharedSDS()
+    var
+        SalesHeader: Record "Sales Header";
+        SDSVersion: Record "MSDS SDS Version";
+        ItemSuffix: Code[5];
+    begin
+        MSDSDemoData.CreateSDS(No('S'), 'MSDS Demo: product group');
+        MSDSDemoData.CreateActiveDocument(No('S'), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
+        SetCustomer('C1');
+        CreateInvoice('INV1', 'C1', SalesHeader);
+        foreach ItemSuffix in ItemSuffixes() do begin
+            SetItemOnly(ItemSuffix, true);
+            MSDSDemoData.LinkItem(No(ItemSuffix), No('S'));
+            AddLine(SalesHeader, ItemSuffix, 1, 1);
+        end;
+        MSDSDemoData.PostSalesDocument(SalesHeader);
+        SetDispatchStatus('C1', "MSDS Dispatch Status"::Sent);
+        CreateDraft('S', '2.0', Today() - 1);
+    end;
+
+    local procedure ItemSuffixes() Suffixes: List of [Code[5]]
+    begin
+        Suffixes.Add('A');
+        Suffixes.Add('B');
+        Suffixes.Add('C');
+    end;
+
+    local procedure PrepareItemWithoutSDS()
+    var
+        SDSVersion: Record "MSDS SDS Version";
+    begin
+        SetItemOnly('A', true);
+        MSDSDemoData.CreateSDS(No('S1'), 'MSDS Demo: component 1');
+        MSDSDemoData.CreateActiveDocument(No('S1'), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
+        MSDSDemoData.CreateSDS(No('S2'), 'MSDS Demo: component 2');
+        MSDSDemoData.CreateActiveDocument(No('S2'), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
+        SetCustomer('C1');
+        PostInvoice('INV1', 'C1', 'A');
+    end;
+
     local procedure No(Suffix: Code[5]): Code[20]
     begin
         exit(MSDSDemoData.DemoNo(CurrentCode, Suffix));
@@ -390,7 +434,17 @@ codeunit 50576 "MSDS Demo Prepare"
         exit(LowerCase(No(Suffix)) + '@example.com');
     end;
 
+    // A chemical gets its own SDS with the number of the item.
     local procedure SetItem(Suffix: Code[5]; MSDSRequired: Boolean)
+    begin
+        SetItemOnly(Suffix, MSDSRequired);
+        if not MSDSRequired then
+            exit;
+        MSDSDemoData.CreateSDS(No(Suffix), 'MSDS Demo: chemical ' + Suffix);
+        MSDSDemoData.LinkItem(No(Suffix), No(Suffix));
+    end;
+
+    local procedure SetItemOnly(Suffix: Code[5]; MSDSRequired: Boolean)
     begin
         if MSDSRequired then
             MSDSDemoData.SetItem(No(Suffix), 'MSDS Demo: chemical ' + Suffix, true)
@@ -400,10 +454,10 @@ codeunit 50576 "MSDS Demo Prepare"
 
     local procedure ItemWithActiveDocument(Suffix: Code[5])
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         SetItem(Suffix, true);
-        MSDSDemoData.CreateActiveDocument(No(Suffix), MSDSDemoData.English(), '1.0', Today() - 30, MSDSDocument);
+        MSDSDemoData.CreateActiveDocument(No(Suffix), MSDSDemoData.English(), '1.0', Today() - 30, SDSVersion);
     end;
 
     local procedure ItemWithDraftDocument(Suffix: Code[5])
@@ -412,20 +466,20 @@ codeunit 50576 "MSDS Demo Prepare"
         CreateDraft(Suffix, '1.0', Today() - 5);
     end;
 
-    local procedure CreateDraft(ItemSuffix: Code[5]; VersionNo: Code[20]; RevisionDate: Date)
+    local procedure CreateDraft(SDSSuffix: Code[5]; VersionNo: Code[20]; RevisionDate: Date)
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDemoData.CreateDraftDocument(No(ItemSuffix), MSDSDemoData.English(), VersionNo, RevisionDate, true, MSDSDocument);
+        MSDSDemoData.CreateDraftDocument(No(SDSSuffix), MSDSDemoData.English(), VersionNo, RevisionDate, true, SDSVersion);
     end;
 
     local procedure SetValidUntil(ItemSuffix: Code[5]; ValidUntil: Date)
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        MSDSDocument.SetRange("Item No.", No(ItemSuffix));
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
-        MSDSDocument.ModifyAll("Valid Until", ValidUntil);
+        SDSVersion.SetRange("SDS No.", No(ItemSuffix));
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.ModifyAll("Valid Until", ValidUntil);
     end;
 
     local procedure SetCustomer(Suffix: Code[5])

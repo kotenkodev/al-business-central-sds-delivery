@@ -92,10 +92,10 @@ page 50560 "MSDS Demo Data"
 
                     trigger OnDrillDown()
                     var
-                        MSDSDocument: Record "MSDS Document";
+                        SDSVersion: Record "MSDS SDS Version";
                     begin
-                        MSDSDocument.SetFilter("Item No.", ScenarioFilter());
-                        Page.Run(Page::"MSDS Document List", MSDSDocument);
+                        SDSVersion.SetFilter("SDS No.", ScenarioFilter());
+                        Page.Run(Page::"MSDS SDS Version List", SDSVersion);
                     end;
                 }
                 field(Result; Rec.Result)

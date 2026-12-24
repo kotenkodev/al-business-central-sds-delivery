@@ -55,16 +55,16 @@ codeunit 50578 "MSDS Test Demo Data"
     [Test]
     procedure NewVersionScenarioHasTwoRecipients()
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         MSDSDemoPrepare.Prepare('14');
-        MSDSDocument.SetRange("Item No.", MSDSDemoData.DemoNo('14', 'A'));
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Draft);
-        MSDSDocument.FindFirst();
+        SDSVersion.SetRange("SDS No.", MSDSDemoData.DemoNo('14', 'A'));
+        SDSVersion.SetRange(Status, SDSVersion.Status::Draft);
+        SDSVersion.FindFirst();
 
-        Assert.AreEqual(2, MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument), 'The scenario text promises 2 customers.');
+        Assert.AreEqual(2, MSDSDispatchMgt.CountUpdateRecipients(SDSVersion), 'The scenario text promises 2 customers.');
     end;
 
     [Test]
@@ -111,18 +111,18 @@ codeunit 50578 "MSDS Test Demo Data"
     procedure DeletingDemoDataLeavesOtherDataAlone()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.EnsureMSDSEnabled();
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', MSDSDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
         MSDSDemoPrepare.Prepare('12');
 
         MSDSDemoPrepare.DeleteAll();
 
         Assert.AreEqual('', GetState('12'), 'The demo data must be deleted.');
         Assert.IsFalse(Item.Get(MSDSDemoData.DemoNo('12', 'A')), 'A demo item without entries must be deleted.');
-        Assert.IsTrue(MSDSDocument.Get(MSDSDocument."Entry No."), 'Other documents must stay.');
+        Assert.IsTrue(SDSVersion.Get(SDSVersion."Entry No."), 'Other documents must stay.');
     end;
 
     [Test]
@@ -225,5 +225,7 @@ codeunit 50578 "MSDS Test Demo Data"
         ExpectedStates.Add('24', 'To post: 1. Dispatches: Queued 1. Documents: Active 1.');
         ExpectedStates.Add('25', 'Dispatches: Queued 1. Documents: Active 2.');
         ExpectedStates.Add('26', 'Dispatches: Sent 1. Documents: Active 2.');
+        ExpectedStates.Add('27', 'Dispatches: Sent 1. Documents: Draft 1, Active 1.');
+        ExpectedStates.Add('28', 'Dispatches: Failed 1. Documents: Active 2.');
     end;
 }

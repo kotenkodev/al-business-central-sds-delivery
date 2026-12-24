@@ -8,22 +8,22 @@ codeunit 50539 "MSDS Storage External" implements "MSDS File Storage"
     var
         NotImplementedErr: Label 'External file storage is not implemented yet.', Comment = 'Error when External storage provider is selected.';
 
-    procedure Store(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
+    procedure Store(var SDSVersion: Record "MSDS SDS Version"; FileName: Text; var InStr: InStream)
     begin
         Error(NotImplementedErr);
     end;
 
-    procedure Retrieve(MSDSDocument: Record "MSDS Document"; var TempBlob: Codeunit "Temp Blob")
+    procedure Retrieve(SDSVersion: Record "MSDS SDS Version"; var TempBlob: Codeunit "Temp Blob")
     begin
         Error(NotImplementedErr);
     end;
 
-    procedure Exists(MSDSDocument: Record "MSDS Document"): Boolean
+    procedure Exists(SDSVersion: Record "MSDS SDS Version"): Boolean
     begin
         Error(NotImplementedErr);
     end;
 
-    procedure Remove(var MSDSDocument: Record "MSDS Document")
+    procedure Remove(var SDSVersion: Record "MSDS SDS Version")
     begin
         Error(NotImplementedErr);
     end;

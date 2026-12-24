@@ -16,12 +16,17 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
                 field("MSDS Required"; Rec."MSDS Required")
                 {
                     ApplicationArea = All;
-                    ToolTip = 'Specifies whether an MSDS document is required for this item.';
+                    ToolTip = 'Specifies whether customers who buy this item must get a Safety Data Sheet.';
                 }
-                field("MSDS Active Documents"; Rec."MSDS Active Documents")
+                field("MSDS SDS Count"; Rec."MSDS SDS Count")
                 {
                     ApplicationArea = All;
-                    ToolTip = 'Specifies how many active MSDS documents the item has.';
+                    ToolTip = 'Specifies how many Safety Data Sheets are linked to the item.';
+
+                    trigger OnDrillDown()
+                    begin
+                        ShowSafetyDataSheets();
+                    end;
                 }
             }
         }
@@ -31,19 +36,16 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
     {
         addlast(Navigation)
         {
-            action("MSDS Documents")
+            action("MSDS Safety Data Sheets")
             {
                 ApplicationArea = All;
-                Caption = 'MSDS Documents';
+                Caption = 'Safety Data Sheets';
                 Image = Document;
-                ToolTip = 'Opens the MSDS Document List filtered by the current item.';
+                ToolTip = 'Shows the Safety Data Sheets of this item. You can link another one or create a new one.';
 
                 trigger OnAction()
-                var
-                    MSDSDocumentList: Page "MSDS Document List";
                 begin
-                    MSDSDocumentList.SetItemNo(Rec."No.");
-                    MSDSDocumentList.Run();
+                    ShowSafetyDataSheets();
                 end;
             }
             action("MSDS Dispatches")
@@ -62,4 +64,12 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
             }
         }
     }
+
+    local procedure ShowSafetyDataSheets()
+    var
+        MSDSItemSDS: Page "MSDS Item SDS";
+    begin
+        MSDSItemSDS.SetItemNo(Rec."No.");
+        MSDSItemSDS.Run();
+    end;
 }

@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Documents;
 
+using Microsoft.Inventory.Item;
 using MsdsDispatch.Dispatch;
 using MsdsDispatch.Setup;
 using MsdsDispatch.Storage;
@@ -11,7 +12,8 @@ codeunit 50520 "MSDS Document Mgt"
     InherentEntitlements = X;
     Permissions =
         tabledata "MSDS Setup" = RM,
-        tabledata "MSDS Document" = RIM;
+        tabledata "MSDS Item SDS" = R,
+        tabledata "MSDS SDS Version" = RIM;
 
     var
         CannotActivateExpiredErr: Label 'Cannot activate an expired MSDS document.', Comment = 'Error when trying to activate an MSDS document whose Valid Until date is in the past.';
@@ -24,28 +26,28 @@ codeunit 50520 "MSDS Document Mgt"
         FileTooLargeErr: Label 'File size exceeds the maximum allowed limit of %1 MB.', Comment = '%1 = Max File Size (MB)';
         UploadTitleLbl: Label 'Select MSDS PDF File', Comment = 'Dialog title when uploading an MSDS PDF file.';
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
-        ActivateSendsUpdatesTxt: Label 'Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.', Comment = '%1 = Item No., %2 = number of customers';
+        ActivateSendsUpdatesTxt: Label 'Activating this document sends the updated Safety Data Sheet %1 to %2 customers who received its items in the last 12 months.', Comment = '%1 = SDS No., %2 = number of customers';
         ActivateRetriesTxt: Label 'Failed dispatches that wait for this document and will be retried: %1.', Comment = '%1 = number of dispatches';
         ContinueQst: Label '%1\\Do you want to continue?', Comment = '%1 = what activating the document does';
 
     /// <summary>
     /// Returns false when the user cancels: the document then stays as it was and no update is sent.
     /// </summary>
-    procedure ActivateWithConfirmation(var MSDSDocument: Record "MSDS Document"): Boolean
+    procedure ActivateWithConfirmation(var SDSVersion: Record "MSDS SDS Version"): Boolean
     var
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         RecipientCount: Integer;
         WaitingCount: Integer;
         EffectText: Text;
     begin
-        CheckCanActivate(MSDSDocument);
+        CheckCanActivate(SDSVersion);
         if GuiAllowed() then begin
-            if HasOtherItemDocuments(MSDSDocument) then
-                RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(MSDSDocument);
+            if HasOtherVersions(SDSVersion) then
+                RecipientCount := MSDSDispatchMgt.CountUpdateRecipients(SDSVersion);
             if RecipientCount > 0 then
-                EffectText := StrSubstNo(ActivateSendsUpdatesTxt, MSDSDocument."Item No.", RecipientCount);
+                EffectText := StrSubstNo(ActivateSendsUpdatesTxt, SDSVersion."SDS No.", RecipientCount);
 
-            WaitingCount := MSDSDispatchMgt.CountDispatchesWaitingForDocument(MSDSDocument);
+            WaitingCount := MSDSDispatchMgt.CountDispatchesWaitingForDocument(SDSVersion);
             if WaitingCount > 0 then begin
                 if EffectText <> '' then
                     EffectText += '\\';
@@ -56,25 +58,25 @@ codeunit 50520 "MSDS Document Mgt"
                 if not Confirm(StrSubstNo(ContinueQst, EffectText), false) then
                     exit(false);
         end;
-        Activate(MSDSDocument);
+        Activate(SDSVersion);
         exit(true);
     end;
 
-    procedure Activate(var MSDSDocument: Record "MSDS Document")
+    procedure Activate(var SDSVersion: Record "MSDS SDS Version")
     var
-        OtherDoc: Record "MSDS Document";
+        OtherDoc: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
-        HasExistingItemDocs: Boolean;
+        HasEarlierVersions: Boolean;
     begin
-        CheckCanActivate(MSDSDocument);
+        CheckCanActivate(SDSVersion);
 
-        // The first document of an item replaces nothing, so it sends no updates.
-        HasExistingItemDocs := HasOtherItemDocuments(MSDSDocument);
+        // The first version of an SDS replaces nothing, so it sends no updates.
+        HasEarlierVersions := HasOtherVersions(SDSVersion);
 
-        OtherDoc.SetRange("Item No.", MSDSDocument."Item No.");
-        OtherDoc.SetRange("Language Code", MSDSDocument."Language Code");
+        OtherDoc.SetRange("SDS No.", SDSVersion."SDS No.");
+        OtherDoc.SetRange("Language Code", SDSVersion."Language Code");
         OtherDoc.SetFilter("Status", '%1|%2', OtherDoc.Status::Active, OtherDoc.Status::Expired);
-        OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+        OtherDoc.SetFilter("Entry No.", '<>%1', SDSVersion."Entry No.");
         OtherDoc.SetLoadFields("Entry No.", Status);
 
         if OtherDoc.FindSet() then
@@ -83,133 +85,230 @@ codeunit 50520 "MSDS Document Mgt"
             until OtherDoc.Next() = 0;
         OtherDoc.ModifyAll(Status, OtherDoc.Status::Superseded);
 
-        MSDSDocument.Status := MSDSDocument.Status::Active;
-        MSDSDocument."Activated By" := CopyStr(UserId(), 1, MaxStrLen(MSDSDocument."Activated By"));
-        MSDSDocument."Activated At" := CurrentDateTime();
-        MSDSDocument.Modify();
+        SDSVersion.Status := SDSVersion.Status::Active;
+        SDSVersion."Activated By" := CopyStr(UserId(), 1, MaxStrLen(SDSVersion."Activated By"));
+        SDSVersion."Activated At" := CurrentDateTime();
+        SDSVersion.Modify();
 
-        if HasExistingItemDocs then
-            MSDSDispatchMgt.CreateUpdateDispatches(MSDSDocument);
-        MSDSDispatchMgt.RetryDispatchesWaitingForDocument(MSDSDocument);
+        if HasEarlierVersions then
+            MSDSDispatchMgt.CreateUpdateDispatches(SDSVersion);
+        MSDSDispatchMgt.RetryDispatchesWaitingForDocument(SDSVersion);
     end;
 
-    local procedure CheckCanActivate(MSDSDocument: Record "MSDS Document")
+    local procedure CheckCanActivate(SDSVersion: Record "MSDS SDS Version")
     var
-        ReplacedDocument: Record "MSDS Document";
+        ReplacedDocument: Record "MSDS SDS Version";
         Storage: Interface "MSDS File Storage";
     begin
-        if not (MSDSDocument.Status in [MSDSDocument.Status::Draft, MSDSDocument.Status::Expired]) then
-            Error(CannotActivateStatusErr, MSDSDocument.Status);
-        MSDSDocument.TestField("Item No.");
-        MSDSDocument.TestField("Language Code");
-        MSDSDocument.TestField("Version No.");
-        MSDSDocument.TestField("Revision Date");
-        if IsExpired(MSDSDocument) then
+        if not (SDSVersion.Status in [SDSVersion.Status::Draft, SDSVersion.Status::Expired]) then
+            Error(CannotActivateStatusErr, SDSVersion.Status);
+        SDSVersion.TestField("SDS No.");
+        SDSVersion.TestField("Language Code");
+        SDSVersion.TestField("Version No.");
+        SDSVersion.TestField("Revision Date");
+        if IsExpired(SDSVersion) then
             Error(CannotActivateExpiredErr);
 
-        ReplacedDocument.SetRange("Item No.", MSDSDocument."Item No.");
-        ReplacedDocument.SetRange("Language Code", MSDSDocument."Language Code");
+        ReplacedDocument.SetRange("SDS No.", SDSVersion."SDS No.");
+        ReplacedDocument.SetRange("Language Code", SDSVersion."Language Code");
         ReplacedDocument.SetFilter(Status, '%1|%2', ReplacedDocument.Status::Active, ReplacedDocument.Status::Expired);
-        ReplacedDocument.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
-        ReplacedDocument.SetFilter("Revision Date", '>%1', MSDSDocument."Revision Date");
+        ReplacedDocument.SetFilter("Entry No.", '<>%1', SDSVersion."Entry No.");
+        ReplacedDocument.SetFilter("Revision Date", '>%1', SDSVersion."Revision Date");
         ReplacedDocument.SetLoadFields("Revision Date", "Version No.");
         if ReplacedDocument.FindFirst() then
-            Error(OlderRevisionErr, MSDSDocument."Revision Date", ReplacedDocument."Revision Date", ReplacedDocument."Version No.");
+            Error(OlderRevisionErr, SDSVersion."Revision Date", ReplacedDocument."Revision Date", ReplacedDocument."Version No.");
 
-        Storage := MSDSDocument."Storage Type";
-        if not Storage.Exists(MSDSDocument) then
+        Storage := SDSVersion."Storage Type";
+        if not Storage.Exists(SDSVersion) then
             Error(NoFileAttachedErr);
     end;
 
-    local procedure HasOtherItemDocuments(MSDSDocument: Record "MSDS Document"): Boolean
+    local procedure HasOtherVersions(SDSVersion: Record "MSDS SDS Version"): Boolean
     var
-        OtherDoc: Record "MSDS Document";
+        OtherDoc: Record "MSDS SDS Version";
     begin
-        OtherDoc.SetRange("Item No.", MSDSDocument."Item No.");
+        OtherDoc.SetRange("SDS No.", SDSVersion."SDS No.");
         OtherDoc.SetFilter(Status, '%1|%2|%3', OtherDoc.Status::Active, OtherDoc.Status::Expired, OtherDoc.Status::Superseded);
-        OtherDoc.SetFilter("Entry No.", '<>%1', MSDSDocument."Entry No.");
+        OtherDoc.SetFilter("Entry No.", '<>%1', SDSVersion."Entry No.");
         exit(not OtherDoc.IsEmpty());
     end;
 
-    procedure IsExpired(MSDSDocument: Record "MSDS Document"): Boolean
+    procedure IsExpired(SDSVersion: Record "MSDS SDS Version"): Boolean
     begin
-        exit((MSDSDocument."Valid Until" <> 0D) and (MSDSDocument."Valid Until" < Today()));
+        exit((SDSVersion."Valid Until" <> 0D) and (SDSVersion."Valid Until" < Today()));
     end;
 
-    procedure IsExpiringSoon(MSDSDocument: Record "MSDS Document"): Boolean
+    procedure IsExpiringSoon(SDSVersion: Record "MSDS SDS Version"): Boolean
     var
         MSDSSetup: Record "MSDS Setup";
     begin
         MSDSSetup.GetSetup();
-        exit((MSDSDocument."Valid Until" <> 0D) and (not IsExpired(MSDSDocument)) and (MSDSDocument."Valid Until" <= Today() + MSDSSetup."Warning Days"));
+        exit((SDSVersion."Valid Until" <> 0D) and (not IsExpired(SDSVersion)) and (SDSVersion."Valid Until" <= Today() + MSDSSetup."Warning Days"));
     end;
 
-    procedure FindActiveDocument(ItemNo: Code[20]; LanguageCode: Code[10]; var MSDSDocument: Record "MSDS Document"): Boolean
+    procedure FindActiveVersion(SDSNo: Code[20]; LanguageCode: Code[10]; var SDSVersion: Record "MSDS SDS Version"): Boolean
     begin
         // No fallback to another language: REACH requires the language of the country of delivery.
         if LanguageCode = '' then
             exit(false);
 
-        MSDSDocument.Reset();
-        MSDSDocument.SetRange("Item No.", ItemNo);
-        MSDSDocument.SetRange("Language Code", LanguageCode);
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
-        if MSDSDocument.FindFirst() then
-            exit(not IsExpired(MSDSDocument));
+        SDSVersion.Reset();
+        SDSVersion.SetRange("SDS No.", SDSNo);
+        SDSVersion.SetRange("Language Code", LanguageCode);
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        if SDSVersion.FindFirst() then
+            exit(not IsExpired(SDSVersion));
         exit(false);
     end;
 
-    procedure FindActiveDocuments(ItemNos: List of [Code[20]]; LanguageCode: Code[10]; var TempMSDSDocument: Record "MSDS Document" temporary)
+    /// <summary>
+    /// Returns the SDS of each item. An item without an SDS gets one record with an empty SDS No.
+    /// </summary>
+    procedure FindItemSDS(ItemNos: List of [Code[20]]; var TempItemSDS: Record "MSDS Item SDS" temporary)
     var
-        MSDSDocument: Record "MSDS Document";
-        ItemFilter: Text;
-        ItemNoText: Text;
+        ItemSDS: Record "MSDS Item SDS";
         ItemNo: Code[20];
     begin
-        TempMSDSDocument.Reset();
-        TempMSDSDocument.DeleteAll();
-
-        if (LanguageCode = '') or (ItemNos.Count() = 0) then
+        TempItemSDS.Reset();
+        TempItemSDS.DeleteAll();
+        if ItemNos.Count() = 0 then
             exit;
 
-        foreach ItemNo in ItemNos do begin
-            ItemNoText := ItemNo;
-            if ItemFilter <> '' then
-                ItemFilter += '|';
-            ItemFilter += '''' + ItemNoText.Replace('''', '''''') + '''';
-        end;
-
-        MSDSDocument.SetRange("Language Code", LanguageCode);
-        MSDSDocument.SetRange(Status, MSDSDocument.Status::Active);
-        MSDSDocument.SetFilter("Item No.", ItemFilter);
-        MSDSDocument.SetLoadFields("Entry No.", "Item No.", Status, "Version No.", "File Name", "Valid Until");
-        if MSDSDocument.FindSet() then
+        ItemSDS.SetFilter("Item No.", BuildFilter(ItemNos));
+        if ItemSDS.FindSet() then
             repeat
-                if not IsExpired(MSDSDocument) then begin
-                    TempMSDSDocument.Init();
-                    TempMSDSDocument."Entry No." := MSDSDocument."Entry No.";
-                    TempMSDSDocument."Item No." := MSDSDocument."Item No.";
-                    TempMSDSDocument."Language Code" := LanguageCode;
-                    TempMSDSDocument.Status := MSDSDocument.Status;
-                    TempMSDSDocument."Version No." := MSDSDocument."Version No.";
-                    TempMSDSDocument."File Name" := MSDSDocument."File Name";
-                    TempMSDSDocument."Valid Until" := MSDSDocument."Valid Until";
-                    TempMSDSDocument.Insert();
-                end;
-            until MSDSDocument.Next() = 0;
+                AddItemSDS(TempItemSDS, ItemSDS."Item No.", ItemSDS."SDS No.");
+            until ItemSDS.Next() = 0;
+
+        foreach ItemNo in ItemNos do begin
+            TempItemSDS.SetRange("Item No.", ItemNo);
+            if TempItemSDS.IsEmpty() then
+                AddItemSDS(TempItemSDS, ItemNo, '');
+        end;
+        TempItemSDS.Reset();
     end;
 
-    procedure SaveFile(var MSDSDocument: Record "MSDS Document"; FileName: Text; var InStr: InStream)
+    procedure AddItemSDS(var TempItemSDS: Record "MSDS Item SDS" temporary; ItemNo: Code[20]; SDSNo: Code[20])
+    begin
+        TempItemSDS.Init();
+        TempItemSDS."Item No." := ItemNo;
+        TempItemSDS."SDS No." := SDSNo;
+        if TempItemSDS.Insert() then;
+    end;
+
+    /// <summary>
+    /// Returns the version that can be sent now for each SDS in the list, at most one for each SDS.
+    /// </summary>
+    procedure FindActiveVersions(var TempItemSDS: Record "MSDS Item SDS" temporary; LanguageCode: Code[10]; var TempSDSVersion: Record "MSDS SDS Version" temporary)
+    var
+        SDSVersion: Record "MSDS SDS Version";
+        SDSNos: List of [Code[20]];
+    begin
+        TempSDSVersion.Reset();
+        TempSDSVersion.DeleteAll();
+
+        if TempItemSDS.FindSet() then
+            repeat
+                if (TempItemSDS."SDS No." <> '') and not SDSNos.Contains(TempItemSDS."SDS No.") then
+                    SDSNos.Add(TempItemSDS."SDS No.");
+            until TempItemSDS.Next() = 0;
+        if (LanguageCode = '') or (SDSNos.Count() = 0) then
+            exit;
+
+        SDSVersion.SetRange("Language Code", LanguageCode);
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.SetFilter("SDS No.", BuildFilter(SDSNos));
+        SDSVersion.SetLoadFields("Entry No.", "SDS No.", Status, "Version No.", "File Name", "Valid Until");
+        if SDSVersion.FindSet() then
+            repeat
+                if not IsExpired(SDSVersion) then begin
+                    TempSDSVersion.Init();
+                    TempSDSVersion."Entry No." := SDSVersion."Entry No.";
+                    TempSDSVersion."SDS No." := SDSVersion."SDS No.";
+                    TempSDSVersion."Language Code" := LanguageCode;
+                    TempSDSVersion.Status := SDSVersion.Status;
+                    TempSDSVersion."Version No." := SDSVersion."Version No.";
+                    TempSDSVersion."File Name" := SDSVersion."File Name";
+                    TempSDSVersion."Valid Until" := SDSVersion."Valid Until";
+                    TempSDSVersion.Insert();
+                end;
+            until SDSVersion.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Returns the item of an SDS that covers a single item, else an empty value.
+    /// </summary>
+    procedure GetOnlyItemNo(SDSNo: Code[20]): Code[20]
+    var
+        ItemSDS: Record "MSDS Item SDS";
+        ItemNo: Code[20];
+    begin
+        ItemSDS.SetRange("SDS No.", SDSNo);
+        if not ItemSDS.FindSet() then
+            exit('');
+        ItemNo := ItemSDS."Item No.";
+        if ItemSDS.Next() <> 0 then
+            exit('');
+        exit(ItemNo);
+    end;
+
+    /// <summary>
+    /// Creates an SDS with the description of the item as its name and links it to the item.
+    /// </summary>
+    procedure CreateSDSForItem(ItemNo: Code[20]): Code[20]
+    var
+        Item: Record Item;
+        ItemSDS: Record "MSDS Item SDS";
+        SDS: Record "MSDS SDS";
+    begin
+        Item.SetLoadFields(Description);
+        Item.Get(ItemNo);
+        SDS.Name := Item.Description;
+        SDS.Insert(true);
+
+        ItemSDS.Validate("Item No.", ItemNo);
+        ItemSDS.Validate("SDS No.", SDS."No.");
+        ItemSDS.Insert(true);
+        exit(SDS."No.");
+    end;
+
+    /// <summary>
+    /// Creates a draft for the SDS and opens its card.
+    /// </summary>
+    procedure OpenNewVersion(SDSNo: Code[20])
+    var
+        SDSVersion: Record "MSDS SDS Version";
+    begin
+        SDSVersion.Init();
+        SDSVersion.Validate("SDS No.", SDSNo);
+        SDSVersion.Insert(true);
+        Page.Run(Page::"MSDS SDS Version Card", SDSVersion);
+    end;
+
+    local procedure BuildFilter(Values: List of [Code[20]]) FilterText: Text
+    var
+        Value: Code[20];
+        ValueText: Text;
+    begin
+        foreach Value in Values do begin
+            ValueText := Value;
+            if FilterText <> '' then
+                FilterText += '|';
+            FilterText += '''' + ValueText.Replace('''', '''''') + '''';
+        end;
+    end;
+
+    procedure SaveFile(var SDSVersion: Record "MSDS SDS Version"; FileName: Text; var InStr: InStream)
     var
         MSDSSetup: Record "MSDS Setup";
-        OldMSDSDocument: Record "MSDS Document";
+        OldSDSVersion: Record "MSDS SDS Version";
         TempBlob: Codeunit "Temp Blob";
         Storage: Interface "MSDS File Storage";
         OldStorage: Interface "MSDS File Storage";
         OutStr: OutStream;
         BlobInStr: InStream;
     begin
-        MSDSDocument.TestField(Status, MSDSDocument.Status::Draft);
+        SDSVersion.TestField(Status, SDSVersion.Status::Draft);
         if not LowerCase(FileName).EndsWith('.pdf') then
             Error(InvalidFileTypeErr);
 
@@ -223,36 +322,36 @@ codeunit 50520 "MSDS Document Mgt"
         if not IsValidPdfHeader(TempBlob) then
             Error(InvalidPdfContentErr);
 
-        OldMSDSDocument.Copy(MSDSDocument);
-        MSDSDocument."Storage Type" := MSDSSetup."Storage Type";
-        Storage := MSDSDocument."Storage Type";
+        OldSDSVersion.Copy(SDSVersion);
+        SDSVersion."Storage Type" := MSDSSetup."Storage Type";
+        Storage := SDSVersion."Storage Type";
         TempBlob.CreateInStream(BlobInStr);
-        Storage.Store(MSDSDocument, FileName, BlobInStr);
+        Storage.Store(SDSVersion, FileName, BlobInStr);
 
-        if (OldMSDSDocument."Storage Type" <> MSDSDocument."Storage Type") and
-           (OldMSDSDocument."Storage Type" <> OldMSDSDocument."Storage Type"::External)
+        if (OldSDSVersion."Storage Type" <> SDSVersion."Storage Type") and
+           (OldSDSVersion."Storage Type" <> OldSDSVersion."Storage Type"::External)
         then begin
-            OldStorage := OldMSDSDocument."Storage Type";
-            if OldStorage.Exists(OldMSDSDocument) then
-                OldStorage.Remove(OldMSDSDocument);
+            OldStorage := OldSDSVersion."Storage Type";
+            if OldStorage.Exists(OldSDSVersion) then
+                OldStorage.Remove(OldSDSVersion);
         end;
     end;
 
-    procedure LoadFileToTempBlob(MSDSDocument: Record "MSDS Document"; var TempBlob: Codeunit "Temp Blob")
+    procedure LoadFileToTempBlob(SDSVersion: Record "MSDS SDS Version"; var TempBlob: Codeunit "Temp Blob")
     var
         Storage: Interface "MSDS File Storage";
     begin
-        if (MSDSDocument."Storage Type" = MSDSDocument."Storage Type"::Blob) and (not MSDSDocument."File Content".HasValue()) then
-            MSDSDocument.CalcFields("File Content");
+        if (SDSVersion."Storage Type" = SDSVersion."Storage Type"::Blob) and (not SDSVersion."File Content".HasValue()) then
+            SDSVersion.CalcFields("File Content");
 
-        Storage := MSDSDocument."Storage Type";
-        if not Storage.Exists(MSDSDocument) then
+        Storage := SDSVersion."Storage Type";
+        if not Storage.Exists(SDSVersion) then
             Error(NoFileAttachedErr);
 
-        Storage.Retrieve(MSDSDocument, TempBlob);
+        Storage.Retrieve(SDSVersion, TempBlob);
     end;
 
-    procedure UploadFile(var MSDSDocument: Record "MSDS Document")
+    procedure UploadFile(var SDSVersion: Record "MSDS SDS Version")
     var
         InStr: InStream;
         FileName: Text;
@@ -262,10 +361,10 @@ codeunit 50520 "MSDS Document Mgt"
 
         if not UploadIntoStream(UploadTitleLbl, '', PdfFilterTok, FileName, InStr) then
             exit;
-        SaveFile(MSDSDocument, FileName, InStr);
+        SaveFile(SDSVersion, FileName, InStr);
     end;
 
-    procedure DownloadFile(MSDSDocument: Record "MSDS Document")
+    procedure DownloadFile(SDSVersion: Record "MSDS SDS Version")
     var
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
@@ -274,13 +373,13 @@ codeunit 50520 "MSDS Document Mgt"
         if not GuiAllowed() then
             exit;
 
-        LoadFileToTempBlob(MSDSDocument, TempBlob);
+        LoadFileToTempBlob(SDSVersion, TempBlob);
         TempBlob.CreateInStream(InStr);
-        FileName := MSDSDocument."File Name";
+        FileName := SDSVersion."File Name";
         DownloadFromStream(InStr, '', '', PdfFilterTok, FileName);
     end;
 
-    procedure PreviewFile(MSDSDocument: Record "MSDS Document")
+    procedure PreviewFile(SDSVersion: Record "MSDS SDS Version")
     var
         TempBlob: Codeunit "Temp Blob";
         InStr: InStream;
@@ -289,9 +388,9 @@ codeunit 50520 "MSDS Document Mgt"
         if not GuiAllowed() then
             exit;
 
-        LoadFileToTempBlob(MSDSDocument, TempBlob);
+        LoadFileToTempBlob(SDSVersion, TempBlob);
         TempBlob.CreateInStream(InStr);
-        FileName := MSDSDocument."File Name";
+        FileName := SDSVersion."File Name";
 
         if not FileName.ToLower().EndsWith('.pdf') then
             FileName += '.pdf';
@@ -299,29 +398,39 @@ codeunit 50520 "MSDS Document Mgt"
         File.ViewFromStream(InStr, FileName, true);
     end;
 
-    procedure SetLockedItemFilter(var MSDSDocument: Record "MSDS Document"; ItemNo: Code[20])
+    procedure SetLockedSDSFilter(var SDSVersion: Record "MSDS SDS Version"; SDSNo: Code[20])
     var
         CurrentFilterGroup: Integer;
     begin
-        CurrentFilterGroup := MSDSDocument.FilterGroup();
-        MSDSDocument.FilterGroup(LockedItemFilterGroup());
-        MSDSDocument.SetRange("Item No.", ItemNo);
-        MSDSDocument.FilterGroup(CurrentFilterGroup);
+        CurrentFilterGroup := SDSVersion.FilterGroup();
+        SDSVersion.FilterGroup(LockedFilterGroup());
+        SDSVersion.SetRange("SDS No.", SDSNo);
+        SDSVersion.FilterGroup(CurrentFilterGroup);
     end;
 
-    procedure GetLockedItemNo(var MSDSDocument: Record "MSDS Document") ItemNo: Code[20]
+    procedure GetLockedSDSNo(var SDSVersion: Record "MSDS SDS Version") SDSNo: Code[20]
     var
         CurrentFilterGroup: Integer;
     begin
-        CurrentFilterGroup := MSDSDocument.FilterGroup();
-        MSDSDocument.FilterGroup(LockedItemFilterGroup());
-        if MSDSDocument.GetFilter("Item No.") <> '' then
-            ItemNo := MSDSDocument.GetRangeMin("Item No.");
-        MSDSDocument.FilterGroup(CurrentFilterGroup);
+        CurrentFilterGroup := SDSVersion.FilterGroup();
+        SDSVersion.FilterGroup(LockedFilterGroup());
+        if SDSVersion.GetFilter("SDS No.") <> '' then
+            SDSNo := SDSVersion.GetRangeMin("SDS No.");
+        SDSVersion.FilterGroup(CurrentFilterGroup);
+    end;
+
+    procedure SetLockedItemFilter(var ItemSDS: Record "MSDS Item SDS"; ItemNo: Code[20])
+    var
+        CurrentFilterGroup: Integer;
+    begin
+        CurrentFilterGroup := ItemSDS.FilterGroup();
+        ItemSDS.FilterGroup(LockedFilterGroup());
+        ItemSDS.SetRange("Item No.", ItemNo);
+        ItemSDS.FilterGroup(CurrentFilterGroup);
     end;
 
     // The filter group of the page's own table view: the user cannot see or remove its filters.
-    local procedure LockedItemFilterGroup(): Integer
+    local procedure LockedFilterGroup(): Integer
     begin
         exit(2);
     end;

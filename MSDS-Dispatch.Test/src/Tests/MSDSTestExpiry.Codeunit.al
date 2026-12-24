@@ -16,7 +16,7 @@ codeunit 50554 "MSDS Test Expiry"
     procedure ExpiryCheckMarksOverdueDocuments()
     var
         Item: Record Item;
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateItem(Item);
         MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), DocA);
@@ -37,8 +37,8 @@ codeunit 50554 "MSDS Test Expiry"
     var
         Item1: Record Item;
         Item2: Record Item;
-        Doc1: Record "MSDS Document";
-        Doc2: Record "MSDS Document";
+        Doc1: Record "MSDS SDS Version";
+        Doc2: Record "MSDS SDS Version";
         LangA: Code[10];
     begin
         LangA := MSDSTestLibrary.GetTestLanguageCode();

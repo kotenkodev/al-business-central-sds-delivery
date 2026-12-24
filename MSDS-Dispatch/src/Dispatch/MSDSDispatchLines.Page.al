@@ -23,11 +23,15 @@ page 50534 "MSDS Dispatch Lines"
                 }
                 field("Item No."; Rec."Item No.")
                 {
-                    ToolTip = 'Specifies the item number.';
+                    ToolTip = 'Specifies the item number. It is empty when an SDS that covers several items was sent by hand.';
                 }
-                field("MSDS Document Entry No."; Rec."MSDS Document Entry No.")
+                field("SDS No."; Rec."SDS No.")
                 {
-                    ToolTip = 'Specifies the linked MSDS document entry number (0 if missing).';
+                    ToolTip = 'Specifies the Safety Data Sheet of the item. It is empty when the item has none.';
+                }
+                field("SDS Version Entry No."; Rec."SDS Version Entry No.")
+                {
+                    ToolTip = 'Specifies the entry number of the SDS version (0 if missing).';
                 }
                 field("Version No."; Rec."Version No.")
                 {

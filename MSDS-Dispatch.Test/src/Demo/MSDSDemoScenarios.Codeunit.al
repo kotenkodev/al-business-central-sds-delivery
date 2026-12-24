@@ -72,8 +72,8 @@ codeunit 50574 "MSDS Demo Scenarios"
             'Active is green, Expired is red, Draft has no colour. Item F has one row with version 2.0. After step 4 item C is Expired, item B is still Active.');
         SetScenario('12', DocumentAreaTok, 'Version history',
             'The item has versions 1.0 and 2.0 (superseded) and 3.0 (active).',
-            '1. Open MSDS Documents: one row. Open the card.|2. Look at History and at the previous versions.|3. Open version 1.0.|4. Open Items and choose MSDS Documents on the item card.',
-            'The card shows who created and activated the document and when. Versions 1.0 and 2.0 are listed. Activate is grey for them and for 3.0. From the item card only documents of this item are shown.');
+            '1. Open MSDS Documents: one row. Open the card.|2. Look at History and at the previous versions.|3. Open version 1.0.|4. Open Items and choose Safety Data Sheets on the item card.',
+            'The card shows who created and activated the document and when. Versions 1.0 and 2.0 are listed. Activate is grey for them and for 3.0. From the item card only the SDS of this item is shown, and Open SDS shows all its versions.');
         SetScenario('13', DocumentAreaTok, 'Revision Date when activating',
             'Version 2.0 is active, its revision date is 10 days ago. Drafts: 3.0 without a date, 4.0 older, 5.0 with the same date, 6.0 newer.',
             '1. Open MSDS Documents.|2. Activate 3.0, 4.0, 5.0 and 6.0, in this order.',
@@ -134,6 +134,14 @@ codeunit 50574 "MSDS Demo Scenarios"
             'The customer already received the SDS of item A with an invoice. Item B was never sold to this customer.',
             '1. Choose Use Test Sender.|2. Open Customers, open the card and choose Send MSDS.|3. Change the email, choose OK, select both documents and choose OK.|4. Open Dispatches.|5. Open MSDS Documents, choose Send to Customer and select the same customer.',
             'The email and the language are filled in from the customer. After step 3 there is a new Sent dispatch with reason Manual, both items and the changed email. Step 5 adds one more. The email on the customer card stays the same.');
+        SetScenario('27', QueueAreaTok, 'One SDS for three items',
+            'Items A, B and C share one SDS. The customer bought all three and received version 1.0. Version 2.0 is a draft.',
+            '1. Open Dispatches and look at the lines.|2. Search for Safety Data Sheets and open MSDSDEMO-27-S.|3. Open version 2.0 and choose Activate, then Yes.|4. Open Dispatches, then Process Now.',
+            'The Sent dispatch has three lines with the same SDS No., the email had one PDF. The question says 1 customer. After Yes there is one Update dispatch with three lines, not three dispatches.');
+        SetScenario('28', QueueAreaTok, 'Item without an SDS, then with two',
+            'The posted invoice has an item that is linked to no SDS. The SDS MSDSDEMO-28-S1 and MSDSDEMO-28-S2 are active.',
+            '1. Open Dispatches: look at the error.|2. Open Items, open the card and choose Safety Data Sheets.|3. Add MSDSDEMO-28-S1 and MSDSDEMO-28-S2.|4. Process Now.|5. Open Dispatches and look at the lines.',
+            'First the dispatch is Failed with Items without an SDS. After step 3 it is Queued without a manual Retry. After step 4 it is Sent with two lines for the item, one for each SDS.');
     end;
 
     local procedure SetScenario(ScenarioCode: Code[10]; AreaText: Text[50]; NameText: Text[100]; DescriptionText: Text[500]; StepsText: Text; ExpectedText: Text[2048])

@@ -21,8 +21,8 @@ codeunit 50563 "MSDS Test Language"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        DocA: Record "MSDS Document";
-        DocB: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        DocB: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -44,7 +44,7 @@ codeunit 50563 "MSDS Test Language"
 
         MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
         MSDSDispatchLine.FindFirst();
-        Assert.AreEqual(DocB."Entry No.", MSDSDispatchLine."MSDS Document Entry No.", 'Line should use the MSDS in the ship-to country language.');
+        Assert.AreEqual(DocB."Entry No.", MSDSDispatchLine."SDS Version Entry No.", 'Line should use the MSDS in the ship-to country language.');
     end;
 
     [Test]
@@ -53,8 +53,8 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
-        DocB: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        DocB: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -80,8 +80,8 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
-        DocB: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        DocB: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -107,7 +107,7 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         InvNo: Code[20];
     begin
@@ -131,7 +131,7 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         CountryNoLang: Code[10];
         InvNo: Code[20];
@@ -159,7 +159,7 @@ codeunit 50563 "MSDS Test Language"
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -190,8 +190,8 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
-        DocB: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
+        DocB: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         LangB: Code[10];
@@ -218,7 +218,7 @@ codeunit 50563 "MSDS Test Language"
         Customer: Record Customer;
         Item: Record Item;
         MSDSDispatch: Record "MSDS Dispatch";
-        DocA: Record "MSDS Document";
+        DocA: Record "MSDS SDS Version";
         MSDSDispatchMgt: Codeunit "MSDS Dispatch Mgt";
         LangA: Code[10];
         CountryCode: Code[10];
@@ -252,7 +252,7 @@ codeunit 50563 "MSDS Test Language"
         CountryB := MSDSTestLibrary.GetTestCountryCode(LangB);
     end;
 
-    local procedure CreateItemWithDocuments(var Item: Record Item; LangA: Code[10]; LangB: Code[10]; var DocA: Record "MSDS Document"; var DocB: Record "MSDS Document")
+    local procedure CreateItemWithDocuments(var Item: Record Item; LangA: Code[10]; LangB: Code[10]; var DocA: Record "MSDS SDS Version"; var DocB: Record "MSDS SDS Version")
     begin
         MSDSTestLibrary.CreateMSDSItem(Item, true);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", LangA, 'V1', DocA);

@@ -27,13 +27,13 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
-        SendManually(Customer."No.", 'first@example.com', MSDSDocument, MSDSDispatch);
+        Prepare(Customer, Item, SDSVersion);
+        SendManually(Customer."No.", 'first@example.com', SDSVersion, MSDSDispatch);
 
-        SendManually(Customer."No.", 'second@example.com', MSDSDocument, MSDSDispatch);
+        SendManually(Customer."No.", 'second@example.com', SDSVersion, MSDSDispatch);
 
         Assert.AreEqual(MSDSDispatch.Status::Sent, MSDSDispatch.Status, 'A document that the customer already has must be sent again by hand.');
         Assert.AreEqual(MSDSDispatch.Reason::Manual, MSDSDispatch.Reason, 'The reason must be Manual.');
@@ -45,12 +45,12 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         InvNo: Code[20];
     begin
-        Prepare(Customer, Item, MSDSDocument);
-        SendManually(Customer."No.", Customer."E-Mail", MSDSDocument, MSDSDispatch);
+        Prepare(Customer, Item, SDSVersion);
+        SendManually(Customer."No.", Customer."E-Mail", SDSVersion, MSDSDispatch);
 
         InvNo := MSDSTestLibrary.CreatePostedInvoice(Customer."No.", Item."No.", 1);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
@@ -65,16 +65,16 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         Customer."MSDS Dispatch Enabled" := false;
         Customer.Modify();
         Item."MSDS Required" := false;
         Item.Modify();
 
-        SendManually(Customer."No.", Customer."E-Mail", MSDSDocument, MSDSDispatch);
+        SendManually(Customer."No.", Customer."E-Mail", SDSVersion, MSDSDispatch);
 
         Assert.AreEqual(MSDSDispatch.Status::Sent, MSDSDispatch.Status, 'The settings for automatic sending must not stop a manual dispatch.');
     end;
@@ -84,12 +84,12 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 1);
-        SendManually(Customer."No.", 'chosen@example.com', MSDSDocument, MSDSDispatch);
+        SendManually(Customer."No.", 'chosen@example.com', SDSVersion, MSDSDispatch);
         Assert.AreEqual(MSDSDispatch.Status::Failed, MSDSDispatch.Status, 'The failing sender must fail the dispatch.');
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
 
@@ -104,13 +104,13 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         OtherDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
-        CreateManual(Customer."No.", Customer."E-Mail", MSDSDocument, OtherDispatch);
-        CreateManual(Customer."No.", Customer."E-Mail", MSDSDocument, MSDSDispatch);
+        Prepare(Customer, Item, SDSVersion);
+        CreateManual(Customer."No.", Customer."E-Mail", SDSVersion, OtherDispatch);
+        CreateManual(Customer."No.", Customer."E-Mail", SDSVersion, MSDSDispatch);
 
         SendNow(MSDSDispatch);
 
@@ -124,12 +124,12 @@ codeunit 50580 "MSDS Test Manual Send"
     procedure SendNowKeepsDispatchWithoutDocumentFailed()
     var
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         InvNo: Code[20];
     begin
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
-        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, MSDSDocument);
+        InvNo := MSDSTestLibrary.PrepareDispatchScenario(true, 'customer@example.com', true, false, 1, Item, SDSVersion);
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
@@ -145,14 +145,14 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), MSDSDocument);
-        MSDSDocument.SetRecFilter();
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        SDSVersion.SetRecFilter();
 
-        asserterror MSDSDispatchMgt.CreateManualDispatch(Customer."No.", Customer."E-Mail", MSDSDocument);
+        asserterror MSDSDispatchMgt.CreateManualDispatch(Customer."No.", Customer."E-Mail", SDSVersion);
 
         Assert.ExpectedError('Only active documents can be sent');
     end;
@@ -162,13 +162,13 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
-        OtherDocument: Record "MSDS Document";
-        SelectedDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
+        OtherDocument: Record "MSDS SDS Version";
+        SelectedDocument: Record "MSDS SDS Version";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         MSDSTestLibrary.CreateActiveDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode('MSDST2'), 'V1', OtherDocument);
-        SelectedDocument.SetFilter("Entry No.", '%1|%2', MSDSDocument."Entry No.", OtherDocument."Entry No.");
+        SelectedDocument.SetFilter("Entry No.", '%1|%2', SDSVersion."Entry No.", OtherDocument."Entry No.");
 
         asserterror MSDSDispatchMgt.CreateManualDispatch(Customer."No.", Customer."E-Mail", SelectedDocument);
 
@@ -180,16 +180,16 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSSetup: Record "MSDS Setup";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         MSDSSetup.GetSetup();
         MSDSSetup.Enabled := false;
         MSDSSetup.Modify();
-        MSDSDocument.SetRecFilter();
+        SDSVersion.SetRecFilter();
 
-        asserterror MSDSDispatchMgt.CreateManualDispatch(Customer."No.", Customer."E-Mail", MSDSDocument);
+        asserterror MSDSDispatchMgt.CreateManualDispatch(Customer."No.", Customer."E-Mail", SDSVersion);
 
         Assert.ExpectedError('turned off');
         MSDSTestLibrary.EnsureMSDSEnabled();
@@ -200,14 +200,14 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSEmailBuilder: Codeunit "MSDS Email Builder";
         Subject: Text;
         Body: Text;
     begin
-        Prepare(Customer, Item, MSDSDocument);
-        CreateManual(Customer."No.", Customer."E-Mail", MSDSDocument, MSDSDispatch);
+        Prepare(Customer, Item, SDSVersion);
+        CreateManual(Customer."No.", Customer."E-Mail", SDSVersion, MSDSDispatch);
 
         MSDSEmailBuilder.Build(MSDSDispatch, Subject, Body);
 
@@ -224,16 +224,16 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
-        DocumentCard: TestPage "MSDS Document Card";
+        DocumentCard: TestPage "MSDS SDS Version Card";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         DialogCustomerNo := Customer."No.";
         Commit();
 
         DocumentCard.OpenView();
-        DocumentCard.GoToRecord(MSDSDocument);
+        DocumentCard.GoToRecord(SDSVersion);
         DocumentCard.SendToCustomer.Invoke();
 
         Assert.AreEqual(Customer."E-Mail", DialogEmail, 'The email must come from the customer card.');
@@ -248,23 +248,23 @@ codeunit 50580 "MSDS Test Manual Send"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
     begin
-        Prepare(Customer, Item, MSDSDocument);
-        LookupDocumentEntryNo := MSDSDocument."Entry No.";
+        Prepare(Customer, Item, SDSVersion);
+        LookupDocumentEntryNo := SDSVersion."Entry No.";
         Commit();
 
         MSDSDispatchMgt.SendToCustomer(Customer."No.");
 
         FindManualDispatch(Customer."No.", MSDSDispatch);
         Assert.AreEqual('changed@example.com', MSDSDispatch."Recipient Email", 'The email entered in the dialog must be used.');
-        Assert.AreEqual(MSDSDocument."Language Code", MSDSDispatch."Language Code", 'The language must come from the country of the customer.');
+        Assert.AreEqual(SDSVersion."Language Code", MSDSDispatch."Language Code", 'The language must come from the country of the customer.');
         MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
         Assert.RecordCount(MSDSDispatchLine, 1);
         MSDSDispatchLine.FindFirst();
-        Assert.AreEqual(MSDSDocument."Entry No.", MSDSDispatchLine."MSDS Document Entry No.", 'The chosen document must be sent.');
+        Assert.AreEqual(SDSVersion."Entry No.", MSDSDispatchLine."SDS Version Entry No.", 'The chosen document must be sent.');
     end;
 
     [ModalPageHandler]
@@ -284,7 +284,7 @@ codeunit 50580 "MSDS Test Manual Send"
     end;
 
     [ModalPageHandler]
-    procedure DocumentLookupHandler(var DocumentList: TestPage "MSDS Document List")
+    procedure DocumentLookupHandler(var DocumentList: TestPage "MSDS SDS Version List")
     begin
         DocumentList.GoToKey(LookupDocumentEntryNo);
         DocumentList.OK().Invoke();
@@ -296,7 +296,7 @@ codeunit 50580 "MSDS Test Manual Send"
         LastMessage := MessageText;
     end;
 
-    local procedure Prepare(var Customer: Record Customer; var Item: Record Item; var MSDSDocument: Record "MSDS Document")
+    local procedure Prepare(var Customer: Record Customer; var Item: Record Item; var SDSVersion: Record "MSDS SDS Version")
     var
         LanguageCode: Code[10];
     begin
@@ -304,20 +304,20 @@ codeunit 50580 "MSDS Test Manual Send"
         LanguageCode := MSDSTestLibrary.GetTestLanguageCode();
         MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LanguageCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', MSDSDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', SDSVersion);
     end;
 
-    local procedure SendManually(CustomerNo: Code[20]; Email: Text[80]; MSDSDocument: Record "MSDS Document"; var MSDSDispatch: Record "MSDS Dispatch")
+    local procedure SendManually(CustomerNo: Code[20]; Email: Text[80]; SDSVersion: Record "MSDS SDS Version"; var MSDSDispatch: Record "MSDS Dispatch")
     begin
-        CreateManual(CustomerNo, Email, MSDSDocument, MSDSDispatch);
+        CreateManual(CustomerNo, Email, SDSVersion, MSDSDispatch);
         SendNow(MSDSDispatch);
     end;
 
-    local procedure CreateManual(CustomerNo: Code[20]; Email: Text[80]; MSDSDocument: Record "MSDS Document"; var MSDSDispatch: Record "MSDS Dispatch")
+    local procedure CreateManual(CustomerNo: Code[20]; Email: Text[80]; SDSVersion: Record "MSDS SDS Version"; var MSDSDispatch: Record "MSDS Dispatch")
     begin
-        MSDSDocument.SetRecFilter();
+        SDSVersion.SetRecFilter();
         MSDSDispatch.Reset();
-        MSDSDispatch.Get(MSDSDispatchMgt.CreateManualDispatch(CustomerNo, Email, MSDSDocument));
+        MSDSDispatch.Get(MSDSDispatchMgt.CreateManualDispatch(CustomerNo, Email, SDSVersion));
     end;
 
     local procedure SendNow(var MSDSDispatch: Record "MSDS Dispatch")

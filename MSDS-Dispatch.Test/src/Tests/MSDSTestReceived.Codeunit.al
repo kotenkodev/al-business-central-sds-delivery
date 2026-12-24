@@ -24,11 +24,11 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         InvNo: Code[20];
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         SendInvoiceDispatch(Customer."No.", Item."No.");
 
         InvNo := MSDSTestLibrary.CreatePostedInvoice(Customer."No.", Item."No.", 1);
@@ -43,10 +43,10 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         ConfigureSender(Enum::"MSDS Sender Type"::Failing, 1);
         SendInvoiceDispatch(Customer."No.", Item."No.");
         ConfigureSender(Enum::"MSDS Sender Type"::Stub, 3);
@@ -62,10 +62,10 @@ codeunit 50569 "MSDS Test Received"
         Customer: Record Customer;
         OtherCustomer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         SendInvoiceDispatch(Customer."No.", Item."No.");
         MSDSTestLibrary.CreateCustomer(OtherCustomer, true, 'other@example.com', Customer."Country/Region Code");
 
@@ -80,8 +80,8 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
         InvoiceDispatchEntryNo: Integer;
@@ -107,8 +107,8 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
         Prepare(Customer, Item, OldDocument);
@@ -127,12 +127,12 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         FirstDispatch: Record "MSDS Dispatch";
         SecondDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         CreateInvoiceDispatch(Customer."No.", Item."No.", FirstDispatch);
         CreateInvoiceDispatch(Customer."No.", Item."No.", SecondDispatch);
 
@@ -151,13 +151,13 @@ codeunit 50569 "MSDS Test Received"
         Customer: Record Customer;
         ReceivedItem: Record Item;
         NewItem: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
         InvNo: Code[20];
     begin
-        Prepare(Customer, ReceivedItem, MSDSDocument);
-        CreateItemWithDocument(NewItem, MSDSDocument."Language Code");
+        Prepare(Customer, ReceivedItem, SDSVersion);
+        CreateItemWithDocument(NewItem, SDSVersion."Language Code");
         SendInvoiceDispatch(Customer."No.", ReceivedItem."No.");
 
         InvNo := CreateInvoiceWithTwoItems(Customer."No.", ReceivedItem."No.", NewItem."No.");
@@ -176,7 +176,7 @@ codeunit 50569 "MSDS Test Received"
         Customer: Record Customer;
         ReceivedItem: Record Item;
         NewItem: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         FirstDispatch: Record "MSDS Dispatch";
         SecondDispatch: Record "MSDS Dispatch";
         MSDSEmailBuilder: Codeunit "MSDS Email Builder";
@@ -184,8 +184,8 @@ codeunit 50569 "MSDS Test Received"
         Subject: Text;
         Body: Text;
     begin
-        Prepare(Customer, ReceivedItem, MSDSDocument);
-        CreateItemWithDocument(NewItem, MSDSDocument."Language Code");
+        Prepare(Customer, ReceivedItem, SDSVersion);
+        CreateItemWithDocument(NewItem, SDSVersion."Language Code");
         CreateInvoiceDispatch(Customer."No.", ReceivedItem."No.", FirstDispatch);
         InvNo := CreateInvoiceWithTwoItems(Customer."No.", ReceivedItem."No.", NewItem."No.");
         MSDSDispatchMgt.CreateInvoiceDispatch(InvNo);
@@ -204,14 +204,14 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
-        Prepare(Customer, Item, MSDSDocument);
+        Prepare(Customer, Item, SDSVersion);
         CreateInvoiceDispatch(Customer."No.", Item."No.", MSDSDispatch);
-        MSDSDocument.Get(MSDSDocument."Entry No.");
-        MSDSDocument."Valid Until" := Today() - 1;
-        MSDSDocument.Modify();
+        SDSVersion.Get(SDSVersion."Entry No.");
+        SDSVersion."Valid Until" := Today() - 1;
+        SDSVersion.Modify();
 
         Process(MSDSDispatch);
 
@@ -225,8 +225,8 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
     begin
         Prepare(Customer, Item, OldDocument);
@@ -246,8 +246,8 @@ codeunit 50569 "MSDS Test Received"
     var
         Customer: Record Customer;
         Item: Record Item;
-        OldDocument: Record "MSDS Document";
-        NewDocument: Record "MSDS Document";
+        OldDocument: Record "MSDS SDS Version";
+        NewDocument: Record "MSDS SDS Version";
         MSDSDispatch: Record "MSDS Dispatch";
         MSDSDispatchLine: Record "MSDS Dispatch Line";
     begin
@@ -263,10 +263,10 @@ codeunit 50569 "MSDS Test Received"
 
         Assert.AreEqual(MSDSDispatch.Status::Sent, MSDSDispatch.Status, 'The retry must be sent.');
         MSDSDispatchLine.Get(MSDSDispatch."Entry No.", 10000);
-        Assert.AreEqual(NewDocument."Entry No.", MSDSDispatchLine."MSDS Document Entry No.", 'The retry must send the new version.');
+        Assert.AreEqual(NewDocument."Entry No.", MSDSDispatchLine."SDS Version Entry No.", 'The retry must send the new version.');
     end;
 
-    local procedure Prepare(var Customer: Record Customer; var Item: Record Item; var MSDSDocument: Record "MSDS Document")
+    local procedure Prepare(var Customer: Record Customer; var Item: Record Item; var SDSVersion: Record "MSDS SDS Version")
     var
         LanguageCode: Code[10];
     begin
@@ -274,15 +274,15 @@ codeunit 50569 "MSDS Test Received"
         LanguageCode := MSDSTestLibrary.GetTestLanguageCode();
         MSDSTestLibrary.CreateCustomer(Customer, true, 'customer@example.com', MSDSTestLibrary.GetTestCountryCode(LanguageCode));
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', MSDSDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', SDSVersion);
     end;
 
     local procedure CreateItemWithDocument(var Item: Record Item; LanguageCode: Code[10])
     var
-        MSDSDocument: Record "MSDS Document";
+        SDSVersion: Record "MSDS SDS Version";
     begin
         MSDSTestLibrary.CreateMSDSItem(Item, true);
-        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', MSDSDocument);
+        MSDSTestLibrary.CreateActiveDocument(Item."No.", LanguageCode, 'V1', SDSVersion);
     end;
 
     local procedure SendInvoiceDispatch(CustomerNo: Code[20]; ItemNo: Code[20])
@@ -345,7 +345,7 @@ codeunit 50569 "MSDS Test Received"
             repeat
                 MSDSDispatchLine.SetRange("Dispatch Entry No.", MSDSDispatch."Entry No.");
                 MSDSDispatchLine.SetRange("Line Status", MSDSDispatchLine."Line Status"::Ready);
-                MSDSDispatchLine.SetRange("MSDS Document Entry No.", DocumentEntryNo);
+                MSDSDispatchLine.SetRange("SDS Version Entry No.", DocumentEntryNo);
                 SentLines += MSDSDispatchLine.Count();
             until MSDSDispatch.Next() = 0;
     end;

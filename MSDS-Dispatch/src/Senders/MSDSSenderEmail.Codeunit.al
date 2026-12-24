@@ -13,18 +13,8 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
 
     procedure Send(var Dispatch: Record "MSDS Dispatch"; var ErrorText: Text): Boolean
     var
-        Line: Record "MSDS Dispatch Line";
-        MSDSDocument: Record "MSDS Document";
         Email: Codeunit Email;
         EmailMessage: Codeunit "Email Message";
-        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
-        TempBlob: Codeunit "Temp Blob";
-        MSDSEmailBuilder: Codeunit "MSDS Email Builder";
-        DocEntryNos: List of [Integer];
-        FileNameByDocEntry: Dictionary of [Integer, Text[250]];
-        InStr: InStream;
-        SubjectText: Text;
-        BodyText: Text;
     begin
         ErrorText := '';
         if Dispatch."Recipient Email" = '' then begin
@@ -32,21 +22,7 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
             exit(false);
         end;
 
-        MSDSEmailBuilder.Build(Dispatch, SubjectText, BodyText);
-        EmailMessage.Create(Dispatch."Recipient Email", SubjectText, BodyText, true);
-
-        Line.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
-        Line.SetRange("Line Status", Line."Line Status"::Ready);
-        Line.SetLoadFields("MSDS Document Entry No.", "Item No.", "Version No.");
-        if Line.FindSet() then
-            repeat
-                if not FileNameByDocEntry.ContainsKey(Line."MSDS Document Entry No.") then begin
-                    DocEntryNos.Add(Line."MSDS Document Entry No.");
-                    FileNameByDocEntry.Add(Line."MSDS Document Entry No.", CopyStr(MSDSEmailBuilder.GetAttachmentName(Line, Dispatch."Language Code"), 1, 250));
-                end;
-            until Line.Next() = 0;
-
-        AttachDocuments(DocEntryNos, FileNameByDocEntry, MSDSDocument, MSDSDocumentMgt, EmailMessage, TempBlob, InStr);
+        CreateMessage(Dispatch, EmailMessage);
 
         if not Email.Send(EmailMessage, Enum::"Email Scenario"::Default) then begin
             ErrorText := GetLastErrorText();
@@ -58,8 +34,41 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
         exit(true);
     end;
 
-    local procedure AttachDocuments(DocEntryNos: List of [Integer]; FileNameByDocEntry: Dictionary of [Integer, Text[250]]; var MSDSDocument: Record "MSDS Document"; var MSDSDocumentMgt: Codeunit "MSDS Document Mgt"; var EmailMessage: Codeunit "Email Message"; var TempBlob: Codeunit "Temp Blob"; var InStr: InStream)
+    /// <summary>
+    /// Creates the email with one attachment for each SDS version, also when several items share the version.
+    /// </summary>
+    procedure CreateMessage(Dispatch: Record "MSDS Dispatch"; var EmailMessage: Codeunit "Email Message")
     var
+        Line: Record "MSDS Dispatch Line";
+        MSDSEmailBuilder: Codeunit "MSDS Email Builder";
+        DocEntryNos: List of [Integer];
+        FileNameByDocEntry: Dictionary of [Integer, Text[250]];
+        SubjectText: Text;
+        BodyText: Text;
+    begin
+        MSDSEmailBuilder.Build(Dispatch, SubjectText, BodyText);
+        EmailMessage.Create(Dispatch."Recipient Email", SubjectText, BodyText, true);
+
+        Line.SetRange("Dispatch Entry No.", Dispatch."Entry No.");
+        Line.SetRange("Line Status", Line."Line Status"::Ready);
+        Line.SetLoadFields("SDS Version Entry No.", "SDS No.", "Version No.");
+        if Line.FindSet() then
+            repeat
+                if not FileNameByDocEntry.ContainsKey(Line."SDS Version Entry No.") then begin
+                    DocEntryNos.Add(Line."SDS Version Entry No.");
+                    FileNameByDocEntry.Add(Line."SDS Version Entry No.", CopyStr(MSDSEmailBuilder.GetAttachmentName(Line, Dispatch."Language Code"), 1, 250));
+                end;
+            until Line.Next() = 0;
+
+        AttachDocuments(DocEntryNos, FileNameByDocEntry, EmailMessage);
+    end;
+
+    local procedure AttachDocuments(DocEntryNos: List of [Integer]; FileNameByDocEntry: Dictionary of [Integer, Text[250]]; var EmailMessage: Codeunit "Email Message")
+    var
+        SDSVersion: Record "MSDS SDS Version";
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        TempBlob: Codeunit "Temp Blob";
+        InStr: InStream;
         FilterText: Text;
         DocEntryNo: Integer;
     begin
@@ -72,15 +81,15 @@ codeunit 50526 "MSDS Sender Email" implements "MSDS Sender"
             FilterText += Format(DocEntryNo);
         end;
 
-        MSDSDocument.SetLoadFields("Entry No.", "Storage Type", "External File Path", "File Name");
-        MSDSDocument.SetAutoCalcFields("File Content");
-        MSDSDocument.SetFilter("Entry No.", FilterText);
-        if MSDSDocument.FindSet() then
+        SDSVersion.SetLoadFields("Entry No.", "Storage Type", "External File Path", "File Name");
+        SDSVersion.SetAutoCalcFields("File Content");
+        SDSVersion.SetFilter("Entry No.", FilterText);
+        if SDSVersion.FindSet() then
             repeat
                 Clear(TempBlob);
-                MSDSDocumentMgt.LoadFileToTempBlob(MSDSDocument, TempBlob);
+                MSDSDocumentMgt.LoadFileToTempBlob(SDSVersion, TempBlob);
                 TempBlob.CreateInStream(InStr);
-                EmailMessage.AddAttachment(FileNameByDocEntry.Get(MSDSDocument."Entry No."), 'application/pdf', InStr);
-            until MSDSDocument.Next() = 0;
+                EmailMessage.AddAttachment(FileNameByDocEntry.Get(SDSVersion."Entry No."), 'application/pdf', InStr);
+            until SDSVersion.Next() = 0;
     end;
 }

@@ -171,23 +171,35 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field Line Status - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 2875694905 - Field 3168305135 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>MSDS Document Entry No.</source>
-          <target state="translated">MSDS dokumento įrašo Nr.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field MSDS Document Entry No. - Property Caption</note>
-        </trans-unit>
         <trans-unit id="Table 2875694905 - Field 1308389791 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Replaced Version No.</source>
           <target state="translated">Pakeistos versijos Nr.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field Replaced Version No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2875694905 - Field 1482034053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS No.</source>
+          <target state="translated">MSDS Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field SDS No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2875694905 - Field 3756957983 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Version Entry No.</source>
+          <target state="translated">MSDS versijos įrašo Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field SDS Version Entry No. - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2875694905 - Field 1684721775 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Version No.</source>
           <target state="translated">Versijos Nr.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Dispatch Line - Field Version No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3110751153 - NamedType 80508317" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items without an SDS: %1</source>
+          <target state="translated">Prekės be MSDS: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = list of item numbers that have no Safety Data Sheet</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType ItemsWithoutSDSErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 2315453838" size-unit="char" translate="yes" xml:space="preserve">
           <source>The documents were not sent. The status of dispatch %1 is %2. %3</source>
@@ -204,7 +216,7 @@
         <trans-unit id="Codeunit 3110751153 - NamedType 531788940" size-unit="char" translate="yes" xml:space="preserve">
           <source>Missing MSDS: %1</source>
           <target state="translated">Trūksta MSDS: %1</target>
-          <note from="Developer" annotates="general" priority="2">%1 = list of item numbers without an active MSDS</note>
+          <note from="Developer" annotates="general" priority="2">%1 = list of SDS numbers without an active version in the language of the dispatch</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType MissingMSDSErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 4152916176" size-unit="char" translate="yes" xml:space="preserve">
@@ -238,9 +250,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NoRecipientEmailErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 931873648" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only active documents can be sent. The document of item %1, version %2, is not active or its date has passed.</source>
-          <target state="translated">Siųsti galima tik aktyvius dokumentus. Prekės %1 dokumentas, versija %2, yra neaktyvus arba jo galiojimas pasibaigęs.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = Version No.</note>
+          <source>Only active documents can be sent. Version %2 of SDS %1 is not active or its date has passed.</source>
+          <target state="translated">Siųsti galima tik aktyvius dokumentus. MSDS %1 versija %2 nėra aktyvi arba jos data pasibaigė.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SDS No., %2 = Version No.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Dispatch Mgt - NamedType NotActiveErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3110751153 - NamedType 2916134018" size-unit="char" translate="yes" xml:space="preserve">
@@ -442,8 +454,8 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control File Name - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3288014576 - Control 568743302 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the item number.</source>
-          <target state="translated">Nurodo prekės numerį.</target>
+          <source>Specifies the item number. It is empty when an SDS that covers several items was sent by hand.</source>
+          <target state="translated">Nurodo prekės numerį. Jis tuščias, kai rankiniu būdu išsiųstas kelioms prekėms skirtas MSDS.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control Item No. - Property ToolTip</note>
         </trans-unit>
@@ -459,17 +471,23 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control Line Status - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 3288014576 - Control 3168305135 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the linked MSDS document entry number (0 if missing).</source>
-          <target state="translated">Nurodo susieto MSDS dokumento įrašo numerį (0, jei dokumento nėra).</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control MSDS Document Entry No. - Property ToolTip</note>
-        </trans-unit>
         <trans-unit id="Page 3288014576 - Control 1308389791 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the MSDS version that an update replaces. It is empty when the update is the first version in this language.</source>
           <target state="translated">Nurodo MSDS versiją, kurią pakeičia atnaujinimas. Laukas tuščias, kai atnaujinimas yra pirmoji versija šia kalba.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control Replaced Version No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3288014576 - Control 1482034053 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the Safety Data Sheet of the item. It is empty when the item has none.</source>
+          <target state="translated">Nurodo prekės saugos duomenų lapą. Laukas tuščias, kai prekė jo neturi.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control SDS No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3288014576 - Control 3756957983 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the entry number of the SDS version (0 if missing).</source>
+          <target state="translated">Nurodo MSDS versijos įrašo numerį (0, jei trūksta).</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Dispatch Lines - Control SDS Version Entry No. - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 3288014576 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the MSDS version number.</source>
@@ -843,131 +861,203 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum MSDS Line Status - EnumValue Ready - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>MSDS Document</source>
-          <target state="translated">MSDS dokumentas</target>
+        <trans-unit id="Table 1321475124 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item SDS</source>
+          <target state="translated">Prekės MSDS</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - NamedType 249072947" size-unit="char" translate="yes" xml:space="preserve">
-          <source>An Active MSDS document already exists for item %1 and language %2.</source>
-          <target state="translated">Prekei %1 ir kalbai %2 jau yra aktyvus MSDS dokumentas.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = Language Code</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType DuplicateActiveDocumentErr</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - NamedType 4039679998" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Only documents in Draft status can be deleted.</source>
-          <target state="translated">Galima naikinti tik juodraščio būsenos dokumentus.</target>
-          <note from="Developer" annotates="general" priority="2">Error when trying to delete a document that is not in Draft status.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType OnlyDraftCanBeDeletedErr</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - NamedType 3945562266" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Item No., Language Code and Version No. can only be changed when Status is Draft.</source>
-          <target state="translated">Prekės Nr., kalbos kodą ir versijos Nr. galima keisti tik tada, kai būsena yra Juodraštis.</target>
-          <note from="Developer" annotates="general" priority="2">Error when trying to change Item No., Language Code or Version No. on a non-Draft MSDS document.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType OnlyDraftCanModifyKeyFieldsErr</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - NamedType 1793050140" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Revision Date cannot be in the future.</source>
-          <target state="translated">Redakcijos data negali būti ateityje.</target>
-          <note from="Developer" annotates="general" priority="2">Error when the revision date is later than today</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType RevisionDateInFutureErr</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - NamedType 2685700185" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Valid Until date cannot be before the Revision Date.</source>
-          <target state="translated">Galiojimo pabaigos data negali būti ankstesnė už redakcijos datą.</target>
-          <note from="Developer" annotates="general" priority="2">Error when the valid until date is earlier than the revision date.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - NamedType ValidUntilBeforeRevisionDateErr</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 3681468396 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activated At</source>
-          <target state="translated">Aktyvinta</target>
+        <trans-unit id="Table 1321475124 - Field 1639979247 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active Versions</source>
+          <target state="translated">Aktyvios versijos</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Activated At - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Field Active Versions - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 128183738 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activated By</source>
-          <target state="translated">Aktyvino</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Activated By - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 2369664869 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Created By</source>
-          <target state="translated">Sukūrė</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Created By - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Entry No.</source>
-          <target state="translated">Įrašo Nr.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Entry No. - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 1938829090 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>External File Path</source>
-          <target state="translated">Išorinio failo kelias</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field External File Path - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 2268965417 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>File Content</source>
-          <target state="translated">Failo turinys</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field File Content - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 804481195 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>File Name</source>
-          <target state="translated">Failo pavadinimas</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field File Name - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 2842094365 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 1321475124 - Field 2842094365 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item Description</source>
           <target state="translated">Prekės aprašas</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Item Description - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Field Item Description - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 568743302 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 1321475124 - Field 568743302 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item No.</source>
           <target state="translated">Prekės Nr.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Item No. - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Field Item No. - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 2273653569 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 1321475124 - Field 407106005 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Name</source>
+          <target state="translated">MSDS pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Field SDS Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1321475124 - Field 1482034053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS No.</source>
+          <target state="translated">MSDS Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Item SDS - Field SDS No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheet</source>
+          <target state="translated">Saugos duomenų lapas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - NamedType 2810995822" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You cannot delete SDS %1 because it has versions that were activated. They are the record of what customers received.</source>
+          <target state="translated">MSDS %1 panaikinti negalima, nes jo versijos buvo suaktyvintos. Jos rodo, ką gavo klientai.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SDS No.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - NamedType HasSentVersionsErr</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - Field 1639979247 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active Versions</source>
+          <target state="translated">Aktyvios versijos</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - Field Active Versions - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - Field 2398032778 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items</source>
+          <target state="translated">Prekės</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - Field Item Count - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - Field 2961552353 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name</source>
+          <target state="translated">Pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - Field Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1955871751 - Field 4200184881 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No.</source>
+          <target state="translated">Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS - Field No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Version</source>
+          <target state="translated">MSDS versija</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - NamedType 2346583880" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An Active version of SDS %1 already exists in language %2.</source>
+          <target state="translated">Aktyvi MSDS %1 versija kalba %2 jau yra.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SDS No., %2 = Language Code</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - NamedType DuplicateActiveVersionErr</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - NamedType 4039679998" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Only documents in Draft status can be deleted.</source>
+          <target state="translated">Galima naikinti tik juodraščio būsenos dokumentus.</target>
+          <note from="Developer" annotates="general" priority="2">Error when trying to delete a document that is not in Draft status.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - NamedType OnlyDraftCanBeDeletedErr</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - NamedType 3945562266" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS No., Language Code and Version No. can only be changed when Status is Draft.</source>
+          <target state="translated">MSDS Nr., kalbos kodą ir versijos Nr. galima keisti tik tada, kai būsena yra Juodraštis.</target>
+          <note from="Developer" annotates="general" priority="2">Error when trying to change SDS No., Language Code or Version No. on a version that is not a draft.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - NamedType OnlyDraftCanModifyKeyFieldsErr</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - NamedType 1793050140" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Revision Date cannot be in the future.</source>
+          <target state="translated">Redakcijos data negali būti ateityje.</target>
+          <note from="Developer" annotates="general" priority="2">Error when the revision date is later than today</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - NamedType RevisionDateInFutureErr</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - NamedType 2685700185" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Valid Until date cannot be before the Revision Date.</source>
+          <target state="translated">Galiojimo pabaigos data negali būti ankstesnė už redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2">Error when the valid until date is earlier than the revision date.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - NamedType ValidUntilBeforeRevisionDateErr</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 3681468396 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activated At</source>
+          <target state="translated">Aktyvinta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Activated At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 128183738 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activated By</source>
+          <target state="translated">Aktyvino</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Activated By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 2369664869 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created By</source>
+          <target state="translated">Sukūrė</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Created By - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target state="translated">Įrašo Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 1938829090 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>External File Path</source>
+          <target state="translated">Išorinio failo kelias</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field External File Path - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 2268965417 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File Content</source>
+          <target state="translated">Failo turinys</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field File Content - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 804481195 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>File Name</source>
+          <target state="translated">Failo pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field File Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 2273653569 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Language Code</source>
           <target state="translated">Kalbos kodas</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Language Code - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Language Code - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 925269977 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 2657228025 - Field 925269977 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Revision Date</source>
           <target state="translated">Redakcijos data</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Revision Date - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Revision Date - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 513339096 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 2657228025 - Field 407106005 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Name</source>
+          <target state="translated">MSDS pavadinimas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field SDS Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 1482034053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS No.</source>
+          <target state="translated">MSDS Nr.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field SDS No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2657228025 - Field 513339096 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Status</source>
           <target state="translated">Būsena</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Status - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Status - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 613473307 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 2657228025 - Field 613473307 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Storage Type</source>
           <target state="translated">Saugyklos tipas</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Storage Type - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Storage Type - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 2604361992 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 2657228025 - Field 2604361992 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Valid Until</source>
           <target state="translated">Galioja iki</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Valid Until - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Valid Until - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Table 3052059834 - Field 1684721775 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Table 2657228025 - Field 1684721775 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Version No.</source>
           <target state="translated">Versijos Nr.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS Document - Field Version No. - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table MSDS SDS Version - Field Version No. - Property Caption</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 182271737" size-unit="char" translate="yes" xml:space="preserve">
           <source>Failed dispatches that wait for this document and will be retried: %1.</source>
@@ -976,9 +1066,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateRetriesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 2377667320" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activating this document sends the updated Safety Data Sheet of item %1 to %2 customers who received the item in the last 12 months.</source>
-          <target state="translated">Suaktyvinus šį dokumentą, atnaujintas prekės %1 saugos duomenų lapas bus išsiųstas %2 klientams, gavusiems šią prekę per pastaruosius 12 mėnesių.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Item No., %2 = number of customers</note>
+          <source>Activating this document sends the updated Safety Data Sheet %1 to %2 customers who received its items in the last 12 months.</source>
+          <target state="translated">Suaktyvinus šį dokumentą, atnaujintas saugos duomenų lapas %1 bus išsiųstas %2 klientams, gavusiems jo prekių per pastaruosius 12 mėnesių.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = SDS No., %2 = number of customers</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType ActivateSendsUpdatesTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 623919206" size-unit="char" translate="yes" xml:space="preserve">
@@ -1041,377 +1131,545 @@
           <note from="Developer" annotates="general" priority="2">Dialog title when uploading an MSDS PDF file.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType UploadTitleLbl</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>MSDS Document</source>
-          <target state="translated">MSDS dokumentas</target>
+        <trans-unit id="Page 1321475124 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheets of Item</source>
+          <target state="translated">Prekės saugos duomenų lapai</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 1321475124 - Control 1639979247 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies how many active versions the Safety Data Sheet has, one for each language.</source>
+          <target state="translated">Nurodo, kiek aktyvių versijų turi saugos duomenų lapas, po vieną kiekvienai kalbai.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Control Active Versions - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Control 407106005 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the Safety Data Sheet.</source>
+          <target state="translated">Nurodo saugos duomenų lapo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Control SDS Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Control 1482034053 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies a Safety Data Sheet that the item needs. An item can need more than one. Adding one does not send anything to customers who bought the item before.</source>
+          <target state="translated">Nurodo saugos duomenų lapą, kurio reikia prekei. Prekei gali reikėti kelių. Pridėjus lapą, prekę anksčiau pirkusiems klientams niekas nesiunčiama.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Control SDS No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 4183720076 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the Safety Data Sheet with its versions and items.</source>
+          <target state="translated">Atidaro saugos duomenų lapą su jo versijomis ir prekėmis.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action OpenSDS - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 4183720076 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open SDS</source>
+          <target state="translated">Atidaryti MSDS</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action OpenSDS - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 1640818516 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Creates a Safety Data Sheet with the next number and the name of this item, links it to the item and opens it.</source>
+          <target state="translated">Sukuria saugos duomenų lapą su kitu numeriu ir šios prekės pavadinimu, susieja jį su preke ir atidaro.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action NewSDS - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1321475124 - Action 1640818516 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New SDS for Item</source>
+          <target state="translated">Naujas prekės MSDS</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Item SDS - Action NewSDS - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheet</source>
+          <target state="translated">Saugos duomenų lapas</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>General</source>
           <target state="translated">Bendra</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control General - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control General - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 4091442979 - Control 2961552353 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the product or product group that the Safety Data Sheet describes.</source>
+          <target state="translated">Nurodo produkto arba produktų grupės, kurią aprašo saugos duomenų lapas, pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Control 4200184881 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the number of the Safety Data Sheet. Leave it empty to get the next number.</source>
+          <target state="translated">Nurodo saugos duomenų lapo numerį. Palikite tuščią, kad būtų priskirtas kitas numeris.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Control 1554554962 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items</source>
+          <target state="translated">Prekės</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control Items - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Control 3196162251 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Versions</source>
+          <target state="translated">Versijos</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Control Versions - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Action 1157326098 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Creates a draft version of this Safety Data Sheet and opens it, so that you can choose the language and upload the PDF.</source>
+          <target state="translated">Sukuria šio saugos duomenų lapo versijos juodraštį ir jį atidaro, kad galėtumėte pasirinkti kalbą ir įkelti PDF.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action NewVersion - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 4091442979 - Action 1157326098 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New Version</source>
+          <target state="translated">Nauja versija</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Card - Action NewVersion - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1898791125 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Items</source>
+          <target state="translated">Prekės</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Items - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1898791125 - Control 2842094365 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the description of the item.</source>
+          <target state="translated">Nurodo prekės aprašą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Items - Control Item Description - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1898791125 - Control 568743302 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies an item that uses this Safety Data Sheet. Adding an item does not send anything to customers who bought it before.</source>
+          <target state="translated">Nurodo prekę, kuriai taikomas šis saugos duomenų lapas. Pridėjus prekę, ją anksčiau pirkusiems klientams niekas nesiunčiama.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Items - Control Item No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1798079825 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Safety Data Sheets</source>
+          <target state="translated">Saugos duomenų lapai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS List - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1798079825 - Control 1639979247 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies how many active versions the Safety Data Sheet has, one for each language.</source>
+          <target state="translated">Nurodo, kiek aktyvių versijų turi saugos duomenų lapas, po vieną kiekvienai kalbai.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS List - Control Active Versions - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1798079825 - Control 2398032778 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies how many items use this Safety Data Sheet.</source>
+          <target state="translated">Nurodo, kiek prekių naudoja šį saugos duomenų lapą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS List - Control Item Count - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1798079825 - Control 2961552353 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the product or product group that the Safety Data Sheet describes.</source>
+          <target state="translated">Nurodo produkto arba produktų grupės, kurią aprašo saugos duomenų lapas, pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS List - Control Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1798079825 - Control 4200184881 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the number of the Safety Data Sheet.</source>
+          <target state="translated">Nurodo saugos duomenų lapo numerį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS List - Control No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Version</source>
+          <target state="translated">MSDS versija</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Control 2445482498 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>General</source>
+          <target state="translated">Bendra</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control General - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the entry number.</source>
           <target state="translated">Nurodo įrašo numerį.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Entry No. - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Entry No. - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the name of the uploaded file.</source>
           <target state="translated">Nurodo įkelto failo pavadinimą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control File Name - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control File Name - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2842094365 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the item description.</source>
-          <target state="translated">Nurodo prekės aprašą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Item Description - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Control 568743302 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the item the MSDS belongs to.</source>
-          <target state="translated">Nurodo prekę, kuriai priklauso MSDS.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Item No. - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the language of the MSDS.</source>
           <target state="translated">Nurodo MSDS kalbą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Language Code - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Language Code - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 407106005 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the Safety Data Sheet.</source>
+          <target state="translated">Nurodo saugos duomenų lapo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control SDS Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Control 1482034053 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the Safety Data Sheet that this version belongs to.</source>
+          <target state="translated">Nurodo saugos duomenų lapą, kuriam priklauso ši versija.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control SDS No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the document status.</source>
           <target state="translated">Nurodo dokumento būseną.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Status - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Status - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 613473307 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 613473307 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies where the MSDS file is stored.</source>
           <target state="translated">Nurodo, kur saugomas MSDS failas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Storage Type - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Storage Type - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the version of the MSDS.</source>
           <target state="translated">Nurodo MSDS versiją.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Version No. - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Version No. - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 4201773078 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 4201773078 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>History</source>
           <target state="translated">Istorija</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control History - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control History - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies when the document was activated.</source>
           <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Activated At - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Activated At - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
           <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Activated By - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Activated By - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies when the document was created.</source>
           <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created At - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Created At - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Created At</source>
           <target state="translated">Sukurta</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created At - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Created At - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Specifies the user who created the document.</source>
           <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Created By - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Created By - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 124375646 - Control 901461814 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Validity</source>
-          <target state="translated">Galiojimas</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Validity - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the date of the MSDS revision. It is required for activation.</source>
-          <target state="translated">Nurodo MSDS redakcijos datą. Ji būtina norint aktyvinti.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Revision Date - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Control 2604361992 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the internal review date of the MSDS.</source>
-          <target state="translated">Nurodo MSDS vidinės peržiūros datą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Control Valid Until - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 1950833259 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activates this MSDS document and supersedes any previous active version.</source>
-          <target state="translated">Aktyvina šį MSDS dokumentą ir pakeičia ankstesnę aktyvią versiją.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action Activate - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 1950833259 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activate</source>
-          <target state="translated">Aktyvinti</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action Activate - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 3275279722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Downloads the stored PDF file for this MSDS document.</source>
-          <target state="translated">Atsisiunčia šio MSDS dokumento išsaugotą PDF failą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action DownloadPDF - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 3275279722 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Download PDF</source>
-          <target state="translated">Atsisiųsti PDF</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action DownloadPDF - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 2896800868 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Opens the MSDS PDF directly in the browser without downloading.</source>
-          <target state="translated">Atidaro MSDS PDF tiesiai naršyklėje, neatsisiunčiant.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action PreviewPDF - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 2896800868 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Preview PDF</source>
-          <target state="translated">Peržiūrėti PDF</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action PreviewPDF - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sends this active MSDS document now to a customer that you choose.</source>
-          <target state="translated">Dabar išsiunčia šį aktyvų MSDS dokumentą jūsų pasirinktam klientui.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action SendToCustomer - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send to Customer</source>
-          <target state="translated">Siųsti klientui</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action SendToCustomer - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 2641672203 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Uploads a PDF file for this MSDS document.</source>
-          <target state="translated">Įkelia PDF failą šiam MSDS dokumentui.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action UploadPDF - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 124375646 - Action 2641672203 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Upload PDF</source>
-          <target state="translated">Įkelti PDF</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document Card - Action UploadPDF - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>MSDS Document List</source>
-          <target state="translated">MSDS dokumentų sąrašas</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies when the document was activated.</source>
-          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Activated At - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
-          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Activated By - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies when the document was created.</source>
-          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created At - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Created At</source>
-          <target state="translated">Sukurta</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created At - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the user who created the document.</source>
-          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Created By - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the entry number.</source>
-          <target state="translated">Nurodo įrašo numerį.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Entry No. - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the name of the uploaded file.</source>
-          <target state="translated">Nurodo įkelto failo pavadinimą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control File Name - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2842094365 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the item description.</source>
-          <target state="translated">Nurodo prekės aprašą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Item Description - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 568743302 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the item number.</source>
-          <target state="translated">Nurodo prekės numerį.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Item No. - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the language code.</source>
-          <target state="translated">Nurodo kalbos kodą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Language Code - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the revision date.</source>
-          <target state="translated">Nurodo redakcijos datą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Revision Date - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the document status.</source>
-          <target state="translated">Nurodo dokumento būseną.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Status - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 2604361992 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the internal review date.</source>
-          <target state="translated">Nurodo vidinės peržiūros datą.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Valid Until - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the version number.</source>
-          <target state="translated">Nurodo versijos numerį.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Control Version No. - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Action 1950833259 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activates this MSDS document and supersedes any previous active version.</source>
-          <target state="translated">Aktyvina šį MSDS dokumentą ir pakeičia ankstesnę aktyvią versiją.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action Activate - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Action 1950833259 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Activate</source>
-          <target state="translated">Aktyvinti</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action Activate - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Sends the selected active MSDS documents now, in one email, to a customer that you choose.</source>
-          <target state="translated">Dabar vienu el. laišku išsiunčia pasirinktus aktyvius MSDS dokumentus jūsų pasirinktam klientui.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action SendToCustomer - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Send to Customer</source>
-          <target state="translated">Siųsti klientui</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - Action SendToCustomer - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - View 935535772 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Active</source>
-          <target state="translated">Aktyvus</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - View ActiveDocuments - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - View 491644467 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Drafts</source>
-          <target state="translated">Juodraščiai</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - View DraftDocuments - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 91714904 - View 3790057829 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Expired</source>
-          <target state="translated">Nebegalioja</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Document List - View ExpiredDocuments - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Page 591010235 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Control 4271743516 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Previous Versions</source>
           <target state="translated">Ankstesnės versijos</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control PreviousVersions - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies when the document was activated.</source>
-          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+        <trans-unit id="Page 3157464677 - Control 901461814 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Validity</source>
+          <target state="translated">Galiojimas</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Activated At - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Validity - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
-          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+        <trans-unit id="Page 3157464677 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the date of the MSDS revision. It is required for activation.</source>
+          <target state="translated">Nurodo MSDS redakcijos datą. Ji būtina norint aktyvinti.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Activated By - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Revision Date - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies when the document was created.</source>
-          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+        <trans-unit id="Page 3157464677 - Control 2604361992 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the internal review date of the MSDS.</source>
+          <target state="translated">Nurodo MSDS vidinės peržiūros datą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created At - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Control Valid Until - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Created At</source>
-          <target state="translated">Sukurta</target>
+        <trans-unit id="Page 3157464677 - Action 1950833259 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activates this MSDS document and supersedes any previous active version.</source>
+          <target state="translated">Aktyvina šį MSDS dokumentą ir pakeičia ankstesnę aktyvią versiją.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created At - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action Activate - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the user who created the document.</source>
-          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+        <trans-unit id="Page 3157464677 - Action 1950833259 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activate</source>
+          <target state="translated">Aktyvinti</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Created By - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action Activate - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the name of the uploaded file.</source>
-          <target state="translated">Nurodo įkelto failo pavadinimą.</target>
+        <trans-unit id="Page 3157464677 - Action 3275279722 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Downloads the stored PDF file for this MSDS document.</source>
+          <target state="translated">Atsisiunčia šio MSDS dokumento išsaugotą PDF failą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control File Name - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action DownloadPDF - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the revision date.</source>
-          <target state="translated">Nurodo redakcijos datą.</target>
+        <trans-unit id="Page 3157464677 - Action 3275279722 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Download PDF</source>
+          <target state="translated">Atsisiųsti PDF</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Revision Date - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action DownloadPDF - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the version number.</source>
-          <target state="translated">Nurodo versijos numerį.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Control Version No. - Property ToolTip</note>
-        </trans-unit>
-        <trans-unit id="Page 591010235 - Action 2896800868 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Action 2896800868 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Opens the MSDS PDF directly in the browser without downloading.</source>
           <target state="translated">Atidaro MSDS PDF tiesiai naršyklėje, neatsisiunčiant.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Action PreviewPDF - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action PreviewPDF - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 591010235 - Action 2896800868 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 3157464677 - Action 2896800868 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Preview PDF</source>
           <target state="translated">Peržiūrėti PDF</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Previous Versions - Action PreviewPDF - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action PreviewPDF - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends this active MSDS document now to a customer that you choose.</source>
+          <target state="translated">Dabar išsiunčia šį aktyvų MSDS dokumentą jūsų pasirinktam klientui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action SendToCustomer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send to Customer</source>
+          <target state="translated">Siųsti klientui</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action SendToCustomer - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Action 2641672203 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Uploads a PDF file for this MSDS document.</source>
+          <target state="translated">Įkelia PDF failą šiam MSDS dokumentui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action UploadPDF - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 3157464677 - Action 2641672203 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Upload PDF</source>
+          <target state="translated">Įkelti PDF</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version Card - Action UploadPDF - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Versions</source>
+          <target state="translated">MSDS versijos</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was activated.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Activated At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
+          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Activated By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was created.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target state="translated">Sukurta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who created the document.</source>
+          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Created By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 883711285 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the entry number.</source>
+          <target state="translated">Nurodo įrašo numerį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Entry No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the uploaded file.</source>
+          <target state="translated">Nurodo įkelto failo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control File Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the language code.</source>
+          <target state="translated">Nurodo kalbos kodą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Language Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the revision date.</source>
+          <target state="translated">Nurodo redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Revision Date - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 407106005 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the Safety Data Sheet.</source>
+          <target state="translated">Nurodo saugos duomenų lapo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control SDS Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 1482034053 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the Safety Data Sheet that this version belongs to.</source>
+          <target state="translated">Nurodo saugos duomenų lapą, kuriam priklauso ši versija.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control SDS No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the document status.</source>
+          <target state="translated">Nurodo dokumento būseną.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 2604361992 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the internal review date.</source>
+          <target state="translated">Nurodo vidinės peržiūros datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Valid Until - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the version number.</source>
+          <target state="translated">Nurodo versijos numerį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Control Version No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Action 1950833259 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activates this MSDS document and supersedes any previous active version.</source>
+          <target state="translated">Aktyvina šį MSDS dokumentą ir pakeičia ankstesnę aktyvią versiją.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Action Activate - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Action 1950833259 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Activate</source>
+          <target state="translated">Aktyvinti</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Action Activate - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Action 3172987861 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sends the selected active MSDS documents now, in one email, to a customer that you choose.</source>
+          <target state="translated">Dabar vienu el. laišku išsiunčia pasirinktus aktyvius MSDS dokumentus jūsų pasirinktam klientui.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Action SendToCustomer - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - Action 3172987861 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send to Customer</source>
+          <target state="translated">Siųsti klientui</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - Action SendToCustomer - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - View 935535772 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Active</source>
+          <target state="translated">Aktyvus</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - View ActiveDocuments - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - View 491644467 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Drafts</source>
+          <target state="translated">Juodraščiai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - View DraftDocuments - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1420624239 - View 3790057829 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Expired</source>
+          <target state="translated">Nebegalioja</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Version List - View ExpiredDocuments - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS Versions</source>
+          <target state="translated">MSDS versijos</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 3681468396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was activated.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo aktyvintas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Activated At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 128183738 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who activated the document. Activation sends a new version to customers.</source>
+          <target state="translated">Nurodo naudotoją, kuris aktyvino dokumentą. Aktyvinus nauja versija siunčiama klientams.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Activated By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 2570673311 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies when the document was created.</source>
+          <target state="translated">Nurodo, kada dokumentas buvo sukurtas.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Created At - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 2570673311 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Created At</source>
+          <target state="translated">Sukurta</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Created At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 2369664869 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the user who created the document.</source>
+          <target state="translated">Nurodo naudotoją, kuris sukūrė dokumentą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Created By - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 804481195 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the name of the uploaded file.</source>
+          <target state="translated">Nurodo įkelto failo pavadinimą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control File Name - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 2273653569 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the language code.</source>
+          <target state="translated">Nurodo kalbos kodą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Language Code - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 925269977 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the revision date.</source>
+          <target state="translated">Nurodo redakcijos datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Revision Date - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 513339096 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the document status.</source>
+          <target state="translated">Nurodo dokumento būseną.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Status - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 2604361992 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the internal review date.</source>
+          <target state="translated">Nurodo vidinės peržiūros datą.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Valid Until - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Control 1684721775 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the version number.</source>
+          <target state="translated">Nurodo versijos numerį.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Control Version No. - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Action 2896800868 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Opens the MSDS PDF directly in the browser without downloading.</source>
+          <target state="translated">Atidaro MSDS PDF tiesiai naršyklėje, neatsisiunčiant.</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Action PreviewPDF - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 857060912 - Action 2896800868 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Preview PDF</source>
+          <target state="translated">Peržiūrėti PDF</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page MSDS SDS Versions - Action PreviewPDF - Property Caption</note>
         </trans-unit>
         <trans-unit id="Query 4022148742 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Item Customer History</source>
@@ -1431,17 +1689,17 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Dispatches - Property Caption</note>
         </trans-unit>
-        <trans-unit id="PageExtension 1412434995 - Action 2765012487 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
-          <source>Opens the MSDS Document List filtered by the current item.</source>
-          <target state="translated">Atidaro MSDS dokumentų sąrašą, išfiltruotą pagal dabartinę prekę.</target>
+        <trans-unit id="PageExtension 1412434995 - Action 1472007987 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Shows the Safety Data Sheets of this item. You can link another one or create a new one.</source>
+          <target state="translated">Rodo šios prekės saugos duomenų lapus. Galite susieti kitą arba sukurti naują.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Documents - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Safety Data Sheets - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="PageExtension 1412434995 - Action 2765012487 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
-          <source>MSDS Documents</source>
-          <target state="translated">MSDS dokumentai</target>
+        <trans-unit id="PageExtension 1412434995 - Action 1472007987 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Safety Data Sheets</source>
+          <target state="translated">Saugos duomenų lapai</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Documents - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Action MSDS Safety Data Sheets - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 1412434995 - Control 990953947 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
           <source>MSDS</source>
@@ -1449,29 +1707,29 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS - Property Caption</note>
         </trans-unit>
-        <trans-unit id="PageExtension 1412434995 - Control 701309819 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
-          <source>Specifies how many active MSDS documents the item has.</source>
-          <target state="translated">Nurodo, kiek aktyvių MSDS dokumentų turi prekė.</target>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS Active Documents - Property ToolTip</note>
-        </trans-unit>
         <trans-unit id="PageExtension 1412434995 - Control 1884439780 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
-          <source>Specifies whether an MSDS document is required for this item.</source>
-          <target state="translated">Nurodo, ar šiai prekei reikalingas MSDS dokumentas.</target>
+          <source>Specifies whether customers who buy this item must get a Safety Data Sheet.</source>
+          <target state="translated">Nurodo, ar šią prekę perkantys klientai turi gauti saugos duomenų lapą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS Required - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="TableExtension 749785439 - Field 701309819 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 3276313895">
-          <source>MSDS Active Documents</source>
-          <target state="translated">Aktyvūs MSDS dokumentai</target>
+        <trans-unit id="PageExtension 1412434995 - Control 3153866154 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Specifies how many Safety Data Sheets are linked to the item.</source>
+          <target state="translated">Nurodo, kiek saugos duomenų lapų susieta su preke.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Item Ext - Field MSDS Active Documents - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS SDS Count - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="TableExtension 749785439 - Field 1884439780 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 3276313895">
           <source>MSDS Required</source>
           <target state="translated">Reikalingas MSDS</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Item Ext - Field MSDS Required - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 749785439 - Field 3153866154 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 3276313895">
+          <source>Safety Data Sheets</source>
+          <target state="translated">Saugos duomenų lapai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension MSDS Item Ext - Field MSDS SDS Count - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1963311790 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>MSDS Document Status</source>
@@ -1689,9 +1947,15 @@
           <note from="Developer" annotates="general" priority="2">Column header in the email table.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType RevisionDateColumnLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2263144424 - NamedType 2058341571" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SDS No.</source>
+          <target state="translated">MSDS Nr.</target>
+          <note from="Developer" annotates="general" priority="2">Column header in the email table. The name of the attached file starts with this number.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType SDSNoColumnLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2263144424 - NamedType 1187892375" size-unit="char" translate="yes" xml:space="preserve">
-          <source>A new version of the Safety Data Sheet is available for a product that you received from us in the last 12 months. Please find it attached.</source>
-          <target state="translated">Produktui, kurį iš mūsų gavote per pastaruosius 12 mėnesių, parengta nauja saugos duomenų lapo versija. Ją rasite prisegtą.</target>
+          <source>A new version of the Safety Data Sheet is available for the products listed below, which you received from us in the last 12 months. Please find it attached.</source>
+          <target state="translated">Toliau nurodytiems produktams, kuriuos iš mūsų gavote per pastaruosius 12 mėnesių, parengta nauja saugos duomenų lapo versija. Ją rasite prisegtą.</target>
           <note from="Developer" annotates="general" priority="2">Email text of an update dispatch.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType UpdateIntroLbl</note>
         </trans-unit>
@@ -1704,7 +1968,7 @@
         <trans-unit id="Codeunit 2263144424 - NamedType 1973956569" size-unit="char" translate="yes" xml:space="preserve">
           <source>Updated Safety Data Sheet: %1 %2</source>
           <target state="translated">Atnaujintas saugos duomenų lapas: %1 %2</target>
-          <note from="Developer" annotates="general" priority="2">%1 = Item no., %2 = Item description</note>
+          <note from="Developer" annotates="general" priority="2">%1 = Item no., or SDS no. when the update is for several items, %2 = Item description or SDS name</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Email Builder - NamedType UpdateSubjectLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2263144424 - NamedType 4152740706" size-unit="char" translate="yes" xml:space="preserve">

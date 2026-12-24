@@ -1,13 +1,13 @@
 namespace MsdsDispatch.Documents;
 
-page 50545 "MSDS Previous Versions"
+page 50545 "MSDS SDS Versions"
 {
-    Caption = 'Previous Versions';
+    Caption = 'SDS Versions';
     PageType = ListPart;
-    CardPageId = "MSDS Document Card";
+    CardPageId = "MSDS SDS Version Card";
     ApplicationArea = All;
-    SourceTable = "MSDS Document";
-    SourceTableView = sorting("Entry No.") order(descending) where(Status = const(Superseded));
+    SourceTable = "MSDS SDS Version";
+    SourceTableView = sorting("Entry No.") order(descending);
     Editable = false;
     InsertAllowed = false;
     DeleteAllowed = false;
@@ -18,13 +18,26 @@ page 50545 "MSDS Previous Versions"
         {
             repeater(Versions)
             {
+                field("Language Code"; Rec."Language Code")
+                {
+                    ToolTip = 'Specifies the language code.';
+                }
                 field("Version No."; Rec."Version No.")
                 {
                     ToolTip = 'Specifies the version number.';
                 }
+                field(Status; Rec.Status)
+                {
+                    StyleExpr = StatusStyle;
+                    ToolTip = 'Specifies the document status.';
+                }
                 field("Revision Date"; Rec."Revision Date")
                 {
                     ToolTip = 'Specifies the revision date.';
+                }
+                field("Valid Until"; Rec."Valid Until")
+                {
+                    ToolTip = 'Specifies the internal review date.';
                 }
                 field("File Name"; Rec."File Name")
                 {
@@ -70,4 +83,12 @@ page 50545 "MSDS Previous Versions"
             }
         }
     }
+
+    var
+        StatusStyle: Text;
+
+    trigger OnAfterGetRecord()
+    begin
+        StatusStyle := Rec.GetStatusStyle();
+    end;
 }
