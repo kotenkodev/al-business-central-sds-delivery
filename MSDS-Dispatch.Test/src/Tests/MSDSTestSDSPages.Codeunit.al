@@ -1,6 +1,7 @@
 namespace MsdsDispatch.Test.Tests;
 
 using Microsoft.Inventory.Item;
+using MsdsDispatch.Dispatch;
 using MsdsDispatch.Documents;
 using System.TestLibraries.Utilities;
 
@@ -12,6 +13,7 @@ codeunit 50565 "MSDS Test SDS Pages"
         Assert: Codeunit "Library Assert";
         MSDSTestLibrary: Codeunit "MSDS Test Library";
         SelectedSDSNo: Code[20];
+        SuggestedLanguageCode: Text;
         SuggestedName: Text;
         SuggestedVersionNo: Text;
 
@@ -104,6 +106,99 @@ codeunit 50565 "MSDS Test SDS Pages"
     end;
 
     [Test]
+    procedure SDSCardShowsReplacedVersionsOnlyInHistory()
+    var
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        SDS.Get(MSDSTestLibrary.CreateSDS());
+        MSDSTestLibrary.CreateActiveVersion(SDS."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        MSDSTestLibrary.CreateActiveVersion(SDS."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V2', SDSVersion);
+        SDSCard.OpenEdit();
+        SDSCard.GoToRecord(SDS);
+
+        Assert.IsTrue(SDSCard.Versions.First(), 'The card must show the active version.');
+        SDSCard.Versions."Version No.".AssertEquals('V2');
+        Assert.IsFalse(SDSCard.Versions.Next(), 'The replaced version must be hidden.');
+
+        SDSCard.ShowHistory.Invoke();
+        SDSCard.Versions.First();
+        Assert.IsTrue(SDSCard.Versions.Next(), 'The history must show the replaced version.');
+        SDSCard.Versions."Version No.".AssertEquals('V1');
+        Assert.IsFalse(SDSCard.Versions.Activate.Enabled(), 'A replaced version cannot be activated.');
+        Assert.IsFalse(SDSCard.Versions.SendToCustomer.Enabled(), 'A replaced version cannot be sent.');
+
+        SDSCard.HideHistory.Invoke();
+        SDSCard.Versions.First();
+        Assert.IsFalse(SDSCard.Versions.Next(), 'The replaced version must be hidden again.');
+    end;
+
+    [Test]
+    procedure DraftIsActivatedFromItsRowOnSDSCard()
+    var
+        Item: Record Item;
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        MSDSTestLibrary.CreateMSDSItem(Item, true);
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        SDS.Get(SDSVersion."SDS No.");
+        SDSCard.OpenEdit();
+        SDSCard.GoToRecord(SDS);
+        SDSCard.Versions.First();
+        Assert.IsFalse(SDSCard.Versions.SendToCustomer.Enabled(), 'A draft cannot be sent.');
+
+        SDSCard.Versions.Activate.Invoke();
+
+        SDSVersion.Get(SDSVersion."Entry No.");
+        Assert.AreEqual(SDSVersion.Status::Active, SDSVersion.Status, 'The version must be active.');
+    end;
+
+    [Test]
+    [HandlerFunctions('RowDialogHandler')]
+    procedure NewVersionOnRowSuggestsLanguageAndVersion()
+    var
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        SDS.Get(MSDSTestLibrary.CreateSDS());
+        MSDSTestLibrary.CreateActiveVersion(SDS."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        Commit();
+        SDSCard.OpenEdit();
+        SDSCard.GoToRecord(SDS);
+        SDSCard.Versions.First();
+
+        SDSCard.Versions.NewVersion.Invoke();
+
+        Assert.AreEqual(SDSVersion."Language Code", SuggestedLanguageCode, 'The dialog must have the language of the row.');
+        Assert.AreEqual('V2', SuggestedVersionNo, 'The dialog must have the next version.');
+    end;
+
+    [Test]
+    [HandlerFunctions('SendDialogHandler')]
+    procedure ActiveVersionIsSentFromItsRow()
+    var
+        SDS: Record "MSDS SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSCard: TestPage "MSDS SDS Card";
+    begin
+        MSDSTestLibrary.EnsureMSDSEnabled();
+        SDS.Get(MSDSTestLibrary.CreateSDS());
+        MSDSTestLibrary.CreateActiveVersion(SDS."No.", MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        Commit();
+        SDSCard.OpenEdit();
+        SDSCard.GoToRecord(SDS);
+        SDSCard.Versions.First();
+
+        SDSCard.Versions.SendToCustomer.Invoke();
+
+        Assert.AreEqual(SDSVersion."Language Code", SuggestedLanguageCode, 'The send dialog must have the language of the row.');
+    end;
+
+    [Test]
     procedure VersionCardOpenedDirectlyHasEditableSDS()
     var
         Item: Record Item;
@@ -170,5 +265,20 @@ codeunit 50565 "MSDS Test SDS Pages"
         AddFileDialog.LanguageCodeField.SetValue(MSDSTestLibrary.GetTestLanguageCode());
         SuggestedVersionNo := AddFileDialog.VersionNoField.Value();
         AddFileDialog.Cancel().Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure RowDialogHandler(var AddFileDialog: TestPage "MSDS Add File Dialog")
+    begin
+        SuggestedLanguageCode := AddFileDialog.LanguageCodeField.Value();
+        SuggestedVersionNo := AddFileDialog.VersionNoField.Value();
+        AddFileDialog.Cancel().Invoke();
+    end;
+
+    [ModalPageHandler]
+    procedure SendDialogHandler(var SendDialog: TestPage "MSDS Send Dialog")
+    begin
+        SuggestedLanguageCode := SendDialog.LanguageCodeField.Value();
+        SendDialog.Cancel().Invoke();
     end;
 }

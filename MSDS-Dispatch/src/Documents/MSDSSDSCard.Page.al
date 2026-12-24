@@ -57,12 +57,56 @@ page 50517 "MSDS SDS Card"
                     CurrPage.Update(false);
                 end;
             }
+            action(ShowHistory)
+            {
+                Caption = 'Show History';
+                Image = History;
+                Visible = not IsHistoryShown;
+                ToolTip = 'Shows also the versions that were replaced by newer ones.';
+
+                trigger OnAction()
+                begin
+                    SetHistoryShown(true);
+                end;
+            }
+            action(HideHistory)
+            {
+                Caption = 'Hide History';
+                Image = History;
+                Visible = IsHistoryShown;
+                ToolTip = 'Hides the versions that were replaced by newer ones.';
+
+                trigger OnAction()
+                begin
+                    SetHistoryShown(false);
+                end;
+            }
         }
         area(Promoted)
         {
             actionref(AddFile_Promoted; AddFile)
             {
             }
+            actionref(ShowHistory_Promoted; ShowHistory)
+            {
+            }
+            actionref(HideHistory_Promoted; HideHistory)
+            {
+            }
         }
     }
+
+    var
+        IsHistoryShown: Boolean;
+
+    trigger OnOpenPage()
+    begin
+        SetHistoryShown(false);
+    end;
+
+    local procedure SetHistoryShown(IsShown: Boolean)
+    begin
+        IsHistoryShown := IsShown;
+        CurrPage.Versions.Page.ShowSuperseded(IsShown);
+    end;
 }
