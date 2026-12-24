@@ -24,9 +24,23 @@ page 50530 "MSDS Document List"
                     ToolTip = 'Specifies the item number.';
                     Editable = LockedItemNo = '';
                 }
+                field("Language Code"; Rec."Language Code")
+                {
+                    ToolTip = 'Specifies the language code.';
+                }
+                field("Version No."; Rec."Version No.")
+                {
+                    ToolTip = 'Specifies the version number.';
+                }
+                field(Status; Rec.Status)
+                {
+                    StyleExpr = StatusStyle;
+                    ToolTip = 'Specifies the document status.';
+                }
                 field("Item Description"; Rec."Item Description")
                 {
                     ToolTip = 'Specifies the item description.';
+                    Visible = false;
                 }
                 field("Revision Date"; Rec."Revision Date")
                 {
@@ -36,21 +50,9 @@ page 50530 "MSDS Document List"
                 {
                     ToolTip = 'Specifies the internal review date.';
                 }
-                field(Status; Rec.Status)
-                {
-                    ToolTip = 'Specifies the document status.';
-                }
                 field("File Name"; Rec."File Name")
                 {
                     ToolTip = 'Specifies the name of the uploaded file.';
-                }
-                field("Language Code"; Rec."Language Code")
-                {
-                    ToolTip = 'Specifies the language code.';
-                }
-                field("Version No."; Rec."Version No.")
-                {
-                    ToolTip = 'Specifies the version number.';
                 }
                 field("Created By"; Rec."Created By")
                 {
@@ -94,8 +96,28 @@ page 50530 "MSDS Document List"
         }
     }
 
+    views
+    {
+        view(DraftDocuments)
+        {
+            Caption = 'Drafts';
+            Filters = where(Status = const(Draft));
+        }
+        view(ActiveDocuments)
+        {
+            Caption = 'Active';
+            Filters = where(Status = const(Active));
+        }
+        view(ExpiredDocuments)
+        {
+            Caption = 'Expired';
+            Filters = where(Status = const(Expired));
+        }
+    }
+
     var
         LockedItemNo: Code[20];
+        StatusStyle: Text;
 
     trigger OnOpenPage()
     var
@@ -107,6 +129,20 @@ page 50530 "MSDS Document List"
         // Superseded versions are on the card of the current document. The user can clear the filter to see all.
         if Rec.GetFilter(Status) = '' then
             Rec.SetFilter(Status, '<>%1', Rec.Status::Superseded);
+    end;
+
+    trigger OnAfterGetRecord()
+    begin
+        case Rec.Status of
+            Rec.Status::Active:
+                StatusStyle := Format(PageStyle::Favorable);
+            Rec.Status::Expired:
+                StatusStyle := Format(PageStyle::Unfavorable);
+            Rec.Status::Superseded:
+                StatusStyle := Format(PageStyle::Subordinate);
+            else
+                StatusStyle := Format(PageStyle::Standard);
+        end;
     end;
 
     trigger OnNewRecord(BelowxRec: Boolean)

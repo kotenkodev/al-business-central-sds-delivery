@@ -39,6 +39,13 @@ table 50502 "MSDS Dispatch"
             TableRelation = Customer."No.";
             DataClassification = SystemMetadata;
         }
+        field(20; "Customer Name"; Text[100])
+        {
+            Caption = 'Customer Name';
+            FieldClass = FlowField;
+            CalcFormula = lookup(Customer.Name where("No." = field("Customer No.")));
+            Editable = false;
+        }
         field(6; "Recipient Email"; Text[80])
         {
             Caption = 'Recipient Email';

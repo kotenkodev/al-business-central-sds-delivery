@@ -53,8 +53,8 @@ al-bc-msds/
    left out of the email; when no line is left, or the document of an update is no longer active, the dispatch is
    `Skipped`. If an MSDS is missing by then, the dispatch is `Failed` at once. Each `Queued` dispatch is sent in its own
    transaction through the `MSDS Sender` interface. A failure retries after 5, 10, 15… minutes until `Max Retries`, then
-   the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents and
-   queues it again.
+   the dispatch is `Failed`. **Retry** on the dispatch list re-checks the email, the language and the documents
+   of all selected failed dispatches and queues them again. **Process Now** sends the queue at once and shows the result.
    `MSDS Email Builder` writes the email in the language of the dispatch. A delivery email names the order, the order
    reference of the customer and the invoice, and lists each item with its description (from the item translation in
    that language, else the item card), MSDS version and revision date. An update email names the item and the version
@@ -199,6 +199,7 @@ their language attached.
 | `50567` | Codeunit (Test) | MSDS Test Email Builder | `Tests/MSDSTestEmailBuilder.Codeunit.al` |
 | `50568` | Codeunit (Test) | MSDS Test Activate Confirm | `Tests/MSDSTestActivateConfirm.Codeunit.al` |
 | `50569` | Codeunit (Test) | MSDS Test Received | `Tests/MSDSTestReceived.Codeunit.al` |
+| `50570` | Codeunit (Test) | MSDS Test Dispatch List | `Tests/MSDSTestDispatchList.Codeunit.al` |
 
 ## Local development
 
@@ -234,7 +235,7 @@ The scripts are for the local container only. Build output goes to `.dist/` (ign
 Browser tests: `npm.cmd ci` and `npm.cmd run e2e` in `MSDS-Dispatch.E2E` (see `MSDS-Dispatch.E2E/README.md`).
 
 Open `msds-dispatch.code-workspace`. Publish with `F5` (debug) or `Ctrl+F5`, main app first. Tests can also be run
-from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50569`, see the table above).
+from the **AL Test Tool** page in BC (the test codeunits are `50551`–`50570`, see the table above).
 
 ### Demo data
 

@@ -84,6 +84,30 @@ codeunit 50521 "MSDS Dispatch Mgt"
         end;
     end;
 
+    procedure RetryDispatches(var SelectedDispatch: Record "MSDS Dispatch"; var QueuedCount: Integer; var FailedCount: Integer)
+    var
+        Dispatch: Record "MSDS Dispatch";
+        EntryNos: List of [Integer];
+        EntryNo: Integer;
+    begin
+        // Retry changes the status, so the filtered records are collected first.
+        SelectedDispatch.SetRange(Status, SelectedDispatch.Status::Failed);
+        SelectedDispatch.SetLoadFields("Entry No.");
+        if SelectedDispatch.FindSet() then
+            repeat
+                EntryNos.Add(SelectedDispatch."Entry No.");
+            until SelectedDispatch.Next() = 0;
+
+        foreach EntryNo in EntryNos do begin
+            Dispatch.Get(EntryNo);
+            RetryDispatch(Dispatch);
+            if Dispatch.Status = Dispatch.Status::Queued then
+                QueuedCount += 1
+            else
+                FailedCount += 1;
+        end;
+    end;
+
     procedure RetryDispatch(var Dispatch: Record "MSDS Dispatch")
     var
         Customer: Record Customer;

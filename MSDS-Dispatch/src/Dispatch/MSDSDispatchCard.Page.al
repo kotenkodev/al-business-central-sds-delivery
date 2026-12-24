@@ -22,6 +22,16 @@ page 50533 "MSDS Dispatch Card"
                 {
                     ToolTip = 'Specifies the dispatch entry number.';
                 }
+                field(Status; Rec.Status)
+                {
+                    StyleExpr = StatusStyle;
+                    ToolTip = 'Specifies the current dispatch status.';
+                }
+                field("Error Text"; Rec."Error Text")
+                {
+                    StyleExpr = StatusStyle;
+                    ToolTip = 'Specifies the last error message if dispatch failed.';
+                }
                 field("Created At"; Rec."Created At")
                 {
                     ToolTip = 'Specifies when the dispatch was created.';
@@ -53,6 +63,10 @@ page 50533 "MSDS Dispatch Card"
                 {
                     ToolTip = 'Specifies the customer number.';
                 }
+                field("Customer Name"; Rec."Customer Name")
+                {
+                    ToolTip = 'Specifies the customer name.';
+                }
                 field("Recipient Email"; Rec."Recipient Email")
                 {
                     ToolTip = 'Specifies the recipient email address.';
@@ -78,10 +92,6 @@ page 50533 "MSDS Dispatch Card"
             {
                 Caption = 'Processing';
 
-                field(Status; Rec.Status)
-                {
-                    ToolTip = 'Specifies the current dispatch status.';
-                }
                 field("Retry Count"; Rec."Retry Count")
                 {
                     ToolTip = 'Specifies how many send attempts have been made.';
@@ -89,10 +99,6 @@ page 50533 "MSDS Dispatch Card"
                 field("Sent At"; Rec."Sent At")
                 {
                     ToolTip = 'Specifies when the dispatch was sent.';
-                }
-                field("Error Text"; Rec."Error Text")
-                {
-                    ToolTip = 'Specifies the last error message if dispatch failed.';
                 }
                 field("Trigger Document Entry No."; Rec."Trigger Document Entry No.")
                 {
@@ -127,4 +133,21 @@ page 50533 "MSDS Dispatch Card"
             }
         }
     }
+
+    var
+        StatusStyle: Text;
+
+    trigger OnAfterGetRecord()
+    begin
+        case Rec.Status of
+            Rec.Status::Failed:
+                StatusStyle := Format(PageStyle::Unfavorable);
+            Rec.Status::Sent:
+                StatusStyle := Format(PageStyle::Favorable);
+            Rec.Status::Skipped:
+                StatusStyle := Format(PageStyle::Subordinate);
+            else
+                StatusStyle := Format(PageStyle::Standard);
+        end;
+    end;
 }

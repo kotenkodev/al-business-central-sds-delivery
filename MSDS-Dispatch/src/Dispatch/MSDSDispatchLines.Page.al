@@ -43,9 +43,25 @@ page 50534 "MSDS Dispatch Lines"
                 }
                 field("Line Status"; Rec."Line Status")
                 {
+                    StyleExpr = StatusStyle;
                     ToolTip = 'Specifies the status of this dispatch line.';
                 }
             }
         }
     }
+
+    var
+        StatusStyle: Text;
+
+    trigger OnAfterGetRecord()
+    begin
+        case Rec."Line Status" of
+            Rec."Line Status"::Missing:
+                StatusStyle := Format(PageStyle::Unfavorable);
+            Rec."Line Status"::"Already Received":
+                StatusStyle := Format(PageStyle::Subordinate);
+            else
+                StatusStyle := Format(PageStyle::Standard);
+        end;
+    end;
 }

@@ -56,6 +56,25 @@ codeunit 50566 "MSDS Test Dispatch Links"
     end;
 
     [Test]
+    procedure DispatchListShowsNewestFirst()
+    var
+        Item: Record Item;
+        DispatchList: TestPage "MSDS Dispatch List";
+        OlderInvNo: Code[20];
+        NewestInvNo: Code[20];
+    begin
+        OlderInvNo := CreateDispatchForNewItem(Item);
+        NewestInvNo := CreateDispatchForNewItem(Item);
+
+        DispatchList.OpenView();
+
+        DispatchList.First();
+        Assert.AreEqual(NewestInvNo, DispatchList."Sales Invoice No.".Value(), 'The newest dispatch must be on top.');
+        DispatchList.Next();
+        Assert.AreEqual(OlderInvNo, DispatchList."Sales Invoice No.".Value(), 'The older dispatch must follow.');
+    end;
+
+    [Test]
     procedure PostedInvoiceOpensItsDispatches()
     var
         Item: Record Item;
