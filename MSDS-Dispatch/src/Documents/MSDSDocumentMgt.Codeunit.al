@@ -28,6 +28,9 @@ codeunit 50520 "MSDS Document Mgt"
         PdfFilterTok: Label 'PDF Files (*.pdf)|*.pdf', Locked = true;
         ActivateSendsUpdatesTxt: Label 'Activating this document sends the updated Safety Data Sheet %1 to %2 customers who received its items in the last 12 months.', Comment = '%1 = SDS No., %2 = number of customers';
         ActivateRetriesTxt: Label 'Failed dispatches that wait for this document and will be retried: %1.', Comment = '%1 = number of dispatches';
+        NoSDSTxt: Label 'No SDS', Comment = 'State of an item that needs a Safety Data Sheet but has none';
+        NoActiveVersionTxt: Label 'Not active: %1', Comment = '%1 = list of SDS numbers';
+        NoCommonLanguageTxt: Label 'No common language', Comment = 'State of an item whose Safety Data Sheets have active versions, but not in the same language';
         ContinueQst: Label '%1\\Do you want to continue?', Comment = '%1 = what activating the document does';
 
     /// <summary>
@@ -233,6 +236,67 @@ codeunit 50520 "MSDS Document Mgt"
                     TempSDSVersion.Insert();
                 end;
             until SDSVersion.Next() = 0;
+    end;
+
+    /// <summary>
+    /// Returns the languages in which the SDS of the item can be sent, or what is missing. A language counts only when every SDS
+    /// of the item has a version in it, because a customer must get all of them.
+    /// </summary>
+    procedure GetItemSDSState(ItemNo: Code[20]; var IsReady: Boolean): Text
+    var
+        ItemSDS: Record "MSDS Item SDS";
+        SDSVersion: Record "MSDS SDS Version";
+        SDSCountByLanguage: Dictionary of [Code[10], Integer];
+        MissingSDSNos: List of [Code[20]];
+        SDSNos: List of [Code[20]];
+        ReadyLanguages: List of [Code[20]];
+        LanguageCode: Code[10];
+    begin
+        IsReady := false;
+        ItemSDS.SetRange("Item No.", ItemNo);
+        ItemSDS.SetLoadFields("SDS No.");
+        if ItemSDS.FindSet() then
+            repeat
+                SDSNos.Add(ItemSDS."SDS No.");
+                MissingSDSNos.Add(ItemSDS."SDS No.");
+            until ItemSDS.Next() = 0;
+        if SDSNos.Count() = 0 then
+            exit(NoSDSTxt);
+
+        SDSVersion.SetCurrentKey("SDS No.", "Language Code", Status);
+        SDSVersion.SetFilter("SDS No.", BuildFilter(SDSNos));
+        SDSVersion.SetRange(Status, SDSVersion.Status::Active);
+        SDSVersion.SetLoadFields("SDS No.", "Language Code", "Valid Until");
+        if SDSVersion.FindSet() then
+            repeat
+                if not IsExpired(SDSVersion) then begin
+                    if MissingSDSNos.Remove(SDSVersion."SDS No.") then;
+                    if not SDSCountByLanguage.ContainsKey(SDSVersion."Language Code") then
+                        SDSCountByLanguage.Add(SDSVersion."Language Code", 0);
+                    SDSCountByLanguage.Set(SDSVersion."Language Code", SDSCountByLanguage.Get(SDSVersion."Language Code") + 1);
+                end;
+            until SDSVersion.Next() = 0;
+        if MissingSDSNos.Count() > 0 then
+            exit(StrSubstNo(NoActiveVersionTxt, JoinCodes(MissingSDSNos)));
+
+        foreach LanguageCode in SDSCountByLanguage.Keys() do
+            if SDSCountByLanguage.Get(LanguageCode) = SDSNos.Count() then
+                ReadyLanguages.Add(LanguageCode);
+        if ReadyLanguages.Count() = 0 then
+            exit(NoCommonLanguageTxt);
+        IsReady := true;
+        exit(JoinCodes(ReadyLanguages));
+    end;
+
+    local procedure JoinCodes(Codes: List of [Code[20]]) JoinedText: Text
+    var
+        CodeValue: Code[20];
+    begin
+        foreach CodeValue in Codes do begin
+            if JoinedText <> '' then
+                JoinedText += ', ';
+            JoinedText += CodeValue;
+        end;
     end;
 
     /// <summary>

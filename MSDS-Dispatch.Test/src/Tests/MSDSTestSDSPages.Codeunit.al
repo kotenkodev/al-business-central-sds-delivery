@@ -107,6 +107,85 @@ codeunit 50565 "MSDS Test SDS Pages"
     end;
 
     [Test]
+    procedure ItemCardShowsWhatIsMissing()
+    var
+        Item: Record Item;
+        SDSVersion: Record "MSDS SDS Version";
+        SDSNo: Code[20];
+    begin
+        MSDSTestLibrary.CreateMSDSItem(Item, false);
+        AssertItemCardState(Item, 'Not required');
+
+        MSDSTestLibrary.CreateMSDSItem(Item, true);
+        AssertItemCardState(Item, 'No SDS');
+
+        MSDSTestLibrary.CreateDocument(Item."No.", MSDSTestLibrary.GetTestLanguageCode(), SDSVersion);
+        SDSNo := SDSVersion."SDS No.";
+        AssertItemCardState(Item, 'Not active: ' + SDSNo);
+    end;
+
+    [Test]
+    procedure ItemCardShowsOnlyLanguagesOfAllItsSDS()
+    var
+        Item: Record Item;
+        SDSVersion: Record "MSDS SDS Version";
+        FirstSDSNo: Code[20];
+        SecondSDSNo: Code[20];
+    begin
+        FirstSDSNo := MSDSTestLibrary.CreateSDS();
+        SecondSDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateItemOfSDS(Item, FirstSDSNo);
+        MSDSTestLibrary.LinkItem(Item."No.", SecondSDSNo);
+        MSDSTestLibrary.CreateActiveVersion(FirstSDSNo, MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        AssertItemCardState(Item, 'Not active: ' + SecondSDSNo);
+
+        MSDSTestLibrary.CreateActiveVersion(SecondSDSNo, MSDSTestLibrary.GetTestLanguageCode('MSDSU'), 'V1', SDSVersion);
+        AssertItemCardState(Item, 'No common language');
+
+        MSDSTestLibrary.CreateActiveVersion(FirstSDSNo, MSDSTestLibrary.GetTestLanguageCode('MSDSU'), 'V1', SDSVersion);
+        AssertItemCardState(Item, 'MSDSU');
+    end;
+
+    [Test]
+    procedure VersionPastItsValidityIsNotReadyOnItemCard()
+    var
+        Item: Record Item;
+        SDSVersion: Record "MSDS SDS Version";
+        SDSNo: Code[20];
+    begin
+        SDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateItemOfSDS(Item, SDSNo);
+        MSDSTestLibrary.CreateActiveVersion(SDSNo, MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        // The daily expiry check has not changed the status yet.
+        SDSVersion."Valid Until" := Today() - 1;
+        SDSVersion.Modify();
+
+        AssertItemCardState(Item, 'Not active: ' + SDSNo);
+    end;
+
+    [Test]
+    [HandlerFunctions('LinkInItemSDSHandler,SDSListHandler')]
+    procedure ItemCardStateFollowsChangesOnTheCard()
+    var
+        Item: Record Item;
+        SDSVersion: Record "MSDS SDS Version";
+        ItemCard: TestPage "Item Card";
+    begin
+        SelectedSDSNo := MSDSTestLibrary.CreateSDS();
+        MSDSTestLibrary.CreateActiveVersion(SelectedSDSNo, MSDSTestLibrary.GetTestLanguageCode(), 'V1', SDSVersion);
+        MSDSTestLibrary.CreateMSDSItem(Item, false);
+        Commit();
+        ItemCard.OpenEdit();
+        ItemCard.GoToRecord(Item);
+
+        ItemCard."MSDS Required".SetValue(true);
+        ItemCard."MSDS SDS State".AssertEquals('No SDS');
+        ItemCard."MSDS SDS State".DrillDown();
+
+        ItemCard."MSDS SDS State".AssertEquals(SDSVersion."Language Code");
+    end;
+
+    [Test]
     procedure SDSListShowsLanguagesAndStatus()
     var
         Item: Record Item;
@@ -269,6 +348,16 @@ codeunit 50565 "MSDS Test SDS Pages"
         SDSVersionCard.GoToRecord(SDSVersion);
 
         Assert.IsTrue(SDSVersionCard."SDS No.".Editable(), 'SDS No. must stay editable on a draft.');
+    end;
+
+    local procedure AssertItemCardState(Item: Record Item; ExpectedState: Text)
+    var
+        ItemCard: TestPage "Item Card";
+    begin
+        ItemCard.OpenView();
+        ItemCard.GoToRecord(Item);
+        ItemCard."MSDS SDS State".AssertEquals(ExpectedState);
+        ItemCard.Close();
     end;
 
     local procedure OpenSDSFromItemCard(Item: Record Item)

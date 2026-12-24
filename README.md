@@ -40,7 +40,9 @@ al-bc-msds/
 
 1. **Safety Data Sheets.** An SDS (`MSDS SDS`) has versions, one file each, and is linked to the items that it covers.
    One SDS can cover several items, and one item can need several SDS. Items and versions are added on the SDS card;
-   **Safety Data Sheets** on the item card opens a window with the SDS of that item: **New SDS** creates one from a PDF
+   **Safety Data Sheets** on the item card shows the languages in which every SDS of the item has an active version, or
+   what is missing: `No SDS`, `Not active`, `No common language`. It is only information and does not
+   block posting. Choosing it opens a window with the SDS of that item: **New SDS** creates one from a PDF
    (number, name and link are filled in), **Add Existing SDS** links one from the list. An SDS without a number gets the next one
    (`SDS-0001`, `SDS-0002`, …). It cannot be deleted once one of its versions was activated.
    A version belongs to one SDS and one language. **Add File** asks for the PDF,

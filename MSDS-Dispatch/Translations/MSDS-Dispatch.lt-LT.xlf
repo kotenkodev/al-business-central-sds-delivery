@@ -1131,11 +1131,29 @@
           <note from="Developer" annotates="general" priority="2">Error when a .pdf file does not start with the %PDF- signature.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType InvalidPdfContentErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 1316823073" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Not active: %1</source>
+          <target state="translated">Neaktyvus: %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = list of SDS numbers</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType NoActiveVersionTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 1992186162" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No common language</source>
+          <target state="translated">Nėra bendros kalbos</target>
+          <note from="Developer" annotates="general" priority="2">State of an item whose Safety Data Sheets have active versions, but not in the same language</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType NoCommonLanguageTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 2917673300" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cannot activate an MSDS document without an attached PDF file.</source>
           <target state="translated">Negalima aktyvinti MSDS dokumento be pridėto PDF failo.</target>
           <note from="Developer" annotates="general" priority="2">Error when trying to activate an MSDS document that has no stored file.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType NoFileAttachedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 984944748 - NamedType 2134463135" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No SDS</source>
+          <target state="translated">Nėra MSDS</target>
+          <note from="Developer" annotates="general" priority="2">State of an item that needs a Safety Data Sheet but has none</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit MSDS Document Mgt - NamedType NoSDSTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 984944748 - NamedType 3366393538" size-unit="char" translate="yes" xml:space="preserve">
           <source>The revision date %1 is earlier than %2, the revision date of version %3 that this document would replace.</source>
@@ -1953,6 +1971,12 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Query MSDS Item Customer History - Property Caption</note>
         </trans-unit>
+        <trans-unit id="PageExtension 1412434995 - NamedType 1310450010" size-unit="char" translate="yes" xml:space="preserve" al-object-target="PageExtension 1412434995">
+          <source>Not required</source>
+          <target state="translated">Nereikia</target>
+          <note from="Developer" annotates="general" priority="2">Text on the item card when the item does not need a Safety Data Sheet</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - NamedType NotRequiredLbl</note>
+        </trans-unit>
         <trans-unit id="PageExtension 1412434995 - Action 430693433 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
           <source>Opens the MSDS dispatches that include the current item.</source>
           <target state="translated">Atidaro MSDS siuntimus, kuriuose yra dabartinė prekė.</target>
@@ -1989,11 +2013,17 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS Required - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="PageExtension 1412434995 - Control 3153866154 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
-          <source>Specifies how many Safety Data Sheets are linked to the item.</source>
-          <target state="translated">Nurodo, kiek saugos duomenų lapų susieta su preke.</target>
+        <trans-unit id="PageExtension 1412434995 - Control 2901429542 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Specifies the languages in which all Safety Data Sheets of the item have an active version, or what is missing. Choose the text to see or add Safety Data Sheets.</source>
+          <target state="translated">Nurodo kalbas, kuriomis visi prekės saugos duomenų lapai turi aktyvią versiją, arba ko trūksta. Spustelėkite tekstą, kad peržiūrėtumėte arba pridėtumėte saugos duomenų lapų.</target>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS SDS Count - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS SDS State - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 1412434995 - Control 2901429542 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 1434786627">
+          <source>Safety Data Sheets</source>
+          <target state="translated">Saugos duomenų lapai</target>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension MSDS Item Card Ext - Control MSDS SDS State - Property Caption</note>
         </trans-unit>
         <trans-unit id="TableExtension 749785439 - Field 1884439780 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 3276313895">
           <source>MSDS Required</source>

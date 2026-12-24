@@ -68,6 +68,7 @@ codeunit 50556 "MSDS Test Permissions"
         StartAsSalesUser();
         ItemCard.OpenView();
         ItemCard.GoToRecord(Item);
+        ItemCard."MSDS SDS State".AssertEquals('No SDS');
         ItemCard.Close();
         PermissionsMock.Stop();
     end;

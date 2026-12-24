@@ -17,11 +17,19 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
                 {
                     ApplicationArea = All;
                     ToolTip = 'Specifies whether customers who buy this item must get a Safety Data Sheet.';
+
+                    trigger OnValidate()
+                    begin
+                        UpdateSDSState();
+                    end;
                 }
-                field("MSDS SDS Count"; Rec."MSDS SDS Count")
+                field("MSDS SDS State"; SDSState)
                 {
                     ApplicationArea = All;
-                    ToolTip = 'Specifies how many Safety Data Sheets are linked to the item.';
+                    Caption = 'Safety Data Sheets';
+                    Editable = false;
+                    StyleExpr = SDSStateStyle;
+                    ToolTip = 'Specifies the languages in which all Safety Data Sheets of the item have an active version, or what is missing. Choose the text to see or add Safety Data Sheets.';
 
                     trigger OnDrillDown()
                     begin
@@ -65,12 +73,39 @@ pageextension 50537 "MSDS Item Card Ext" extends "Item Card"
         }
     }
 
+    var
+        SDSState: Text;
+        SDSStateStyle: Text;
+        NotRequiredLbl: Label 'Not required', Comment = 'Text on the item card when the item does not need a Safety Data Sheet';
+
+    trigger OnAfterGetCurrRecord()
+    begin
+        UpdateSDSState();
+    end;
+
+    local procedure UpdateSDSState()
+    var
+        MSDSDocumentMgt: Codeunit "MSDS Document Mgt";
+        IsReady: Boolean;
+    begin
+        SDSStateStyle := Format(PageStyle::Standard);
+        SDSState := NotRequiredLbl;
+        if not Rec."MSDS Required" then
+            exit;
+
+        SDSState := MSDSDocumentMgt.GetItemSDSState(Rec."No.", IsReady);
+        if IsReady then
+            SDSStateStyle := Format(PageStyle::Favorable)
+        else
+            SDSStateStyle := Format(PageStyle::Unfavorable);
+    end;
+
     local procedure ShowSafetyDataSheets()
     var
         MSDSItemSDS: Page "MSDS Item SDS";
     begin
         MSDSItemSDS.SetItemNo(Rec."No.");
         MSDSItemSDS.RunModal();
-        CurrPage.Update(false);
+        UpdateSDSState();
     end;
 }
