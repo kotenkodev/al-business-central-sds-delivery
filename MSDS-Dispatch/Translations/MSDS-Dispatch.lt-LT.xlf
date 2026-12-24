@@ -1588,8 +1588,8 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Activities - Control Failed Dispatches - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 2066307150 - Control 3506256773 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the number of queued MSDS dispatches.</source>
-          <target state="translated">Nurodo eilėje laukiančių MSDS siuntimų skaičių.</target>
+          <source>Specifies the number of queued MSDS dispatches. The number is red when sending has stopped: the background job does not run, or a dispatch has waited for more than an hour.</source>
+          <target state="translated">Nurodo eilėje esančių MSDS siuntimų skaičių. Skaičius raudonas, kai siuntimas sustojo: foninė užduotis neveikia arba siuntimas laukia ilgiau nei valandą.</target>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page MSDS Activities - Control Queued Dispatches - Property ToolTip</note>
         </trans-unit>

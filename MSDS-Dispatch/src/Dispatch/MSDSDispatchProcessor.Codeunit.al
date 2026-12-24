@@ -1,6 +1,7 @@
 namespace MsdsDispatch.Dispatch;
 
 using MsdsDispatch.Setup;
+using System.Threading;
 
 codeunit 50523 "MSDS Dispatch Processor"
 {
@@ -70,6 +71,43 @@ codeunit 50523 "MSDS Dispatch Processor"
         if SentCount + FailedCount + SkippedCount + RetryLaterCount = 0 then
             exit(NothingQueuedMsg);
         exit(StrSubstNo(SummaryMsg, SentCount, FailedCount, SkippedCount, RetryLaterCount));
+    end;
+
+    /// <summary>
+    /// Queued dispatches stay in the queue: the background job does not run, or a dispatch has waited for over an hour.
+    /// </summary>
+    procedure IsSendingStopped(AsOf: DateTime): Boolean
+    var
+        Dispatch: Record "MSDS Dispatch";
+    begin
+        Dispatch.ReadIsolation := IsolationLevel::ReadUncommitted;
+        Dispatch.SetRange(Status, Dispatch.Status::Queued);
+        if Dispatch.IsEmpty() then
+            exit(false);
+        if not IsJobActive() then
+            exit(true);
+
+        // Every retry modifies the dispatch and waits less than an hour, so the creation time would give false alarms.
+        Dispatch.SetFilter(SystemModifiedAt, '<%1', AsOf - LongWaitMs());
+        exit(not Dispatch.IsEmpty());
+    end;
+
+    local procedure IsJobActive(): Boolean
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+    begin
+        if not JobQueueEntry.ReadPermission() then
+            exit(true);
+        JobQueueEntry.ReadIsolation := IsolationLevel::ReadUncommitted;
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"MSDS Dispatch Processor");
+        JobQueueEntry.SetFilter(Status, '%1|%2', JobQueueEntry.Status::Ready, JobQueueEntry.Status::"In Process");
+        exit(not JobQueueEntry.IsEmpty());
+    end;
+
+    local procedure LongWaitMs(): Integer
+    begin
+        exit(60 * 60 * 1000);
     end;
 
     local procedure ResetCounts()

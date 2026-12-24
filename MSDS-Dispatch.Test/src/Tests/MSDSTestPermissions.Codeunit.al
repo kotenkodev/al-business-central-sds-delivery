@@ -1,5 +1,6 @@
 namespace MsdsDispatch.Test.Tests;
 
+using Microsoft.Finance.RoleCenters;
 using Microsoft.Inventory.Item;
 using Microsoft.Sales.History;
 using MsdsDispatch.Dispatch;
@@ -69,6 +70,39 @@ codeunit 50556 "MSDS Test Permissions"
         ItemCard.GoToRecord(Item);
         ItemCard.Close();
         PermissionsMock.Stop();
+    end;
+
+    [Test]
+    procedure RoleCenterOpensWithoutMSDSPermissions()
+    var
+        BusinessManagerRoleCenter: TestPage "Business Manager Role Center";
+        QueuedText: Text;
+        TilesError: Text;
+    begin
+        StartAsSalesUser();
+        BusinessManagerRoleCenter.OpenView();
+        asserterror QueuedText := BusinessManagerRoleCenter.MSDSActivities."Queued Dispatches".Value();
+        TilesError := GetLastErrorText();
+        BusinessManagerRoleCenter.Close();
+        PermissionsMock.Stop();
+
+        Assert.IsTrue(TilesError.Contains('was not found on the page'), 'Business Central must leave out the MSDS tiles: ' + TilesError + QueuedText);
+    end;
+
+    [Test]
+    procedure ViewUserSeesTiles()
+    var
+        BusinessManagerRoleCenter: TestPage "Business Manager Role Center";
+        QueuedText: Text;
+    begin
+        StartAsSalesUser();
+        PermissionsMock.Assign('MSDS VIEW');
+        BusinessManagerRoleCenter.OpenView();
+        QueuedText := BusinessManagerRoleCenter.MSDSActivities."Queued Dispatches".Value();
+        BusinessManagerRoleCenter.Close();
+        PermissionsMock.Stop();
+
+        Assert.AreNotEqual('', QueuedText, 'MSDS VIEW must be enough for the tiles.');
     end;
 
     [Test]

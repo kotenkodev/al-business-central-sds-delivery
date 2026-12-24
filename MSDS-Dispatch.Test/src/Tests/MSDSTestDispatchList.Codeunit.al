@@ -7,6 +7,7 @@ using MsdsDispatch.Documents;
 using MsdsDispatch.Senders;
 using MsdsDispatch.Setup;
 using System.TestLibraries.Utilities;
+using System.Threading;
 
 codeunit 50570 "MSDS Test Dispatch List"
 {
@@ -154,6 +155,55 @@ codeunit 50570 "MSDS Test Dispatch List"
         MSDSDispatch.SetRange("Sales Invoice No.", InvNo);
         MSDSDispatch.FindFirst();
         exit(MSDSDispatch."Entry No.");
+    end;
+
+    [Test]
+    procedure SendingIsStoppedWhenJobIsOnHold()
+    var
+        Item: Record Item;
+        JobQueueEntry: Record "Job Queue Entry";
+        MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
+    begin
+        DeleteQueue();
+        SetDispatchJobStatus(JobQueueEntry.Status::"On Hold");
+        Assert.IsFalse(MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime()), 'An empty queue is not a problem.');
+
+        CreateDispatch(Item, true);
+
+        Assert.IsTrue(MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime()), 'Nothing sends the queue while the job is on hold.');
+        SetDispatchJobStatus(JobQueueEntry.Status::Ready);
+        Assert.IsFalse(MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime()), 'A new dispatch waits for the next run of the job.');
+    end;
+
+    [Test]
+    procedure SendingIsStoppedWhenDispatchWaitsLong()
+    var
+        Item: Record Item;
+        JobQueueEntry: Record "Job Queue Entry";
+        MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
+        MinuteMs: Integer;
+    begin
+        MinuteMs := 60 * 1000;
+        DeleteQueue();
+        SetDispatchJobStatus(JobQueueEntry.Status::Ready);
+        CreateDispatch(Item, true);
+
+        Assert.IsFalse(MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime() + 55 * MinuteMs), 'Less than an hour is a normal wait.');
+        Assert.IsTrue(MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime() + 65 * MinuteMs), 'More than an hour means that sending has stopped.');
+    end;
+
+    // Modify without SetStatus, so that the test does not schedule a real job.
+    local procedure SetDispatchJobStatus(NewStatus: Option)
+    var
+        JobQueueEntry: Record "Job Queue Entry";
+        MSDSInstall: Codeunit "MSDS Install";
+    begin
+        MSDSInstall.EnsureJobQueueEntries();
+        JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"MSDS Dispatch Processor");
+        JobQueueEntry.FindFirst();
+        JobQueueEntry.Status := NewStatus;
+        JobQueueEntry.Modify();
     end;
 
     local procedure DeleteQueue()

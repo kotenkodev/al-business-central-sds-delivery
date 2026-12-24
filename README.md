@@ -317,6 +317,9 @@ not tested yet: it needs a cloud sandbox. Who needs a set:
 - `MSDS ADMIN`: uploads and activates documents, or changes the setup.
 - `MSDS VIEW`: only reads. Retry and sending are refused.
 
+The tiles on the Business Manager role center appear only for users with one of these sets. **Queued Dispatches** is red
+when sending has stopped: the `MSDS Dispatch Processor` job does not run, or a dispatch has waited for over an hour.
+
 ## CI
 
 The repository uses [AL-Go for GitHub](https://github.com/microsoft/AL-Go). `.AL-Go/settings.json` lists

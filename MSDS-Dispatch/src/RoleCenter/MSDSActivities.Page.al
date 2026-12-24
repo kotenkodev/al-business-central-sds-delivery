@@ -36,7 +36,8 @@ page 50543 "MSDS Activities"
                 field("Queued Dispatches"; Rec."Queued Dispatches")
                 {
                     ApplicationArea = All;
-                    ToolTip = 'Specifies the number of queued MSDS dispatches.';
+                    StyleExpr = QueuedStyle;
+                    ToolTip = 'Specifies the number of queued MSDS dispatches. The number is red when sending has stopped: the background job does not run, or a dispatch has waited for more than an hour.';
 
                     trigger OnDrillDown()
                     var
@@ -99,6 +100,7 @@ page 50543 "MSDS Activities"
         ExpiredStyle: Text;
         ExpiringStyle: Text;
         FailedStyle: Text;
+        QueuedStyle: Text;
 
     trigger OnOpenPage()
     begin
@@ -113,6 +115,7 @@ page 50543 "MSDS Activities"
     var
         Dispatch: Record "MSDS Dispatch";
         MSDSDocument: Record "MSDS Document";
+        MSDSDispatchProcessor: Codeunit "MSDS Dispatch Processor";
     begin
         FilterSentToday(Dispatch);
         Dispatch.ReadIsolation := IsolationLevel::ReadUncommitted;
@@ -122,6 +125,9 @@ page 50543 "MSDS Activities"
         MSDSDocument.ReadIsolation := IsolationLevel::ReadUncommitted;
         ExpiringSoonCount := MSDSDocument.Count();
 
+        QueuedStyle := 'None';
+        if MSDSDispatchProcessor.IsSendingStopped(CurrentDateTime()) then
+            QueuedStyle := 'Unfavorable';
         FailedStyle := GetAlertStyle(Rec."Failed Dispatches", 'Unfavorable');
         ExpiredStyle := GetAlertStyle(Rec."Expired MSDS", 'Unfavorable');
         ExpiringStyle := GetAlertStyle(ExpiringSoonCount, 'Ambiguous');
